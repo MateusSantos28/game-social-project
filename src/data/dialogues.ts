@@ -113,12 +113,12 @@ export function getDavidDialogue(stage: 'first' | 'hasBurrito' | 'active', cast:
   if (stage === 'first') {
     return [
       {
-        speaker: 'DAVID — ARRIBA SR CARLOS',
+        speaker: 'DAVID',
         char: 'david',
         text: `¡Hola, ${cast.heroName}! Bem-vindo ao Arriba Sr Carlos! Eu sou o David.`
       },
       {
-        speaker: 'DAVID — ARRIBA SR CARLOS',
+        speaker: 'DAVID',
         char: 'david',
         text: 'Toma aqui por conta da casa o nosso lendário SUPER BURRITO CALIFORNIANO! Você pode comer quando quiser pelo botão [🌯 COMER] lá em cima — ele te dá 1,1x de velocidade por tempo ilimitado!'
       }
@@ -127,7 +127,7 @@ export function getDavidDialogue(stage: 'first' | 'hasBurrito' | 'active', cast:
   if (stage === 'hasBurrito') {
     return [
       {
-        speaker: 'DAVID — ARRIBA SR CARLOS',
+        speaker: 'DAVID',
         char: 'david',
         text: 'O Super Burrito Californiano já está com você! Clique no botão [🌯 COMER] no topo da tela para ativar seus 1,1x de velocidade ilimitados!'
       }
@@ -135,7 +135,7 @@ export function getDavidDialogue(stage: 'first' | 'hasBurrito' | 'active', cast:
   }
   return [
     {
-      speaker: 'DAVID — ARRIBA SR CARLOS',
+      speaker: 'DAVID',
       char: 'david',
       text: 'Dá pra ver que o Super Burrito Californiano já bateu! Você está voando baixo com 1,1x de velocidade!'
     }
@@ -166,7 +166,7 @@ export function getCafeteriaDialogue(staffName: string, cast: CastInfo): Dialogu
     {
       speaker: staffName,
       char: 'npc',
-      text: `Bom apetite, ${cast.heroName}! Servi um prato reforçado do refeitório da EEEP. Sua energia foi 100% restaurada!`
+      text: `Bom apetite, ${cast.heroName}! Servi um prato reforçado de cuscuz com ovo. Sua energia foi 100% restaurada!`
     }
   ];
 }
@@ -264,7 +264,7 @@ export function getGuideStatusDialogue(cast: CastInfo, earned: number, names: st
     {
       speaker: cast.guideUpper,
       char: cast.guideKey,
-      text: `Oi, ${cast.heroName}! Restaurei seu HP para 100% (tipo um Centro Pokémon!).`
+      text: `Oi, ${cast.heroName}! Restaurei seu HP para 100%.`
     },
     {
       speaker: cast.guideUpper,
@@ -377,7 +377,7 @@ export function getMissionIntroDialogue(area: string, mNum: number, cast: CastIn
         {
           speaker: 'MONITOR DE REDES',
           char: 'npc',
-          text: `Fala, ${cast.heroName}! Sem cabeamento estruturado e conector bem feito, não existe internet no campus!`
+          text: `Fala, ${cast.heroName}! Sem cabeamento estruturado e conector bem feito, não existe internet na escola!`
         },
         {
           speaker: 'MONITOR DE REDES',
@@ -440,19 +440,19 @@ export function getBossPreMissionDialogue(area: string, cast: CastInfo): Dialogu
       {
         speaker: 'FALCÃO',
         char: 'falcao',
-        text: 'Antes de enfrentar os chefes da programação, vá até os monitores caçar os 3 bugs e montar a sequência lógica do algoritmo!'
+        text: 'Antes de enfrentar a gente, vá até os monitores caçar os 3 bugs e montar a sequência lógica do algoritmo!'
       }
     ],
     manut: [
       {
         speaker: 'LEÔNCIO',
         char: 'leoncio',
-        text: 'CARALHO, DALISON! ONDE TU ENFIOU A PORRA DA PASTA TÉRMICA?! Eu precisava dessa pasta pra ontem, o processador vai torrar!!'
+        text: 'CARAMBA, IGOR! ONDE TU ENFIOU A PORCARIA DA PASTA TÉRMICA?! Eu precisava dessa pasta pra ontem, o processador vai torrar!!'
       },
       {
         speaker: 'IGOR',
         char: 'igor',
-        text: `Calma, Leôncio, respira fundo... Olha ali, a visitante ${cast.heroName} acabou de entrar na Oficina.`
+        text: `Calma, Leôncio, respira fundo... Olha ali, temos visita! Oi ${cast.heroName}, como você está?`
       },
       {
         speaker: 'LEÔNCIO',
@@ -469,12 +469,12 @@ export function getBossPreMissionDialogue(area: string, cast: CastInfo): Dialogu
       {
         speaker: 'WENDILA',
         char: 'wendila',
-        text: `Maryanne, controla a empolgação com o Excel! A nova aluna ${cast.heroName} está nos observando.`
+        text: `Maryanne, controla a empolgação com o Excel! ${cast.heroName} está nos observando.`
       },
       {
         speaker: 'MARYANNE',
         char: 'maryanne',
-        text: 'Uma futura administradora! Adorei! Mas antes de desafiar nosso orçamento, mostre que domina o Fluxo de Caixa e o Kanban com nossos monitores!'
+        text: 'Um novo integrante, Adorei! Mas antes de desafiar nosso orçamento, mostre que domina o Fluxo de Caixa e o Kanban com nossos monitores!'
       }
     ],
     redes: [
@@ -598,11 +598,11 @@ export function getDialogueById(
         char: 'npc',
         text: 'RAFAEL: O refeitório da EEEP é enorme! Tem paredes de cobogó para ventilar e a merenda daqui sempre recupera as energias antes das aulas práticas.'
       }];
-    case 'student-clara':
+    case 'student-maria-clara':
       return [{
-        speaker: 'BIBLIOTECÁRIA CLARA',
+        speaker: 'BIBLIOTECÁRIA MARIA CLARA',
         char: 'npc',
-        text: 'CLARA: Bem-vindo à Biblioteca! Aqui temos livros de Algoritmos, Arquitetura de Computadores, Administração e Redes para ajudar nos desafios dos Chefes!'
+        text: 'MARIA CLARA: Bem-vindo à Biblioteca! Aqui temos livros de Algoritmos, Arquitetura de Computadores, Administração e Redes para ajudar nos desafios dos Chefes!'
       }];
     case 'mission-intro':
       if (!context.area || !context.missionNumber) {

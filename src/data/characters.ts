@@ -133,12 +133,12 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
   },
   librarian_npc: {
     id: 'librarian_npc',
-    name: 'BIBLIOTECÁRIA CLARA',
+    name: 'BIBLIOTECÁRIA MARIA CLARA',
     mapId: 'library',
     x: 11,
     y: 5,
     spriteKey: 'npc',
-    dialogueId: 'student-clara'
+    dialogueId: 'student-maria-clara'
   },
   dev_m1: {
     id: 'dev_m1',

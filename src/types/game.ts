@@ -33,7 +33,7 @@ export type CharacterDialogueId =
   | 'student-pedro'
   | 'student-camila'
   | 'student-rafael'
-  | 'student-clara'
+  | 'student-maria-clara'
   | 'guide'
   | 'mission-intro'
   | 'boss-pre-mission'
