@@ -1,5 +1,3 @@
-import { SpriteCanvas } from '../canvas/SpriteCanvas';
-
 export function TitleScreen() {
   return (
     <div className="overlay-screen active" id="titleScreen">
@@ -13,16 +11,6 @@ export function TitleScreen() {
           JAIME ALENCAR
         </h1>
         <p>De casa até a EEEP Jaime Alencar de Oliveira!</p>
-      </div>
-      <div className="title-chars">
-        <div className="title-char-card">
-          <SpriteCanvas id="titleBryan" width={48} height={48} />
-          <span>BRYAN</span>
-        </div>
-        <div className="title-char-card">
-          <SpriteCanvas id="titleHelena" width={48} height={48} />
-          <span>HELENA</span>
-        </div>
       </div>
       <div
         style={{

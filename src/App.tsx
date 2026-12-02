@@ -1,58 +1,14 @@
 import { useEffect } from 'react';
 import { GameCanvas } from './components/canvas/GameCanvas';
-import { SpriteCanvas } from './components/canvas/SpriteCanvas';
 import { Hud } from './components/hud/Hud';
 import { DialogueOverlay } from './components/dialogue/DialogueOverlay';
 import { MinigameOverlay } from './components/minigame/MinigameOverlay';
 import { BattleOverlay } from './components/battle/BattleOverlay';
 import { ContractOverlay } from './components/contract/ContractOverlay';
 import { TitleScreen } from './components/screens/TitleScreen';
+import { CharSelectOverlay } from './components/screens/CharSelectOverlay';
 import { HallOfFameOverlay } from './components/hall/HallOfFameOverlay';
 import { GameControls } from './components/controls/GameControls';
-
-function CharSelectOverlay() {
-  return (
-    <div className="overlay-screen" id="charSelectScreen">
-      <div className="title-badge">SELEÇÃO DE PERSONAGEM</div>
-      <div className="title-logo">
-        <h1 style={{ fontSize: '15px', marginBottom: 4 }}>QUEM VAI JOGAR?</h1>
-        <p>O outro personagem será seu Guia na escola!</p>
-      </div>
-      <div className="title-chars" style={{ gap: 16, margin: '6px 0' }}>
-        <div
-          className="title-char-card"
-          id="cardSelectBryan"
-          style={{
-            cursor: 'pointer',
-            border: '2px solid #facc15',
-            padding: '8px 12px'
-          }}
-        >
-          <SpriteCanvas id="selectBryanCanvas" width={48} height={48} />
-          <span>JOGAR COM BRYAN</span>
-          <small style={{ fontSize: 8, color: '#fde047' }}>Guia: Helena</small>
-        </div>
-        <div
-          className="title-char-card"
-          id="cardSelectHelena"
-          style={{
-            cursor: 'pointer',
-            border: '2px solid transparent',
-            padding: '8px 12px'
-          }}
-        >
-          <SpriteCanvas id="selectHelenaCanvas" width={48} height={48} />
-          <span>JOGAR COM HELENA</span>
-          <small style={{ fontSize: 8, color: '#fde047' }}>Guia: Bryan</small>
-        </div>
-      </div>
-      <button className="btn-pixel green" id="btnConfirmChar">
-        ▶ CONFIRMAR ESCOLHA
-      </button>
-      <div className="blink-text">TOQUE NO CARD OU USE ◀ ▶ + BOTÃO A</div>
-    </div>
-  );
-}
 
 function DoomOverlay() {
   return (

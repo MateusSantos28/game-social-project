@@ -6,8 +6,6 @@ interface DialogueSystemDependencies {
   hideOverlay: () => void;
   setSpeaker: (speaker: string) => void;
   setText: (text: string) => void;
-  getDefaultCharacter: () => string;
-  renderPortrait: (character: string, secondCharacter: string | null) => void;
   playBeep: () => void;
 }
 
@@ -75,10 +73,6 @@ export class DialogueSystem {
     this.charIndex = 0;
     this.dependencies.setSpeaker(current.speaker);
     this.dependencies.setText('');
-    this.dependencies.renderPortrait(
-      current.char || this.dependencies.getDefaultCharacter(),
-      current.char2 || null
-    );
 
     const timer = setInterval(() => {
       this.charIndex++;

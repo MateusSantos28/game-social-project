@@ -63,6 +63,47 @@
 
   .battle-bottom-panel { grid-template-columns: 1fr; }
   .hp-card { width: 58%; }
+
+  .char-select-screen {
+    gap: 3px;
+    padding: 4px;
+  }
+
+  .char-select-screen .title-badge {
+    padding: 3px 8px;
+    font-size: 7px;
+  }
+
+  .char-select-header h1 {
+    font-size: 10px;
+  }
+
+  .char-select-header p {
+    margin-top: 2px;
+    font-size: 12px;
+  }
+
+  .char-select-cards {
+    gap: 6px;
+  }
+
+  .char-select-card {
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .char-select-card canvas {
+    width: 32px;
+    height: 32px;
+  }
+
+  .char-select-confirm {
+    padding: 6px 10px;
+  }
+
+  .char-select-instructions {
+    font-size: 7px;
+  }
 }
 
 /* =========================================
@@ -101,6 +142,43 @@
   .gba-mid-buttons {
     flex: 0 1 auto;
   }
+
+  .char-select-screen {
+    justify-content: space-evenly;
+    gap: 3px;
+    padding: 4px 8px;
+  }
+
+  .char-select-screen .title-badge {
+    padding: 3px 8px;
+  }
+
+  .char-select-header h1 {
+    font-size: 11px;
+  }
+
+  .char-select-header p {
+    margin-top: 2px;
+    font-size: 14px;
+  }
+
+  .char-select-card {
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .char-select-card canvas {
+    width: 32px;
+    height: 32px;
+  }
+
+  .char-select-confirm {
+    padding: 6px 10px;
+  }
+
+  .char-select-instructions {
+    font-size: 7px;
+  }
 }
 
 /* =========================================
@@ -109,7 +187,7 @@
 @media (min-width: 481px) and (max-width: 768px) {
   .hud-bar {
     gap: 6px;
-  }J
+  }
 
   .battle-bottom-panel { grid-template-columns: 1fr; }
   .hp-card { width: 55%; }

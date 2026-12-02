@@ -258,10 +258,6 @@ export function initializeGame(): void {
     setText: (text) => {
       getElement('dialogueText').textContent = text;
     },
-    getDefaultCharacter: () => getCast().heroKey,
-    renderPortrait: (character, secondCharacter) => {
-      renderPortrait('portraitCanvas', character, secondCharacter);
-    },
     playBeep: () => Sound.beep()
   });
 
@@ -671,8 +667,6 @@ export function initializeGame(): void {
   function initGame(): void {
     if (gameInitialized) return;
     gameInitialized = true;
-    renderPortrait('titleBryan', 'bryan');
-    renderPortrait('titleHelena', 'helena');
     syncCharacterUI();
     Contract.setupSignaturePad();
     if (Storage.hasSave()) {
