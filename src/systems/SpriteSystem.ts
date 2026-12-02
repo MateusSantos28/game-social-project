@@ -55,7 +55,9 @@ export class SpriteSystem {
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     if (isPlayer) {
-      const sourceColumn = frame === 0 ? 0 : Math.abs(frame) % PLAYER_FRAME_COLUMNS;
+      const sourceColumn =
+        ((Math.trunc(frame) % PLAYER_FRAME_COLUMNS) + PLAYER_FRAME_COLUMNS) %
+        PLAYER_FRAME_COLUMNS;
       const sourceRow = PLAYER_ROWS[dir];
       ctx.drawImage(
         image,
