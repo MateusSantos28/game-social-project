@@ -1,4 +1,5 @@
 import type { Direction } from '../types/game';
+import { MAP_SPRITE_SIZE } from '../constants/game';
 
 type SpriteEntry =
   | { status: 'loading'; image: HTMLImageElement }
@@ -14,7 +15,6 @@ type SpriteEntry =
 const PLAYER_SPRITES = new Set(['bryan', 'helena']);
 const PLAYER_FRAME_COLUMNS = 4;
 const PLAYER_FRAME_ROWS = 4;
-const MAP_SPRITE_SIZE = 64;
 const PLAYER_ROWS: Record<Direction, number> = {
   down: 0,
   left: 1,
@@ -44,7 +44,8 @@ export class SpriteSystem {
 
     const isPlayer = PLAYER_SPRITES.has(spriteKey);
     const { image } = entry;
-    const scale = isPlayer ? 1.5 : this.getMapScale(entry.sourceWidth, entry.sourceHeight);    const destinationWidth = entry.sourceWidth * scale;
+    const scale = this.getMapScale(entry.sourceWidth, entry.sourceHeight);
+    const destinationWidth = entry.sourceWidth * scale;
     const destinationHeight = entry.sourceHeight * scale;
     const snappedCenterX = this.snapToPixelGrid(centerX, scale);
     const snappedFeetY = this.snapToPixelGrid(feetY, scale);
@@ -120,7 +121,7 @@ export class SpriteSystem {
   }
 
   private getMapScale(sourceWidth: number, sourceHeight: number): number {
-    return Math.max(2, Math.floor(MAP_SPRITE_SIZE / Math.max(sourceWidth, sourceHeight)));
+    return MAP_SPRITE_SIZE / Math.max(sourceWidth, sourceHeight);
   }
 
   private snapToPixelGrid(value: number, scale: number): number {

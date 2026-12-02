@@ -6,6 +6,7 @@ export const ROWS = 10;
 export const PLAYER_SPEED = 2.4;
 export const CANVAS_WIDTH = 480;
 export const CANVAS_HEIGHT = 320;
+export const MAP_SPRITE_SIZE = 48;
 
 export const AREA_INFO: Record<AreaKey, AreaInfo> = {
   courtyard: {

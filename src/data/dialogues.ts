@@ -609,12 +609,15 @@ export function getDialogueById(
         throw new Error('Mission dialogue requires an area and mission number.');
       }
       return getMissionIntroDialogue(context.area, context.missionNumber, cast);
+      
     case 'boss-pre-mission':
       if (!context.area) throw new Error('Boss dialogue requires an area.');
+
       return getBossPreMissionDialogue(context.area, cast);
     case 'boss-defeated':
       if (!context.bossName) throw new Error('Defeated boss dialogue requires the boss name.');
       return getBossDefeatedDialogue(context.bossName, cast.heroName);
+
     case 'guide':
       if (!context.guideStage) throw new Error('Guide dialogue requires an interaction stage.');
       if (context.guideStage === 'phone') return getGuidePhoneDialogue(cast);
@@ -625,4 +628,5 @@ export function getDialogueById(
       }
       return getGuideStatusDialogue(cast, context.earned, context.names);
   }
+
 }
