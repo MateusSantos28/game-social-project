@@ -1,5 +1,5 @@
 import type { Direction } from '../types/game';
-import { MAP_SPRITE_SIZE } from '../constants/game';
+import { CANVAS_RENDER_SCALE, MAP_SPRITE_SIZE } from '../constants/game';
 
 type SpriteEntry =
   | { status: 'loading'; image: HTMLImageElement }
@@ -47,14 +47,16 @@ export class SpriteSystem {
     const scale = this.getMapScale(entry.sourceWidth, entry.sourceHeight);
     const destinationWidth = entry.sourceWidth * scale;
     const destinationHeight = entry.sourceHeight * scale;
-    const snappedCenterX = this.snapToPixelGrid(centerX, scale);
-    const snappedFeetY = this.snapToPixelGrid(feetY, scale);
-    const destinationX = snappedCenterX - destinationWidth / 2;
-    const destinationY = snappedFeetY - (entry.bottomOpaqueRow + 1) * scale;
+    const destinationX = Math.round(centerX * CANVAS_RENDER_SCALE - destinationWidth / 2);
+    const destinationY = Math.round(
+      feetY * CANVAS_RENDER_SCALE - (entry.bottomOpaqueRow + 1) * scale
+    );
 
     ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.imageSmoothingEnabled = false;
-    if (isPlayer) {
+
+      if (isPlayer) {
       const sourceColumn =
         ((Math.trunc(frame) % PLAYER_FRAME_COLUMNS) + PLAYER_FRAME_COLUMNS) %
         PLAYER_FRAME_COLUMNS;
@@ -121,7 +123,10 @@ export class SpriteSystem {
   }
 
   private getMapScale(sourceWidth: number, sourceHeight: number): number {
-    return MAP_SPRITE_SIZE / Math.max(sourceWidth, sourceHeight);
+    return Math.max(
+      1,
+      Math.round((MAP_SPRITE_SIZE * CANVAS_RENDER_SCALE) / Math.max(sourceWidth, sourceHeight))
+    );
   }
 
   private snapToPixelGrid(value: number, scale: number): number {

@@ -1,4 +1,4 @@
-import { COLS, ROWS, TILE } from '../constants/game';
+import { CANVAS_HEIGHT, CANVAS_RENDER_SCALE, CANVAS_WIDTH, COLS, ROWS, TILE } from '../constants/game';
 import type { Direction, ProgressState } from '../types/game';
 import { getCharactersForMap } from '../data/characters';
 import { drawMapCharacter } from './CharacterRenderer';
@@ -77,7 +77,9 @@ export class MapRenderer {
 
   renderGame(input: MapRenderInput): void {
     const { mapId, map, player, cast, progress, contractSigned, hasBurrito, animTick, countBadges } = input;
-    this.ctx.clearRect(0, 0, this.ctx.canvas.width, this.ctx.canvas.height);
+    this.ctx.setTransform(CANVAS_RENDER_SCALE, 0, 0, CANVAS_RENDER_SCALE, 0, 0);
+    this.ctx.imageSmoothingEnabled = false;
+    this.ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
 
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {

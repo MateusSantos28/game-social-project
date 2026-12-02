@@ -9,6 +9,7 @@ import { ContractSystem } from './systems/ContractSystem';
 import { ExplorationSystem } from './systems/ExplorationSystem';
 import { UiController } from './systems/UiController';
 import { DoomSystem } from './systems/DoomSystem';
+
 import type {
   GameState,
   CastInfo,
@@ -16,6 +17,7 @@ import type {
   AreaInfo,
   Direction
 } from './types/game';
+
 import {
   getDialogueById,
   getContinueGameDialogue,
@@ -25,6 +27,7 @@ import {
   getBattleVictoryDialogue,
   getBattleDefeatDialogue
 } from './data/dialogues';
+
 import { MAPS as MAP_DATA } from './data/maps';
 import { getBossData } from './data/bosses';
 import { runDevM1 } from './minigames/devM1';
@@ -35,6 +38,8 @@ import { runAdmM1 } from './minigames/admM1';
 import { runAdmM2 } from './minigames/admM2';
 import { runRedesM1 } from './minigames/redesM1';
 import { runRedesM2 } from './minigames/redesM2';
+import { CANVAS_RENDER_SCALE } from './constants/game';
+
 
 let runtimeInitialized = false;
 let cleanupRuntime: (() => void) | null = null;
@@ -467,9 +472,10 @@ export function initializeGame(): void {
     throw new Error('Required canvas not found: #gameCanvas');
   }
   const canvas = canvasElement;
-  canvas.width = CANVAS_WIDTH;
-  canvas.height = CANVAS_HEIGHT;
+  canvas.width = CANVAS_WIDTH * CANVAS_RENDER_SCALE;   // 960
+  canvas.height = CANVAS_HEIGHT * CANVAS_RENDER_SCALE; // 640
   const ctx = canvas.getContext('2d');
+
   if (!ctx) throw new Error('Canvas 2D context is unavailable');
   ctx.imageSmoothingEnabled = false;
   let animTick = 0;
