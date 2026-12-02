@@ -1,0 +1,78 @@
+/* =========================================
+   CAIXA DE DIÁLOGO CLÁSSICA FIRERED
+========================================= */
+#dialogueOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 35;
+  display: none;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 10px;
+  background: rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+}
+#dialogueOverlay.active { display: flex; }
+
+.fr-dialogue-box {
+  background: var(--fr-cream);
+  color: #1e293b;
+  border: 4px solid var(--fr-border);
+  border-radius: 12px;
+  box-shadow:
+    inset 0 0 0 3px var(--fr-blue-light),
+    0 6px 18px rgba(0,0,0,0.65);
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 92px;
+  position: relative;
+}
+
+.dialogue-portrait-wrap {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  background: #dbeafe;
+  border: 3px solid var(--fr-blue);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.dialogue-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dialogue-speaker {
+  display: inline-block;
+  align-self: flex-start;
+  background: var(--fr-blue);
+  color: #fff;
+  font-size: 9px;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+.dialogue-text {
+  font-family: var(--font-retro);
+  font-size: clamp(18px, 2.8vw, 23px);
+  line-height: 1.15;
+  color: #0f172a;
+  min-height: 44px;
+}
+
+.dialogue-next {
+  position: absolute;
+  right: 12px;
+  bottom: 8px;
+  color: #dc2626;
+  font-size: 12px;
+  animation: bounceY 0.7s infinite alternate;
+}

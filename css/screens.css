@@ -1,0 +1,226 @@
+/* =========================================
+   TELA INICIAL (TITLE SCREEN FIRERED)
+========================================= */
+.overlay-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: none;
+  flex-direction: column;
+}
+.overlay-screen.active { display: flex; }
+
+#titleScreen {
+  background: linear-gradient(180deg, #991b1b 0%, #dc2626 40%, #f97316 75%, #1e1b4b 100%);
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 16px;
+  text-align: center;
+}
+
+.title-badge {
+  background: rgba(15, 23, 42, 0.75);
+  border: 2px solid #fde047;
+  border-radius: 20px;
+  padding: 5px 12px;
+  font-size: 8px;
+  color: #fde047;
+  letter-spacing: 1px;
+}
+
+.title-logo {
+  margin: 6px 0;
+}
+
+.title-logo h1 {
+  margin: 0;
+  font-size: clamp(16px, 3.6vw, 28px);
+  color: #fef08a;
+  text-shadow: 3px 3px 0 #7f1d1d, -2px -2px 0 #1e3a8a, 0 0 18px rgba(254, 240, 138, 0.6);
+  line-height: 1.3;
+}
+
+.title-logo p {
+  margin: 8px 0 0;
+  font-family: var(--font-retro);
+  font-size: clamp(16px, 2.8vw, 22px);
+  color: #fff;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.title-chars {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  margin: 4px 0;
+}
+
+.title-char-card {
+  background: rgba(15, 23, 42, 0.6);
+  border: 2px solid rgba(255,255,255,0.3);
+  border-radius: 10px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.title-char-card span {
+  font-size: 8px;
+  color: #e2e8f0;
+}
+
+.btn-pixel {
+  background: linear-gradient(180deg, #facc15 0%, #eab308 100%);
+  color: #1e293b;
+  border: 3px solid #fff;
+  box-shadow: 0 4px 0 #854d0e, 0 8px 16px rgba(0,0,0,0.4);
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-family: var(--font-pixel);
+  font-size: clamp(10px, 2vw, 13px);
+  cursor: pointer;
+  transition: transform 0.1s;
+}
+.btn-pixel:hover { filter: brightness(1.06); }
+.btn-pixel:active { transform: translateY(3px); box-shadow: 0 1px 0 #854d0e; }
+
+.btn-pixel.blue {
+  background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+  color: #fff;
+  box-shadow: 0 4px 0 #1e3a8a;
+}
+.btn-pixel.green {
+  background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+  color: #fff;
+  box-shadow: 0 4px 0 #14532d;
+}
+.btn-pixel.red {
+  background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+  color: #fff;
+  box-shadow: 0 4px 0 #7f1d1d;
+}
+
+.blink-text {
+  animation: blink 1.1s infinite;
+  font-size: 9px;
+  color: #fef08a;
+  text-shadow: 1px 1px 0 #000;
+}
+
+/* =========================================
+   CONTRATO INTERATIVO FINAL & HALL DA FAMA
+========================================= */
+#contractOverlay {
+  background: #1e293b;
+  padding: 10px;
+  overflow-y: auto;
+  align-items: center;
+}
+
+.contract-paper {
+  background: #fefce8;
+  color: #1e293b;
+  border: 4px double #854d0e;
+  border-radius: 8px;
+  padding: 12px 14px;
+  width: 100%;
+  max-width: 560px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.contract-header {
+  text-align: center;
+  border-bottom: 2px solid #ca8a04;
+  padding-bottom: 6px;
+}
+.contract-header h2 {
+  margin: 0;
+  font-size: clamp(9px, 1.8vw, 12px);
+  color: #713f12;
+  line-height: 1.4;
+}
+
+.contract-text {
+  font-family: var(--font-retro);
+  font-size: 18px;
+  line-height: 1.15;
+  color: #1f2937;
+}
+
+.contract-stamps {
+  display: flex;
+  justify-content: space-around;
+  gap: 6px;
+  flex-wrap: wrap;
+  background: #fef9c3;
+  padding: 6px;
+  border-radius: 6px;
+  border: 1px dashed #a16207;
+}
+
+.stamp-chip {
+  font-family: var(--font-retro);
+  font-size: 15px;
+  background: #fff;
+  border: 2px solid #15803d;
+  color: #166534;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: bold;
+}
+
+.signature-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.signature-box label {
+  font-size: 8px;
+  color: #713f12;
+}
+
+canvas#signatureCanvas {
+  width: 100%;
+  height: 82px;
+  background: #fff;
+  border: 2px dashed #64748b;
+  border-radius: 6px;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.contract-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#hallOfFameOverlay {
+  background: radial-gradient(circle at center, #1d4ed8 0%, #0f172a 75%);
+  align-items: center;
+  justify-content: space-around;
+  text-align: center;
+  padding: 16px;
+}
+
+.hof-title {
+  font-size: clamp(13px, 2.8vw, 20px);
+  color: #fde047;
+  text-shadow: 3px 3px 0 #1e3a8a;
+}
+
+.hof-subtitle {
+  font-family: var(--font-retro);
+  font-size: clamp(18px, 2.8vw, 24px);
+  color: #e2e8f0;
+  max-width: 500px;
+  line-height: 1.2;
+}
