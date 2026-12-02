@@ -63,7 +63,11 @@ export function drawPixelChar(
   const snappedFeetY = Math.round(feetY / unit) * unit;
   const left = snappedCenterX - 7 * unit;
   const top = snappedFeetY - 22 * unit;
-  const bob = frame % 2 === 1 ? -1 : 0;
+  const bob = frame === 1 ? -1 : 0;
+  const forwardX = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
+  const forwardY = dir === 'up' ? -1 : dir === 'down' ? 1 : 0;
+  const leftLegStep = frame === 3;
+  const rightLegStep = frame === 1;
   const outline = '#181824';
 
   const rect = (
@@ -97,8 +101,20 @@ export function drawPixelChar(
   ctx.save();
   ctx.imageSmoothingEnabled = false;
 
-  outlinedRect(4, 16, 3, 6, palette.pants);
-  outlinedRect(8, 16, 3, 6, palette.pants);
+  outlinedRect(
+    4 + (leftLegStep ? forwardX : 0),
+    16 + (leftLegStep ? forwardY : 0),
+    3,
+    6,
+    palette.pants
+  );
+  outlinedRect(
+    8 + (rightLegStep ? forwardX : 0),
+    16 + (rightLegStep ? forwardY : 0),
+    3,
+    6,
+    palette.pants
+  );
   if (charKey === 'micael') {
     rect(5, 19, 1, 1, '#ffffff');
     rect(9, 19, 1, 1, '#ffffff');

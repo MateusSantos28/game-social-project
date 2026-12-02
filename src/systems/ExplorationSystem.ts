@@ -358,14 +358,27 @@ export class ExplorationSystem {
     else if (keys.right) { dx = currentSpeed; state.player.dir = 'right'; }
 
     if (dx !== 0 || dy !== 0) {
+      const previousX = state.player.x;
+      const previousY = state.player.y;
       const nx = state.player.x + dx;
       const ny = state.player.y + dy;
       if (!this.isSolidAt(nx, state.player.y)) state.player.x = nx;
       if (!this.isSolidAt(state.player.x, ny)) state.player.y = ny;
 
-      state.player.stepTimer++;
-      if (state.player.stepTimer % 10 === 0) {
-        state.player.frame = (state.player.frame + 1) % 2;
+      const moved = state.player.x !== previousX || state.player.y !== previousY;
+      if (moved) {
+        if (state.player.stepTimer === 0) {
+          state.player.frame = 1;
+          state.player.stepTimer = 1;
+        } else if (state.player.stepTimer >= 8) {
+          state.player.frame = (state.player.frame + 1) % 4;
+          state.player.stepTimer = 1;
+        } else {
+          state.player.stepTimer++;
+        }
+      } else {
+        state.player.frame = state.player.frame === 1 ? 2 : 0;
+        state.player.stepTimer = 0;
       }
 
       const map = this.dependencies.maps[state.currentMap];
@@ -388,7 +401,8 @@ export class ExplorationSystem {
         }
       }
     } else {
-      state.player.frame = 0;
+      state.player.frame = state.player.frame === 1 ? 2 : 0;
+      state.player.stepTimer = 0;
     }
   }
 
