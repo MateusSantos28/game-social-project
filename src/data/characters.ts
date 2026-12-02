@@ -33,7 +33,7 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     name: 'MICHAEL DE SANTA',
     mapId: 'street',
     x: 1,
-    y: 5,
+    y: 8,
     spriteKey: 'michael',
     dialogueId: 'gta'
   },
@@ -42,7 +42,7 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     name: 'FRANKLIN CLINTON',
     mapId: 'street',
     x: 2,
-    y: 5,
+    y: 8,
     spriteKey: 'franklin',
     dialogueId: 'gta'
   },
@@ -51,7 +51,7 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     name: 'TREVOR PHILIPS',
     mapId: 'street',
     x: 3,
-    y: 5,
+    y: 8,
     spriteKey: 'trevor',
     dialogueId: 'gta'
   },

@@ -48,7 +48,7 @@ export const MAPS = {
       },
       {
         id: 'poster_nirvana',
-        type: 'poster',
+        type: 'poster', 
         title: 'PÔSTER: NIRVANA',
         x: 5,
         y: 1,
@@ -60,7 +60,7 @@ export const MAPS = {
         title: 'PÔSTER: RADIOHEAD',
         x: 6,
         y: 1,
-        text: 'Arte minimalista de "OK Computer" (Radiohead) com luzes LED roxas em volta.'
+        text: 'Pôster indie da banda Radiohead na parede do quarto.'
       },
       {
         id: 'indie_guitar',
@@ -68,7 +68,7 @@ export const MAPS = {
         title: 'GUITARRA & VITROLA',
         x: 1,
         y: 6,
-        text: 'Uma guitarra Fender Jazzmaster encostada perto de uma vitrola indie tocando lo-fi.'
+        text: 'Sua guitarra elétrica e vitrola com discos de vinil.'
       },
       {
         id: 'bed_note',
@@ -161,14 +161,14 @@ export const MAPS = {
     theme: 'courtyard',
     grid: [
       [1,1,1,1,1,1,4,4,4,1,1,1,1,1,1],
-      [1,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
-      [1,6,0,0,0,0,0,0,0,0,0,0,0,6,1],
-      [1,6,0,11,8,0,0,0,0,0,8,11,0,6,1],
-      [4,6,0,11,11,0,0,0,0,0,11,11,0,6,4],
-      [4,6,0,0,0,0,0,0,0,0,0,0,0,6,4],
-      [1,6,0,11,8,0,0,0,0,0,8,11,0,6,1],
-      [1,6,0,11,11,0,0,0,0,0,11,11,0,6,1],
-      [1,6,6,6,6,6,6,6,6,6,6,6,6,6,1],
+      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+      [1,0,0,0,8,0,0,0,0,0,8,0,0,0,1],
+      [4,0,0,0,0,0,0,0,0,0,0,0,0,0,4],
+      [4,0,0,0,0,0,0,0,0,0,0,0,0,0,4],
+      [1,0,0,0,8,0,0,0,0,0,8,0,0,0,1],
+      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+      [1,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
       [1,1,1,1,1,1,1,4,1,1,1,1,1,1,1]
     ],
     labels: [
