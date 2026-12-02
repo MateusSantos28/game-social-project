@@ -1,7 +1,7 @@
 import { COLS, ROWS, TILE } from '../constants/game';
 import type { Direction, ProgressState } from '../types/game';
 import { getCharactersForMap } from '../data/characters';
-import { drawPixelChar } from './CharacterRenderer';
+import { drawMapCharacter } from './CharacterRenderer';
 import { SceneryRenderer } from './SceneryRenderer';
 import { TileRenderer } from './TileRenderer';
 
@@ -127,14 +127,14 @@ export class MapRenderer {
       const interaction = character.interaction;
       if (interaction?.type === 'boss') {
         renderList.push({
-          y: ey + 24,
+          y: ey + TILE,
           draw: () => {
-            drawPixelChar(this.ctx, ex - 10, ey, 28, character.spriteKey, 'down', 0);
-            drawPixelChar(this.ctx, ex + 12, ey, 28, character.spriteKey2 ?? 'npc', 'down', 0);
+            drawMapCharacter(this.ctx, ex - 16, ey + TILE, character.spriteKey, 'down', 0);
+            drawMapCharacter(this.ctx, ex + 48, ey + TILE, character.spriteKey2 ?? 'npc', 'down', 0);
             const prog = getCourseAreaProgress(progress, interaction.area);
             if (!prog) return;
             const tag = prog.boss ? '★ VENCIDOS' : (prog.m1 && prog.m2) ? '⚔️ DESAFIAR!' : '🔒 FAÇA 2 MISSÕES';
-            this.drawFloatingTag(ex + 16, ey - 6, tag, prog.boss ? '#16a34a' : (prog.m1 && prog.m2) ? '#dc2626' : '#475569');
+            this.drawFloatingTag(ex + 16, ey - 32, tag, prog.boss ? '#16a34a' : (prog.m1 && prog.m2) ? '#dc2626' : '#475569');
           }
         });
         return;
@@ -142,12 +142,12 @@ export class MapRenderer {
 
       const spriteKey = interaction?.type === 'contract' ? cast.guideKey : character.spriteKey;
       renderList.push({
-        y: ey + 24,
+        y: ey + TILE,
         draw: () => {
-          drawPixelChar(this.ctx, ex + 2, ey + 2, 28, spriteKey, 'down', 0);
+          drawMapCharacter(this.ctx, ex + TILE / 2, ey + TILE, spriteKey, 'down', 0);
           if (interaction?.type === 'contract') {
             const allDone = countBadges() === 4 && !contractSigned;
-            this.drawFloatingTag(ex + 16, ey - 4, allDone ? '★ CONTRATO!' : cast.guideUpper, allDone ? '#ca8a04' : '#2563eb');
+            this.drawFloatingTag(ex + 16, ey - 30, allDone ? '★ CONTRATO!' : cast.guideUpper, allDone ? '#ca8a04' : '#2563eb');
           } else if (interaction?.type === 'minigame') {
             const areaProgress = getCourseAreaProgress(progress, interaction.area);
             const done = interaction.missionNumber === 1
@@ -155,23 +155,30 @@ export class MapRenderer {
               : areaProgress?.m2 ?? false;
             this.drawFloatingTag(
               ex + 16,
-              ey - 4,
+              ey - 30,
               done ? `✓ M${interaction.missionNumber}` : `! MISSÃO ${interaction.missionNumber}`,
               done ? '#15803d' : '#2563eb'
             );
           } else if (interaction?.type === 'burrito') {
-            this.drawFloatingTag(ex + 16, ey - 4, hasBurrito ? '🌯 DAVID' : '🌯 BURRITO GRÁTIS!', '#ea580c');
+            this.drawFloatingTag(ex + 16, ey - 30, hasBurrito ? '🌯 DAVID' : '🌯 BURRITO GRÁTIS!', '#ea580c');
           } else if (interaction?.type === 'healing') {
-            this.drawFloatingTag(ex + 16, ey - 4, '🍲 MERENDA', '#16a34a');
+            this.drawFloatingTag(ex + 16, ey - 30, '🍲 MERENDA', '#16a34a');
           }
         }
       });
     });
 
-    // Jogador dinâmico (Lucas ou Helena)
+    // Jogador dinâmico (Bryan ou Helena)
     renderList.push({
       y: player.y + player.h,
-      draw: () => drawPixelChar(this.ctx, player.x - 3, player.y - 4, 28, cast.heroKey, player.dir, player.frame)
+      draw: () => drawMapCharacter(
+        this.ctx,
+        player.x + player.w / 2,
+        player.y + player.h,
+        cast.heroKey,
+        player.dir,
+        player.frame
+      )
     });
 
     renderList.sort((a, b) => a.y - b.y);

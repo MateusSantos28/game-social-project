@@ -7,7 +7,7 @@ export function HallOfFameOverlay() {
         ★ HALL DA FAMA — EEEP JAIME ALENCAR DE OLIVEIRA ★
       </div>
       <div className="hof-title" id="hofTitle">
-        PARABÉNS, LUCAS!
+        PARABÉNS, BRYAN!
       </div>
       <div className="title-chars">
         <div className="title-char-card">

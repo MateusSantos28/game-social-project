@@ -147,13 +147,13 @@ export class UiController {
     if (objectiveElement) objectiveElement.textContent = objective;
   }
 
-  public selectCharCard(charKey: 'lucas' | 'helena'): void {
+  public selectCharCard(charKey: 'bryan' | 'helena'): void {
     this.dependencies.state.playerChar = charKey;
     this.dependencies.sound.beep();
-    const cardLucas = document.getElementById('cardSelectLucas');
+    const cardBryan = document.getElementById('cardSelectBryan');
     const cardHelena = document.getElementById('cardSelectHelena');
-    if (cardLucas && cardHelena) {
-      cardLucas.style.border = charKey === 'lucas' ? '2px solid #facc15' : '2px solid transparent';
+    if (cardBryan && cardHelena) {
+      cardBryan.style.border = charKey === 'bryan' ? '2px solid #facc15' : '2px solid transparent';
       cardHelena.style.border = charKey === 'helena' ? '2px solid #facc15' : '2px solid transparent';
     }
   }
@@ -165,7 +165,7 @@ export class UiController {
     document.getElementById('titleScreen')?.classList.remove('active');
     document.getElementById('charSelectScreen')?.classList.add('active');
     state.mode = 'charSelect';
-    this.dependencies.renderPortrait('selectLucasCanvas', 'lucas');
+    this.dependencies.renderPortrait('selectBryanCanvas', 'bryan');
     this.dependencies.renderPortrait('selectHelenaCanvas', 'helena');
     this.selectCharCard(state.playerChar);
   }

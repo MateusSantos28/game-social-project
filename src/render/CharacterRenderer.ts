@@ -1,4 +1,5 @@
 import type { Direction } from '../types/game';
+import { SpriteSystem } from '../systems/SpriteSystem';
 
 interface CharacterPalette {
   hair: string;
@@ -12,7 +13,7 @@ interface CharacterPalette {
 
 export const CHAR_PALETTES: Record<string, CharacterPalette> = {
     helena: { hair: '#7c2d12', cap: '#facc15', skin: '#f6d2a8', shirt: '#ec4899', pants: '#312e81', accent: '#fde047' },
-    lucas: { hair: '#1e1b4b', cap: '#dc2626', skin: '#f5cfa0', shirt: '#2563eb', pants: '#1e293b', accent: '#ffffff' },
+    bryan: { hair: '#1e1b4b', cap: '#dc2626', skin: '#f5cfa0', shirt: '#2563eb', pants: '#1e293b', accent: '#ffffff' },
     // Trio GTA V
     michael: { hair: '#334155', cap: '#475569', skin: '#f2c89c', shirt: '#1e293b', pants: '#0f172a', accent: '#94a3b8' },
     franklin: { hair: '#09090b', cap: '#16a34a', skin: '#7c4a2d', shirt: '#f8fafc', pants: '#1e3a8a', accent: '#22c55e' },
@@ -33,125 +34,192 @@ export const CHAR_PALETTES: Record<string, CharacterPalette> = {
     npc: { hair: '#334155', cap: '#0ea5e9', skin: '#f2c89c', shirt: '#0f766e', pants: '#1e293b', accent: '#99f6e4' }
   };
 
+const spriteSystem = new SpriteSystem();
+const portraitRequests = new Map<string, { charKey: string; secondKey: string | null }>();
+
+spriteSystem.onSpriteLoad(spriteKey => {
+  portraitRequests.forEach((request, canvasId) => {
+    if (request.charKey !== spriteKey && request.secondKey !== spriteKey) return;
+    const canvas = document.getElementById(canvasId);
+    if (canvas instanceof HTMLCanvasElement && canvas.isConnected) {
+      renderPortrait(canvasId, request.charKey, request.secondKey);
+    } else {
+      portraitRequests.delete(canvasId);
+    }
+  });
+});
+
 export function drawPixelChar(
   ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  size: number,
+  centerX: number,
+  feetY: number,
+  charKey: string,
+  dir: Direction = 'down',
+  frame = 0,
+  unit = 2
+): void {
+  const palette = CHAR_PALETTES[charKey] || CHAR_PALETTES.npc;
+  const snappedCenterX = Math.round(centerX / unit) * unit;
+  const snappedFeetY = Math.round(feetY / unit) * unit;
+  const left = snappedCenterX - 7 * unit;
+  const top = snappedFeetY - 22 * unit;
+  const bob = frame % 2 === 1 ? -1 : 0;
+  const outline = '#181824';
+
+  const rect = (
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    color: string,
+    verticalOffset = 0
+  ): void => {
+    ctx.fillStyle = color;
+    ctx.fillRect(
+      left + x * unit,
+      top + (y + verticalOffset) * unit,
+      width * unit,
+      height * unit
+    );
+  };
+  const outlinedRect = (
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    color: string,
+    verticalOffset = 0
+  ): void => {
+    rect(x, y, width, height, outline, verticalOffset);
+    rect(x + 1, y + 1, width - 2, height - 2, color, verticalOffset);
+  };
+
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+
+  outlinedRect(4, 16, 3, 6, palette.pants);
+  outlinedRect(8, 16, 3, 6, palette.pants);
+  if (charKey === 'micael') {
+    rect(5, 19, 1, 1, '#ffffff');
+    rect(9, 19, 1, 1, '#ffffff');
+  }
+  rect(5, 20, 1, 1, '#475569');
+  rect(9, 20, 1, 1, '#475569');
+  outlinedRect(1, 10, 3, 7, palette.skin, bob);
+  outlinedRect(10, 10, 3, 7, palette.skin, bob);
+  if (charKey === 'micael') rect(11, 14, 1, 1, '#ffffff', bob);
+  outlinedRect(3, 9, 8, 9, palette.shirt, bob);
+  rect(7, 11, 1, 5, palette.accent, bob);
+  outlinedRect(4, 2, 7, 8, palette.skin, bob);
+
+  if (charKey === 'bryan') {
+    outlinedRect(3, 0, 9, 4, palette.cap, bob);
+    rect(6, 1, 3, 1, '#ffffff', bob);
+  } else if (charKey === 'micael') {
+    outlinedRect(3, 0, 9, 4, '#09090b', bob);
+    rect(4, 3, 1, 5, '#09090b', bob);
+    rect(10, 3, 1, 5, '#09090b', bob);
+    rect(4, 2, 7, 1, '#ffffff', bob);
+  } else if (charKey === 'david') {
+    outlinedRect(4, 0, 7, 4, '#fde047', bob);
+    rect(5, 12, 5, 5, '#ea580c', bob);
+  } else if (charKey === 'trevor') {
+    rect(5, 2, 5, 2, palette.skin, bob);
+    rect(4, 3, 1, 3, palette.hair, bob);
+    rect(10, 3, 1, 3, palette.hair, bob);
+  } else {
+    outlinedRect(4, 0, 7, 4, palette.hair, bob);
+    if (charKey === 'helena' || charKey === 'maryanne' || charKey === 'wendila') {
+      rect(4, 4, 1, 5, palette.hair, bob);
+      rect(10, 4, 1, 5, palette.hair, bob);
+      rect(5, 2, 5, 1, palette.cap, bob);
+    } else {
+      rect(5, 2, 5, 1, palette.cap, bob);
+    }
+  }
+
+  if (dir !== 'up') {
+    const eyeShift = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
+    rect(6 + eyeShift, 6, 1, 1, palette.eye || '#0f172a', bob);
+    rect(9 + eyeShift, 6, 1, 1, palette.eye || '#0f172a', bob);
+  }
+  ctx.restore();
+}
+
+export function drawMapCharacter(
+  ctx: CanvasRenderingContext2D,
+  centerX: number,
+  feetY: number,
   charKey: string,
   dir: Direction = 'down',
   frame = 0
 ): void {
-    const p = CHAR_PALETTES[charKey] || CHAR_PALETTES.npc;
-    const u = size / 16;
-    ctx.save();
-    ctx.translate(x, y);
+  drawCharacterShadow(ctx, centerX, feetY);
+  if (spriteSystem.drawMapSprite(ctx, centerX, feetY, charKey, dir, frame)) return;
+  drawPixelChar(ctx, centerX, feetY, charKey, dir, frame, 2);
+}
 
-    // Sombra no chão
-    ctx.fillStyle = 'rgba(0,0,0,0.28)';
-    ctx.fillRect(3 * u, 14 * u, 10 * u, 2 * u);
+function drawCharacterShadow(
+  ctx: CanvasRenderingContext2D,
+  centerX: number,
+  feetY: number
+): void {
+  const x = Math.round(centerX / 2) * 2;
+  const y = Math.round(feetY / 2) * 2;
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+  ctx.fillRect(x - 8, y - 6, 16, 2);
+  ctx.fillRect(x - 12, y - 4, 24, 2);
+  ctx.fillRect(x - 8, y - 2, 16, 2);
+  ctx.restore();
+}
 
-    const bob = frame % 2 === 1 ? -1 * u : 0;
+function drawPortraitCharacter(
+  ctx: CanvasRenderingContext2D,
+  charKey: string,
+  x: number,
+  y: number,
+  width: number,
+  height: number
+): void {
+  if (spriteSystem.drawPortraitSprite(ctx, x, y, width, height, charKey)) return;
 
-    // Pernas animadas
-    ctx.fillStyle = p.pants;
-    const legL = frame % 2 === 1 ? 12 * u : 11 * u;
-    const legR = frame % 2 === 1 ? 11 * u : 12 * u;
-    ctx.fillRect(4 * u, legL, 3 * u, 3 * u);
-    ctx.fillRect(9 * u, legR, 3 * u, 3 * u);
-
-    // Meia branca do Micael Jaquison
-    if (charKey === 'micael') {
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(4.5 * u, legL + 2 * u, 2 * u, 1 * u);
-      ctx.fillRect(9.5 * u, legR + 2 * u, 2 * u, 1 * u);
-    }
-
-    // Corpo / Camisa
-    ctx.fillStyle = p.shirt;
-    ctx.fillRect(3 * u, 7 * u + bob, 10 * u, 5 * u);
-    ctx.fillStyle = p.accent;
-    ctx.fillRect(7 * u, 8 * u + bob, 2 * u, 3 * u);
-
-    // Braços
-    ctx.fillStyle = p.skin;
-    ctx.fillRect(2 * u, 8 * u + bob, 1.5 * u, 3 * u);
-    ctx.fillRect(12.5 * u, 8 * u + bob, 1.5 * u, 3 * u);
-    if (charKey === 'micael') {
-      // Luva branca icônica na mão direita
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(12.5 * u, 9.5 * u + bob, 1.6 * u, 1.8 * u);
-    }
-
-    // Cabeça
-    ctx.fillStyle = p.skin;
-    ctx.fillRect(4 * u, 2 * u + bob, 8 * u, 5 * u);
-
-    // Cabelo / Chapéu / Boné
-    ctx.fillStyle = p.hair;
-    ctx.fillRect(3 * u, 1 * u + bob, 10 * u, 3 * u);
-    if (charKey === 'lucas') {
-      ctx.fillStyle = p.cap;
-      ctx.fillRect(3 * u, 0.5 * u + bob, 10 * u, 2.5 * u);
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(6 * u, 1.2 * u + bob, 4 * u, 1.2 * u);
-    } else if (charKey === 'micael') {
-      // Chapéu Fedora preto com fita branca
-      ctx.fillStyle = '#09090b';
-      ctx.fillRect(2 * u, 2.2 * u + bob, 12 * u, 1.2 * u);
-      ctx.fillRect(4 * u, 0.3 * u + bob, 8 * u, 2 * u);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(4 * u, 1.7 * u + bob, 8 * u, 0.6 * u);
-      // Cabelo longo ondulado
-      ctx.fillStyle = '#09090b';
-      ctx.fillRect(3 * u, 3 * u + bob, 1.5 * u, 5 * u);
-      ctx.fillRect(11.5 * u, 3 * u + bob, 1.5 * u, 5 * u);
-    } else if (charKey === 'david') {
-      // Topete loiro + avental/detalhe
-      ctx.fillStyle = '#fde047';
-      ctx.fillRect(3.5 * u, 0.4 * u + bob, 9 * u, 2.6 * u);
-      ctx.fillStyle = '#ea580c';
-      ctx.fillRect(5 * u, 8 * u + bob, 6 * u, 4 * u);
-    } else if (charKey === 'trevor') {
-      // Calvície no topo e cabelo nas laterais
-      ctx.fillStyle = p.skin;
-      ctx.fillRect(5 * u, 1 * u + bob, 6 * u, 2 * u);
-    } else if (charKey === 'helena' || charKey === 'maryanne' || charKey === 'wendila') {
-      ctx.fillStyle = p.hair;
-      ctx.fillRect(3 * u, 3 * u + bob, 1.6 * u, 5 * u);
-      ctx.fillRect(11.4 * u, 3 * u + bob, 1.6 * u, 5 * u);
-      ctx.fillStyle = p.cap;
-      ctx.fillRect(5 * u, 1 * u + bob, 6 * u, 1 * u);
-    } else {
-      ctx.fillStyle = p.cap;
-      ctx.fillRect(4 * u, 1.5 * u + bob, 8 * u, 1.2 * u);
-    }
-
-    // Olhos
-    if (dir !== 'up') {
-      ctx.fillStyle = p.eye || '#0f172a';
-      const eyeOffset = dir === 'left' ? -1 * u : dir === 'right' ? 1 * u : 0;
-      ctx.fillRect(5.2 * u + eyeOffset, 4.3 * u + bob, 1.4 * u, 1.6 * u);
-      ctx.fillRect(9.4 * u + eyeOffset, 4.3 * u + bob, 1.4 * u, 1.6 * u);
-    }
-
-    ctx.restore();
-  }
+  const unit = Math.min(3, Math.floor(width / 14), Math.floor(height / 22));
+  if (unit < 1) return;
+  const charHeight = 22 * unit;
+  drawPixelChar(
+    ctx,
+    x + width / 2,
+    y + (height + charHeight) / 2,
+    charKey,
+    'down',
+    0,
+    unit
+  );
+}
 
 export function renderPortrait(canvasId: string, charKey: string, secondKey: string | null = null): void {
-    const canvas = document.getElementById(canvasId);
-    if (!(canvas instanceof HTMLCanvasElement)) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    if (secondKey) {
-      drawPixelChar(ctx, 2, 6, canvas.height - 8, charKey, 'down', 0);
-      drawPixelChar(ctx, canvas.width / 2 - 2, 6, canvas.height - 8, secondKey, 'down', 0);
-    } else {
-      const s = Math.min(canvas.width, canvas.height) - 6;
-      drawPixelChar(ctx, (canvas.width - s) / 2, (canvas.height - s) / 2 + 2, s, charKey, 'down', 0);
-    }
+  portraitRequests.set(canvasId, { charKey, secondKey });
+  const canvas = document.getElementById(canvasId);
+  if (!(canvas instanceof HTMLCanvasElement)) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  if (secondKey) {
+    const characterWidth = canvas.width / 2 - 4;
+    const characterHeight = canvas.height - 8;
+    drawPortraitCharacter(ctx, charKey, 2, 4, characterWidth, characterHeight);
+    drawPortraitCharacter(
+      ctx,
+      secondKey,
+      canvas.width / 2 + 2,
+      4,
+      characterWidth,
+      characterHeight
+    );
+  } else {
+    drawPortraitCharacter(ctx, charKey, 2, 2, canvas.width - 4, canvas.height - 4);
   }
-
-
+}
 

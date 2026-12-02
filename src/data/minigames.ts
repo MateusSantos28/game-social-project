@@ -18,7 +18,7 @@ export const DEV_M1_QUESTIONS = [
     ]
   },
   {
-    code: 'let alunos = ["Lucas", "Helena"];\nconsole.log(alunos[2]); // undefined!',
+    code: 'let alunos = ["Bryan", "Helena"];\nconsole.log(alunos[2]); // undefined!',
     q: 'Por que deu undefined? Como acessar "Helena"?',
     opts: [
       { t: 'Arrays começam no índice 0, então usar alunos[1]', ok: true },

@@ -10,7 +10,7 @@ export function ContractOverlay() {
           </h2>
         </div>
         <div className="contract-text" id="contractBodyText">
-          Eu, <strong>Lucas Ferreira</strong>, estudante visitante que veio
+          Eu, <strong>Bryan Ferreira</strong>, estudante visitante que veio
           conhecer os cursos da <strong>EEEP Jaime Alencar de Oliveira</strong>,
           declaro que concluí todas as 4 áreas do curso de Desenvolvimento de
           Sistemas sob a orientação de <strong>Helena</strong>, e confirmo minha
@@ -24,7 +24,7 @@ export function ContractOverlay() {
         </div>
         <div className="signature-box">
           <label id="contractSignLabel">
-            ASSINE ABAIXO COM O MOUSE OU DEDO (LUCAS):
+            ASSINE ABAIXO COM O MOUSE OU DEDO (BRYAN):
           </label>
           <canvas id="signatureCanvas" width={460} height={82} />
         </div>

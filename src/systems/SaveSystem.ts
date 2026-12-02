@@ -44,6 +44,7 @@ export class SaveSystem {
       if (!raw) return false;
       const data: SaveData | null = JSON.parse(raw);
       if (!data || !data.progress) return false;
+      if (data.playerChar === 'lucas') data.playerChar = 'bryan';
       this.restoreState(data);
       return true;
     } catch (error) {
