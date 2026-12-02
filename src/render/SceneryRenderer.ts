@@ -251,13 +251,36 @@ export class SceneryRenderer {
     this.ctx.fillStyle = '#ef4444';
     this.ctx.fillRect(rhX + 7, 17, 10, 5);
 
-    // 4. Cama Indie (colunas 1..2, linhas 1..2)
-    drawPixelBox(this.ctx, 1 * TILE + 2, 1 * TILE + 2, 60, 58, '#312e81', '#181824');
-    this.ctx.fillStyle = '#6d28d9';
+    // 3b. Estante de Livros e Discos Indie (coluna 8, linha 0..1)
+    const shelfX = 8 * TILE + 2;
+    drawPixelBox(this.ctx, shelfX, 4, 26, 32, '#78350f', '#291204');
+    // Prateleiras e itens coloridos
+    this.ctx.fillStyle = '#b45309';
+    this.ctx.fillRect(shelfX + 2, 14, 22, 2);
+    this.ctx.fillRect(shelfX + 2, 24, 22, 2);
+    // Livros coloridos na prateleira
+    const bookColors = ['#ef4444', '#38bdf8', '#facc15', '#4ade80', '#c084fc'];
+    for (let b = 0; b < 4; b++) {
+      this.ctx.fillStyle = bookColors[b % bookColors.length];
+      this.ctx.fillRect(shelfX + 4 + b * 5, 8, 3, 6);
+    }
+    for (let b = 0; b < 3; b++) {
+      this.ctx.fillStyle = bookColors[(b + 2) % bookColors.length];
+      this.ctx.fillRect(shelfX + 4 + b * 6, 17, 4, 7);
+    }
+
+    // 4. Cama Indie com Cobertor Vermelho (referência da imagem)
+    drawPixelBox(this.ctx, 1 * TILE + 2, 1 * TILE + 2, 60, 58, '#451a03', '#181824');
+    this.ctx.fillStyle = '#dc2626'; // Cobertor vermelho vibrante
     this.ctx.fillRect(1 * TILE + 5, 1 * TILE + 22, 54, 34);
-    this.ctx.fillStyle = '#f8fafc';
+    this.ctx.fillStyle = '#f8fafc'; // Travesseiros
     this.ctx.fillRect(1 * TILE + 8, 1 * TILE + 6, 22, 12);
     this.ctx.fillRect(1 * TILE + 34, 1 * TILE + 6, 22, 12);
+    // Detalhe acolchoado do cobertor vermelho
+    this.ctx.fillStyle = '#991b1b';
+    for (let qx = 1 * TILE + 8; qx < 1 * TILE + 54; qx += 8) {
+      this.ctx.fillRect(qx, 1 * TILE + 28, 4, 22);
+    }
 
     // 5. Mesa de PC Indie / Vitrola (coluna 1, linhas 6..7)
     drawPixelBox(this.ctx, 1 * TILE + 2, 6 * TILE + 2, 28, 60, '#78350f', '#181824');
@@ -269,8 +292,66 @@ export class SceneryRenderer {
     drawPixelEllipse(this.ctx, 1 * TILE + 15, 7 * TILE + 14, 8, 8, '#18181b', '#09090b');
     drawPixelEllipse(this.ctx, 1 * TILE + 15, 7 * TILE + 14, 3, 3, '#f43f5e');
 
-    // 6. Tapete redondo indie no centro do quarto
-    drawPixelEllipse(this.ctx, 4.5 * TILE, 5 * TILE, 34, 34, 'rgba(139, 92, 246, 0.35)', 'rgba(69, 52, 126, 0.55)');
+    // 5b. Violão encostado na parede (coluna 3, linha 6)
+    const guitarX = 7 * TILE + 8;
+    const guitarY = 0 * TILE + 8;
+    this.ctx.fillStyle = '#92400e';
+    this.ctx.fillRect(guitarX, guitarY + 10, 12, 18);
+    drawPixelEllipse(this.ctx, guitarX + 6, guitarY + 22, 7, 9, '#b45309', '#451a03');
+    drawPixelEllipse(this.ctx, guitarX + 6, guitarY + 22, 3, 3, '#181824');
+    this.ctx.fillStyle = '#78350f';
+    this.ctx.fillRect(guitarX + 5, guitarY, 2, 12);
+
+    // 5c. Caminha do Gato e Gatinho Caramelo (coluna 2, linha 6)
+    const catHouseX = 3 * TILE + 4;
+    const catHouseY = 1 * TILE + 6;
+    // Cesta / Caminha redonda
+    drawPixelEllipse(this.ctx, catHouseX + 12, catHouseY + 12, 14, 12, '#92400e', '#451a03');
+    // Almofada macia interna
+    drawPixelEllipse(this.ctx, catHouseX + 12, catHouseY + 12, 10, 8, '#fb7185', '#e11d48');
+    // Gatinho caramelo sentado, com silhueta e rosto legíveis em tamanho pequeno.
+    this.ctx.fillStyle = '#9a3412';
+    this.ctx.fillRect(catHouseX + 19, catHouseY + 13, 4, 4);
+    this.ctx.fillRect(catHouseX + 21, catHouseY + 17, 4, 4);
+    this.ctx.fillRect(catHouseX + 19, catHouseY + 21, 4, 2);
+    this.ctx.fillStyle = '#fb923c';
+    this.ctx.fillRect(catHouseX + 21, catHouseY + 13, 2, 2);
+    this.ctx.fillRect(catHouseX + 23, catHouseY + 17, 2, 2);
+    this.ctx.fillRect(catHouseX + 21, catHouseY + 21, 2, 2);
+    // Corpo, peito e patas dianteiras.
+    drawPixelEllipse(this.ctx, catHouseX + 15, catHouseY + 16, 7, 7, '#fb923c', '#7c2d12');
+    this.ctx.fillStyle = '#fde68a';
+    this.ctx.fillRect(catHouseX + 13, catHouseY + 14, 4, 6);
+    this.ctx.fillRect(catHouseX + 11, catHouseY + 20, 5, 2);
+    this.ctx.fillRect(catHouseX + 16, catHouseY + 20, 5, 2);
+    // Cabeça e orelhas pontudas.
+    drawPixelEllipse(this.ctx, catHouseX + 11, catHouseY + 9, 6, 6, '#fb923c', '#7c2d12');
+    this.ctx.fillStyle = '#9a3412';
+    this.ctx.fillRect(catHouseX + 5, catHouseY + 4, 4, 5);
+    this.ctx.fillRect(catHouseX + 7, catHouseY + 2, 2, 3);
+    this.ctx.fillRect(catHouseX + 13, catHouseY + 4, 4, 5);
+    this.ctx.fillRect(catHouseX + 13, catHouseY + 2, 2, 3);
+    this.ctx.fillStyle = '#fda4af';
+    this.ctx.fillRect(catHouseX + 7, catHouseY + 5, 2, 2);
+    this.ctx.fillRect(catHouseX + 13, catHouseY + 5, 2, 2);
+    // Olhos, nariz e focinho claro.
+    this.ctx.fillStyle = '#7c2d12';
+    this.ctx.fillRect(catHouseX + 8, catHouseY + 9, 2, 2);
+    this.ctx.fillRect(catHouseX + 13, catHouseY + 9, 2, 2);
+    this.ctx.fillStyle = '#fde68a';
+    this.ctx.fillRect(catHouseX + 8, catHouseY + 12, 4, 2);
+    this.ctx.fillRect(catHouseX + 12, catHouseY + 12, 4, 2);
+    this.ctx.fillStyle = '#be123c';
+    this.ctx.fillRect(catHouseX + 11, catHouseY + 12, 2, 2);
+    // Listras do gato rajado.
+    this.ctx.fillStyle = '#c2410c';
+    this.ctx.fillRect(catHouseX + 10, catHouseY + 5, 2, 2);
+    this.ctx.fillRect(catHouseX + 18, catHouseY + 12, 2, 4);
+    this.ctx.fillRect(catHouseX + 19, catHouseY + 18, 2, 3);
+
+    // 6. Tapete redondo indie no centro do quarto com padrão concêntrico
+    drawPixelEllipse(this.ctx, 4.5 * TILE, 5 * TILE, 36, 36, 'rgba(139, 92, 246, 0.3)', 'rgba(69, 52, 126, 0.5)');
+    drawPixelEllipse(this.ctx, 4.5 * TILE, 5 * TILE, 22, 22, 'rgba(236, 72, 153, 0.25)', 'rgba(162, 28, 175, 0.4)');
 
     // 7. Pia e Vaso Sanitário do Banheiro (coluna 13)
     drawPixelBox(this.ctx, 13 * TILE + 4, 1 * TILE + 4, 24, 22, '#f8fafc', '#334155');

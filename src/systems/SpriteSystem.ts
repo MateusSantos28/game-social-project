@@ -44,8 +44,7 @@ export class SpriteSystem {
 
     const isPlayer = PLAYER_SPRITES.has(spriteKey);
     const { image } = entry;
-    const scale = this.getMapScale(entry.sourceWidth, entry.sourceHeight);
-    const destinationWidth = entry.sourceWidth * scale;
+    const scale = isPlayer ? 1.5 : this.getMapScale(entry.sourceWidth, entry.sourceHeight);    const destinationWidth = entry.sourceWidth * scale;
     const destinationHeight = entry.sourceHeight * scale;
     const snappedCenterX = this.snapToPixelGrid(centerX, scale);
     const snappedFeetY = this.snapToPixelGrid(feetY, scale);

@@ -71,6 +71,14 @@ export const MAPS = {
         text: 'Sua guitarra elétrica e vitrola com discos de vinil.'
       },
       {
+        id: 'room_cat',
+        type: 'sign',
+        title: 'GATO CARAMELO & CAMINHA',
+        x: 2,
+        y: 6,
+        text: 'Seu gatinho caramelo dorme aconchegado na caminha fofa. Miau!'
+      },
+      {
         id: 'bed_note',
         type: 'sign',
         title: 'CAMA BAGUNÇADA',
