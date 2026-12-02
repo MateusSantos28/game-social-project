@@ -1,5 +1,8 @@
 import type { Direction } from '../types/game';
+import { MAP_SPRITE_SIZE } from '../constants/game';
 import { SpriteSystem } from '../systems/SpriteSystem';
+
+const PIXEL_CHARACTER_HEIGHT = 22;
 
 interface CharacterPalette {
   hair: string;
@@ -62,7 +65,7 @@ export function drawPixelChar(
   const snappedCenterX = Math.round(centerX / unit) * unit;
   const snappedFeetY = Math.round(feetY / unit) * unit;
   const left = snappedCenterX - 7 * unit;
-  const top = snappedFeetY - 22 * unit;
+  const top = snappedFeetY - PIXEL_CHARACTER_HEIGHT * unit;
   const bob = frame === 1 ? -1 : 0;
   const forwardX = dir === 'left' ? -1 : dir === 'right' ? 1 : 0;
   const forwardY = dir === 'up' ? -1 : dir === 'down' ? 1 : 0;
@@ -172,7 +175,7 @@ export function drawMapCharacter(
 ): void {
   drawCharacterShadow(ctx, centerX, feetY);
   if (spriteSystem.drawMapSprite(ctx, centerX, feetY, charKey, dir, frame)) return;
-  drawPixelChar(ctx, centerX, feetY, charKey, dir, frame, 2);
+  drawPixelChar(ctx, centerX, feetY, charKey, dir, frame, MAP_SPRITE_SIZE / PIXEL_CHARACTER_HEIGHT);
 }
 
 function drawCharacterShadow(
@@ -201,9 +204,9 @@ function drawPortraitCharacter(
 ): void {
   if (spriteSystem.drawPortraitSprite(ctx, x, y, width, height, charKey)) return;
 
-  const unit = Math.min(3, Math.floor(width / 14), Math.floor(height / 22));
+  const unit = Math.min(3, Math.floor(width / 14), Math.floor(height / PIXEL_CHARACTER_HEIGHT));
   if (unit < 1) return;
-  const charHeight = 22 * unit;
+  const charHeight = PIXEL_CHARACTER_HEIGHT * unit;
   drawPixelChar(
     ctx,
     x + width / 2,
