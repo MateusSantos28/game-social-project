@@ -1,0 +1,132 @@
+/* =========================================
+   CONTROLES ESTILO GAME BOY ADVANCE
+========================================= */
+.gba-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 10px 4px;
+  padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px));
+  gap: 10px;
+  flex-wrap: wrap;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.dpad {
+  display: grid;
+  grid-template-columns: repeat(3, clamp(36px, 10vw, 42px));
+  grid-template-rows: repeat(3, clamp(36px, 10vw, 42px));
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.dpad-btn {
+  background: linear-gradient(180deg, #374151, #1f2937);
+  border: 2px solid #111827;
+  color: #9ca3af;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border-radius: 6px;
+  box-shadow: 0 3px 0 #030712;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.dpad-btn:active, .dpad-btn.pressed {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #030712;
+  background: #4b5563;
+  color: #fff;
+}
+.dpad-center {
+  background: #1f2937;
+  border-radius: 4px;
+  border: 2px solid #111827;
+}
+
+.gba-mid-buttons {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.gba-brand {
+  font-size: clamp(5px, 1.5vw, 8px);
+  color: rgba(255,255,255,0.75);
+  letter-spacing: 1px;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.pill-controls {
+  display: flex;
+  gap: 8px;
+}
+
+.pill-btn {
+  background: #374151;
+  color: #e5e7eb;
+  border: 2px solid #111827;
+  border-radius: 14px;
+  padding: clamp(4px, 1vw, 6px) clamp(6px, 1.5vw, 10px);
+  font-family: var(--font-pixel);
+  font-size: clamp(6px, 1.6vw, 8px);
+  cursor: pointer;
+  box-shadow: 0 3px 0 #030712;
+  white-space: nowrap;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.pill-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #030712; }
+
+.ab-buttons {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.round-btn {
+  width: clamp(48px, 12vw, 54px);
+  height: clamp(48px, 12vw, 54px);
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  border: 3px solid #111827;
+  font-family: var(--font-pixel);
+  font-size: clamp(12px, 3vw, 14px);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #030712, inset 0 2px 4px rgba(255,255,255,0.35);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.round-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #030712; }
+
+.btn-b {
+  background: linear-gradient(145deg, #4b5563, #1f2937);
+  margin-top: 18px;
+}
+.btn-a {
+  background: linear-gradient(145deg, #22c55e, #15803d);
+  margin-bottom: 18px;
+}
+
+.controls-hint {
+  text-align: center;
+  font-family: var(--font-retro);
+  font-size: 16px;
+  color: #fecaca;
+  margin-top: 6px;
+  opacity: 0.9;
+}
