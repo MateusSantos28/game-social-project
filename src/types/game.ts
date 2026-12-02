@@ -66,7 +66,7 @@ export interface PlayerState {
 
 export interface GameState {
   mode: GameMode;
-  playerChar: 'lucas' | 'helena';
+  playerChar: 'bryan' | 'helena';
   currentMap: string;
   introSeen: boolean;
   schoolIntroSeen: boolean;

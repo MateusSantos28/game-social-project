@@ -56,7 +56,7 @@ export const CHAR_PALETTES: Record<string, CharPalette> = {
     pants: '#312e81',
     accent: '#fde047'
   },
-  lucas: {
+  bryan: {
     hair: '#1e1b4b',
     cap: '#dc2626',
     skin: '#f5cfa0',

@@ -3,7 +3,7 @@ import type { Direction, KeysState } from '../types/game';
 interface InputSystemActions {
   getMode: () => string;
   startCharacterSelection: () => void;
-  selectCharacter: (character: 'lucas' | 'helena') => void;
+  selectCharacter: (character: 'bryan' | 'helena') => void;
   confirmCharacter: () => void;
   cancelCharacterSelection: () => void;
   interact: () => void;
@@ -68,7 +68,7 @@ export class InputSystem {
     }
 
     if (mode === 'charSelect') {
-      if (key === 'arrowleft' || key === 'a') this.actions.selectCharacter('lucas');
+      if (key === 'arrowleft' || key === 'a') this.actions.selectCharacter('bryan');
       else if (key === 'arrowright' || key === 'd') this.actions.selectCharacter('helena');
       else if (key === 'enter' || key === ' ' || key === 'z') this.actions.confirmCharacter();
       else if (key === 'escape' || key === 'x') this.actions.cancelCharacterSelection();
@@ -116,7 +116,7 @@ export class InputSystem {
         button.classList.add('pressed');
         const mode = this.actions.getMode();
         if (mode === 'charSelect') {
-          if (dir === 'left') this.actions.selectCharacter('lucas');
+          if (dir === 'left') this.actions.selectCharacter('bryan');
           if (dir === 'right') this.actions.selectCharacter('helena');
           return;
         }

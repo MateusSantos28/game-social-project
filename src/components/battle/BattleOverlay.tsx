@@ -32,7 +32,7 @@ export function BattleOverlay() {
           </div>
           <HpCard
             nameId="playerNameLabel"
-            name="LUCAS"
+            name="BRYAN"
             level="Nv.20"
             barId="playerHpBar"
             hpTextId="playerHpText"

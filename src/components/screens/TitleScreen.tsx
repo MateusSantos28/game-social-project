@@ -16,8 +16,8 @@ export function TitleScreen() {
       </div>
       <div className="title-chars">
         <div className="title-char-card">
-          <SpriteCanvas id="titleLucas" width={48} height={48} />
-          <span>LUCAS</span>
+          <SpriteCanvas id="titleBryan" width={48} height={48} />
+          <span>BRYAN</span>
         </div>
         <div className="title-char-card">
           <SpriteCanvas id="titleHelena" width={48} height={48} />

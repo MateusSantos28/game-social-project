@@ -1,5 +1,212 @@
 import { TILE } from '../constants/game';
 
+function drawPixelBox(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  fillColor: string,
+  outlineColor = '#181824'
+): void {
+  const left = Math.floor(x / 2) * 2;
+  const top = Math.floor(y / 2) * 2;
+  const right = Math.ceil((x + width) / 2) * 2;
+  const bottom = Math.ceil((y + height) / 2) * 2;
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  if (right - left <= 4 || bottom - top <= 4) {
+    ctx.fillStyle = fillColor;
+    ctx.fillRect(left, top, right - left, bottom - top);
+    if (bottom - top > 4) {
+      ctx.fillStyle = outlineColor;
+      ctx.fillRect(left, bottom - 2, right - left, 2);
+    } else if (right - left > 4) {
+      ctx.fillStyle = outlineColor;
+      ctx.fillRect(right - 2, top, 2, bottom - top);
+    }
+    ctx.restore();
+    return;
+  }
+  ctx.fillStyle = outlineColor;
+  ctx.fillRect(left, top, right - left, bottom - top);
+  ctx.fillStyle = fillColor;
+  ctx.fillRect(left + 2, top + 2, Math.max(0, right - left - 4), Math.max(0, bottom - top - 4));
+  ctx.restore();
+}
+
+function drawPixelOutline(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  color: string
+): void {
+  const left = Math.floor(x / 2) * 2;
+  const top = Math.floor(y / 2) * 2;
+  const right = Math.ceil((x + width) / 2) * 2;
+  const bottom = Math.ceil((y + height) / 2) * 2;
+  ctx.fillStyle = color;
+  ctx.fillRect(left, top, right - left, 2);
+  ctx.fillRect(left, bottom - 2, right - left, 2);
+  ctx.fillRect(left, top + 2, 2, Math.max(0, bottom - top - 4));
+  ctx.fillRect(right - 2, top + 2, 2, Math.max(0, bottom - top - 4));
+}
+
+function fillPixelEllipse(
+  ctx: CanvasRenderingContext2D,
+  centerX: number,
+  centerY: number,
+  radiusX: number,
+  radiusY: number,
+  color: string
+): void {
+  if (radiusX <= 0 || radiusY <= 0) return;
+  const cx = Math.round(centerX / 2) * 2;
+  const cy = Math.round(centerY / 2) * 2;
+  const top = Math.floor((cy - radiusY) / 2) * 2;
+  const bottom = Math.ceil((cy + radiusY) / 2) * 2;
+  ctx.fillStyle = color;
+  for (let y = top; y < bottom; y += 2) {
+    const vertical = (y + 1 - cy) / radiusY;
+    if (Math.abs(vertical) > 1) continue;
+    const halfWidth = radiusX * Math.sqrt(1 - vertical * vertical);
+    const left = Math.floor((cx - halfWidth) / 2) * 2;
+    const right = Math.ceil((cx + halfWidth) / 2) * 2;
+    ctx.fillRect(left, y, right - left, 2);
+  }
+}
+
+function drawPixelEllipse(
+  ctx: CanvasRenderingContext2D,
+  centerX: number,
+  centerY: number,
+  radiusX: number,
+  radiusY: number,
+  fillColor: string,
+  outlineColor?: string
+): void {
+  if (outlineColor) fillPixelEllipse(ctx, centerX, centerY, radiusX, radiusY, outlineColor);
+  fillPixelEllipse(
+    ctx,
+    centerX,
+    centerY,
+    outlineColor ? radiusX - 2 : radiusX,
+    outlineColor ? radiusY - 2 : radiusY,
+    fillColor
+  );
+}
+
+function drawPixelLine(
+  ctx: CanvasRenderingContext2D,
+  startX: number,
+  startY: number,
+  endX: number,
+  endY: number,
+  color: string
+): void {
+  let x = Math.round(startX / 2);
+  let y = Math.round(startY / 2);
+  const targetX = Math.round(endX / 2);
+  const targetY = Math.round(endY / 2);
+  const deltaX = Math.abs(targetX - x);
+  const deltaY = Math.abs(targetY - y);
+  const stepX = x < targetX ? 1 : -1;
+  const stepY = y < targetY ? 1 : -1;
+  let error = deltaX - deltaY;
+  ctx.fillStyle = color;
+  while (true) {
+    ctx.fillRect(x * 2, y * 2, 2, 2);
+    if (x === targetX && y === targetY) break;
+    const doubledError = error * 2;
+    if (doubledError > -deltaY) {
+      error -= deltaY;
+      x += stepX;
+    }
+    if (doubledError < deltaX) {
+      error += deltaX;
+      y += stepY;
+    }
+  }
+}
+
+function drawPixelStar(
+  ctx: CanvasRenderingContext2D,
+  centerX: number,
+  centerY: number,
+  outerRadius: number,
+  innerRadius: number,
+  colors: string[],
+  outlineColor: string
+): void {
+  const drawLayer = (radius: number, inner: number, getColor: (sector: number) => string): void => {
+    const cx = Math.round(centerX / 2) * 2;
+    const cy = Math.round(centerY / 2) * 2;
+    const top = Math.floor((cy - radius) / 2) * 2;
+    const left = Math.floor((cx - radius) / 2) * 2;
+    for (let y = top; y <= cy + radius; y += 2) {
+      for (let x = left; x <= cx + radius; x += 2) {
+        const dx = x + 1 - cx;
+        const dy = y + 1 - cy;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+        const angle = Math.atan2(dy, dx);
+        const sector = Math.round(angle / (Math.PI / 4));
+        const offset = Math.abs(angle - sector * (Math.PI / 4));
+        const limit = inner + (radius - inner) * (1 - offset / (Math.PI / 8));
+        if (distance <= limit) {
+          ctx.fillStyle = getColor((sector + 8) % 8);
+          ctx.fillRect(x, y, 2, 2);
+        }
+      }
+    }
+  };
+  drawLayer(outerRadius, innerRadius, () => outlineColor);
+  drawLayer(outerRadius - 2, innerRadius - 2, sector => colors[sector % colors.length]);
+}
+
+function drawPixelCanopy(
+  ctx: CanvasRenderingContext2D,
+  centerX: number,
+  centerY: number,
+  radius: number,
+  colors: string[],
+  outlineColor: string
+): void {
+  const cx = Math.round(centerX / 2) * 2;
+  const cy = Math.round(centerY / 2) * 2;
+  const left = Math.floor((cx - radius) / 2) * 2;
+  const right = Math.ceil((cx + radius) / 2) * 2;
+  const top = Math.floor((cy - radius) / 2) * 2;
+  const inside = (x: number, y: number): boolean => {
+    const vertical = (y + 1 - cy) / radius;
+    return y <= cy && Math.abs(vertical) <= 1
+      && ((x + 1 - cx) / radius) ** 2 + vertical ** 2 <= 1;
+  };
+
+  for (let y = top; y <= cy; y += 2) {
+    for (let x = left; x <= right; x += 2) {
+      if (!inside(x, y)) continue;
+      const edge = !inside(x - 2, y) || !inside(x + 2, y)
+        || !inside(x, y - 2) || !inside(x, y + 2);
+      if (edge) {
+        ctx.fillStyle = outlineColor;
+      } else {
+        const panel = Math.min(
+          colors.length - 1,
+          Math.floor(((x + 1 - left) / (radius * 2)) * colors.length)
+        );
+        ctx.fillStyle = colors[panel];
+      }
+      ctx.fillRect(x, y, 2, 2);
+    }
+  }
+  for (let panel = 1; panel < colors.length; panel++) {
+    const angle = Math.PI + (panel * Math.PI) / colors.length;
+    drawPixelLine(ctx, cx, cy, cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius, outlineColor);
+  }
+}
+
 export class SceneryRenderer {
   private readonly ctx: CanvasRenderingContext2D;
 
@@ -12,16 +219,11 @@ export class SceneryRenderer {
     const pfX = 4 * TILE + 4;
     this.ctx.fillStyle = '#09090b';
     this.ctx.fillRect(pfX, 4, 24, 24);
-    this.ctx.strokeStyle = '#e2e8f0';
-    this.ctx.strokeRect(pfX, 4, 24, 24);
+    drawPixelOutline(this.ctx, pfX, 4, 24, 24, '#e2e8f0');
     // Prisma + Arco-íris
-    this.ctx.strokeStyle = '#ffffff';
-    this.ctx.beginPath();
-    this.ctx.moveTo(pfX + 12, 8);
-    this.ctx.lineTo(pfX + 6, 22);
-    this.ctx.lineTo(pfX + 18, 22);
-    this.ctx.closePath();
-    this.ctx.stroke();
+    drawPixelLine(this.ctx, pfX + 12, 8, pfX + 6, 22, '#ffffff');
+    drawPixelLine(this.ctx, pfX + 6, 22, pfX + 18, 22, '#ffffff');
+    drawPixelLine(this.ctx, pfX + 18, 22, pfX + 12, 8, '#ffffff');
     this.ctx.fillStyle = '#ef4444';
     this.ctx.fillRect(pfX + 16, 14, 6, 2);
     this.ctx.fillStyle = '#facc15';
@@ -33,12 +235,8 @@ export class SceneryRenderer {
     const nvX = 5 * TILE + 4;
     this.ctx.fillStyle = '#0c4a6e';
     this.ctx.fillRect(nvX, 4, 24, 24);
-    this.ctx.strokeStyle = '#facc15';
-    this.ctx.strokeRect(nvX, 4, 24, 24);
-    this.ctx.fillStyle = '#facc15';
-    this.ctx.beginPath();
-    this.ctx.arc(nvX + 12, 16, 7, 0, Math.PI * 2);
-    this.ctx.stroke();
+    drawPixelOutline(this.ctx, nvX, 4, 24, 24, '#facc15');
+    drawPixelEllipse(this.ctx, nvX + 12, 16, 7, 7, '#0c4a6e', '#facc15');
     this.ctx.fillRect(nvX + 9, 13, 2, 2);
     this.ctx.fillRect(nvX + 13, 13, 2, 2);
     this.ctx.fillRect(nvX + 9, 18, 6, 1);
@@ -47,16 +245,14 @@ export class SceneryRenderer {
     const rhX = 6 * TILE + 4;
     this.ctx.fillStyle = '#e0f2fe';
     this.ctx.fillRect(rhX, 4, 24, 24);
-    this.ctx.strokeStyle = '#a855f7';
-    this.ctx.strokeRect(rhX, 4, 24, 24);
+    drawPixelOutline(this.ctx, rhX, 4, 24, 24, '#a855f7');
     this.ctx.fillStyle = '#1e3a8a';
     this.ctx.fillRect(rhX + 5, 8, 14, 6);
     this.ctx.fillStyle = '#ef4444';
     this.ctx.fillRect(rhX + 7, 17, 10, 5);
 
     // 4. Cama Indie (colunas 1..2, linhas 1..2)
-    this.ctx.fillStyle = '#312e81';
-    this.ctx.fillRect(1 * TILE + 2, 1 * TILE + 2, 60, 58);
+    drawPixelBox(this.ctx, 1 * TILE + 2, 1 * TILE + 2, 60, 58, '#312e81', '#181824');
     this.ctx.fillStyle = '#6d28d9';
     this.ctx.fillRect(1 * TILE + 5, 1 * TILE + 22, 54, 34);
     this.ctx.fillStyle = '#f8fafc';
@@ -64,31 +260,20 @@ export class SceneryRenderer {
     this.ctx.fillRect(1 * TILE + 34, 1 * TILE + 6, 22, 12);
 
     // 5. Mesa de PC Indie / Vitrola (coluna 1, linhas 6..7)
-    this.ctx.fillStyle = '#78350f';
-    this.ctx.fillRect(1 * TILE + 2, 6 * TILE + 2, 28, 60);
+    drawPixelBox(this.ctx, 1 * TILE + 2, 6 * TILE + 2, 28, 60, '#78350f', '#181824');
     this.ctx.fillStyle = '#0f172a';
     this.ctx.fillRect(1 * TILE + 6, 6 * TILE + 8, 18, 16);
     this.ctx.fillStyle = '#a855f7';
     this.ctx.fillRect(1 * TILE + 8, 6 * TILE + 10, 14, 10);
     // Vitrola + Vinil
-    this.ctx.fillStyle = '#18181b';
-    this.ctx.beginPath();
-    this.ctx.arc(1 * TILE + 15, 7 * TILE + 14, 8, 0, Math.PI * 2);
-    this.ctx.fill();
-    this.ctx.fillStyle = '#f43f5e';
-    this.ctx.beginPath();
-    this.ctx.arc(1 * TILE + 15, 7 * TILE + 14, 3, 0, Math.PI * 2);
-    this.ctx.fill();
+    drawPixelEllipse(this.ctx, 1 * TILE + 15, 7 * TILE + 14, 8, 8, '#18181b', '#09090b');
+    drawPixelEllipse(this.ctx, 1 * TILE + 15, 7 * TILE + 14, 3, 3, '#f43f5e');
 
     // 6. Tapete redondo indie no centro do quarto
-    this.ctx.fillStyle = 'rgba(139, 92, 246, 0.35)';
-    this.ctx.beginPath();
-    this.ctx.arc(4.5 * TILE, 5 * TILE, 34, 0, Math.PI * 2);
-    this.ctx.fill();
+    drawPixelEllipse(this.ctx, 4.5 * TILE, 5 * TILE, 34, 34, 'rgba(139, 92, 246, 0.35)', 'rgba(69, 52, 126, 0.55)');
 
     // 7. Pia e Vaso Sanitário do Banheiro (coluna 13)
-    this.ctx.fillStyle = '#f8fafc';
-    this.ctx.fillRect(13 * TILE + 4, 1 * TILE + 4, 24, 22);
+    drawPixelBox(this.ctx, 13 * TILE + 4, 1 * TILE + 4, 24, 22, '#f8fafc', '#334155');
     this.ctx.fillStyle = '#38bdf8';
     this.ctx.fillRect(13 * TILE + 8, 1 * TILE + 8, 16, 12);
     this.ctx.fillStyle = '#f8fafc';
@@ -238,19 +423,12 @@ export class SceneryRenderer {
     this.ctx.fillRect(150, 34, 122, 20);
     this.ctx.fillStyle = '#166534';
     this.ctx.fillRect(153, 36, 116, 16);
-    this.ctx.strokeStyle = '#facc15';
-    this.ctx.lineWidth = 1;
-    this.ctx.strokeRect(151.5, 35.5, 119, 17);
+    drawPixelOutline(this.ctx, 151, 35, 120, 18, '#facc15');
     this.ctx.fillStyle = '#facc15';
-    this.ctx.beginPath();
-    this.ctx.moveTo(155, 48);
-    this.ctx.lineTo(156, 42);
-    this.ctx.lineTo(161, 38);
-    this.ctx.lineTo(169, 38);
-    this.ctx.lineTo(174, 42);
-    this.ctx.lineTo(175, 48);
-    this.ctx.closePath();
-    this.ctx.fill();
+    this.ctx.fillRect(159, 38, 8, 2);
+    this.ctx.fillRect(157, 40, 12, 2);
+    this.ctx.fillRect(155, 42, 16, 4);
+    this.ctx.fillRect(157, 46, 12, 2);
     this.ctx.fillStyle = '#dc2626';
     this.ctx.fillRect(158, 40, 3, 2);
     this.ctx.fillStyle = '#4ade80';
@@ -261,27 +439,24 @@ export class SceneryRenderer {
     this.ctx.fillText('ARRIBA SR CARLOS', 177, 47);
 
     // Colorful papel picado across the restaurant frontage.
-    this.ctx.strokeStyle = '#78350f';
-    this.ctx.beginPath();
-    this.ctx.moveTo(136, 56);
-    this.ctx.quadraticCurveTo(211, 67, 286, 56);
-    this.ctx.stroke();
+    this.ctx.fillStyle = '#78350f';
+    for (let bannerX = 136; bannerX <= 286; bannerX += 2) {
+      const progress = (bannerX - 136) / 150;
+      const bannerY = 56 + Math.round((Math.sin(progress * Math.PI) * 11) / 2) * 2;
+      this.ctx.fillRect(bannerX, bannerY, 2, 2);
+    }
     const bannerColors = ['#ec4899', '#f59e0b', '#22c55e', '#38bdf8', '#ec4899', '#f59e0b', '#22c55e', '#38bdf8'];
     for (let i = 0; i < bannerColors.length; i++) {
-      const flagX = 140 + i * 19;
-      const flagY = 57 + Math.sin((i / (bannerColors.length - 1)) * Math.PI) * 7;
+      const flagX = Math.round((140 + i * 19) / 2) * 2;
+      const flagY = 58 + Math.round((Math.sin((i / (bannerColors.length - 1)) * Math.PI) * 6) / 2) * 2;
       this.ctx.fillStyle = bannerColors[i];
-      this.ctx.fillRect(flagX, flagY, 12, 9);
+      this.ctx.fillRect(flagX, flagY, 12, 8);
       this.ctx.fillStyle = 'rgba(255,255,255,0.65)';
       this.ctx.fillRect(flagX + 3, flagY + 2, 2, 2);
       this.ctx.fillRect(flagX + 7, flagY + 5, 2, 2);
       this.ctx.fillStyle = bannerColors[i];
-      this.ctx.beginPath();
-      this.ctx.moveTo(flagX, flagY + 8);
-      this.ctx.lineTo(flagX + 12, flagY + 8);
-      this.ctx.lineTo(flagX + 6, flagY + 14);
-      this.ctx.closePath();
-      this.ctx.fill();
+      this.ctx.fillRect(flagX + 2, flagY + 8, 8, 2);
+      this.ctx.fillRect(flagX + 4, flagY + 10, 4, 2);
     }
 
     // Terracotta roof tiles over the entrance.
@@ -369,8 +544,7 @@ export class SceneryRenderer {
     this.ctx.fillRect(328, 45, 141, 20);
     this.ctx.fillStyle = '#0f172a';
     this.ctx.fillRect(330, 47, 137, 16);
-    this.ctx.strokeStyle = '#94a3b8';
-    this.ctx.strokeRect(328.5, 45.5, 140, 19);
+    drawPixelOutline(this.ctx, 328, 46, 140, 20, '#94a3b8');
     this.ctx.fillStyle = '#ef4444';
     this.ctx.fillRect(334, 50, 9, 10);
     this.ctx.fillStyle = '#f8fafc';
@@ -380,10 +554,7 @@ export class SceneryRenderer {
     this.ctx.font = 'bold 7px monospace';
     this.ctx.textAlign = 'center';
     this.ctx.fillText('EDUCAÇÃO PROFISSIONAL', 398, 57);
-    this.ctx.fillStyle = '#ef4444';
-    this.ctx.beginPath();
-    this.ctx.arc(454, 55, 5, 0, Math.PI * 2);
-    this.ctx.fill();
+    drawPixelEllipse(this.ctx, 454, 55, 5, 5, '#ef4444', '#7f1d1d');
     this.ctx.fillStyle = '#facc15';
     this.ctx.fillRect(452, 53, 4, 4);
 
@@ -524,57 +695,41 @@ export class SceneryRenderer {
     };
 
     const drawFlag = (x: number, kind: string) => {
+      const flagX = Math.round(x / 2) * 2;
       this.ctx.fillStyle = '#64748b';
-      this.ctx.fillRect(x, 104, 2, 48);
+      this.ctx.fillRect(flagX, 104, 2, 48);
       this.ctx.fillStyle = '#cbd5e1';
-      this.ctx.fillRect(x, 104, 1, 46);
+      this.ctx.fillRect(flagX, 104, 2, 46);
       this.ctx.fillStyle = '#000000';
-      this.ctx.fillRect(x - 1, 102, 4, 3);
+      this.ctx.fillRect(flagX - 2, 102, 4, 4);
       if (kind === 'br') {
         this.ctx.fillStyle = '#16a34a';
-        this.ctx.fillRect(x + 2, 107, 22, 14);
+        this.ctx.fillRect(flagX + 2, 108, 22, 14);
         this.ctx.fillStyle = '#facc15';
-        this.ctx.beginPath();
-        this.ctx.moveTo(x + 5, 114);
-        this.ctx.lineTo(x + 13, 108);
-        this.ctx.lineTo(x + 21, 114);
-        this.ctx.lineTo(x + 13, 120);
-        this.ctx.closePath();
-        this.ctx.fill();
-        this.ctx.fillStyle = '#2563eb';
-        this.ctx.beginPath();
-        this.ctx.arc(x + 13, 114, 3, 0, Math.PI * 2);
-        this.ctx.fill();
-      } else {  
+        this.ctx.fillRect(flagX + 10, 108, 6, 2);
+        this.ctx.fillRect(flagX + 6, 110, 14, 2);
+        this.ctx.fillRect(flagX + 4, 112, 18, 4);
+        this.ctx.fillRect(flagX + 6, 116, 14, 2);
+        this.ctx.fillRect(flagX + 10, 118, 6, 2);
+        drawPixelEllipse(this.ctx, flagX + 13, 114, 3, 3, '#2563eb');
+      } else {
         this.ctx.fillStyle = '#16a34a';
-        this.ctx.fillRect(x + 2, 107, 7, 14);
+        this.ctx.fillRect(flagX + 2, 108, 8, 14);
         this.ctx.fillStyle = '#f8fafc';
-        this.ctx.fillRect(x + 9, 107, 7, 14);
+        this.ctx.fillRect(flagX + 10, 108, 6, 14);
         this.ctx.fillStyle = '#dc2626';
-        this.ctx.fillRect(x + 16, 107, 8, 14);
-        this.ctx.fillRect(x + 11, 112, 3, 4);
+        this.ctx.fillRect(flagX + 16, 108, 8, 14);
+        this.ctx.fillRect(flagX + 10, 112, 4, 4);
       }
     };
 
     const drawUmbrella = (cx: number, cy: number, colors: string[]) => {
-      this.ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
-      this.ctx.beginPath();
-      this.ctx.ellipse(cx, cy + 35, 21, 4, 0, 0, Math.PI * 2);
-      this.ctx.fill();
+      drawPixelEllipse(this.ctx, cx, cy + 35, 21, 4, 'rgba(15, 23, 42, 0.25)');
       this.ctx.fillStyle = '#78350f';
-      this.ctx.fillRect(cx - 1, cy + 1, 3, 38);
-      for (let panel = 0; panel < colors.length; panel++) {
-        const start = Math.PI + (panel * Math.PI) / colors.length;
-        const end = Math.PI + ((panel + 1) * Math.PI) / colors.length;
-        this.ctx.fillStyle = colors[panel];
-        this.ctx.beginPath();
-        this.ctx.moveTo(cx, cy);
-        this.ctx.arc(cx, cy, 19, start, end);
-        this.ctx.closePath();
-        this.ctx.fill();
-      }
+      this.ctx.fillRect(cx - 2, cy + 2, 4, 36);
+      drawPixelCanopy(this.ctx, cx, cy, 20, colors, '#181824');
       this.ctx.fillStyle = '#fef3c7';
-      this.ctx.fillRect(cx - 2, cy - 1, 4, 3);
+      this.ctx.fillRect(cx - 2, cy - 2, 4, 4);
     };
 
     const drawPot = (x: number, y: number, cactus: boolean = false) => {
@@ -789,10 +944,7 @@ export class SceneryRenderer {
       // MURAL DE AVISOS ESTILIZADO (na parede superior, coluna 3)
       const muralX = 3 * TILE + 4;
       const muralY = 6;
-      this.ctx.fillStyle = '#78350f'; // Moldura de madeira estilizada
-      this.ctx.beginPath();
-      this.ctx.roundRect(muralX - 2, muralY - 2, 30, 20, 2);
-      this.ctx.fill();
+      drawPixelBox(this.ctx, muralX - 2, muralY - 2, 30, 20, '#78350f');
       this.ctx.fillStyle = '#d97706'; // Fundo de cortiça
       this.ctx.fillRect(muralX, muralY, 26, 16);
       // Panfletos / avisos coloridos detalhados no mural
@@ -810,18 +962,12 @@ export class SceneryRenderer {
       const bebY = 6;
       this.ctx.fillStyle = '#334155'; // Suporte
       this.ctx.fillRect(bebX + 4, bebY, 8, 4);
-      this.ctx.fillStyle = '#94a3b8'; // Corpo de inox polido
-      this.ctx.beginPath();
-      this.ctx.roundRect(bebX + 2, bebY + 4, 12, 18, 2);
-      this.ctx.fill();
+      drawPixelBox(this.ctx, bebX + 2, bebY + 4, 12, 18, '#94a3b8', '#334155');
       this.ctx.fillStyle = '#cbd5e1'; // Brilho vertical do inox
       this.ctx.fillRect(bebX + 3, bebY + 5, 3, 16);
       this.ctx.fillStyle = '#38bdf8'; // Botão de acionamento
       this.ctx.fillRect(bebX + 6, bebY + 10, 4, 3);
-      this.ctx.fillStyle = '#64748b'; // Cuba / pia coletora
-      this.ctx.beginPath();
-      this.ctx.roundRect(bebX - 1, bebY + 18, 18, 5, 2);
-      this.ctx.fill();
+      drawPixelBox(this.ctx, bebX - 1, bebY + 18, 18, 5, '#64748b', '#334155');
       this.ctx.fillStyle = '#e2e8f0';
       this.ctx.fillRect(bebX + 2, bebY + 19, 12, 2);
 
@@ -830,54 +976,17 @@ export class SceneryRenderer {
       const cy = 5 * TILE;
 
       // Anel verde exuberante de vegetação ao redor da estrela (substituindo a borda marrom)
-      this.ctx.fillStyle = '#166534';
-      this.ctx.beginPath();
-      this.ctx.arc(cx, cy, 46, 0, Math.PI * 2);
-      this.ctx.fill();
-      this.ctx.fillStyle = '#22c55e';
-      this.ctx.beginPath();
-      this.ctx.arc(cx, cy, 42, 0, Math.PI * 2);
-      this.ctx.fill();
+      drawPixelEllipse(this.ctx, cx, cy, 46, 46, '#22c55e', '#14532d');
+      drawPixelEllipse(this.ctx, cx, cy, 40, 40, '#e2e8f0', '#166534');
 
       // Azulejos e Estrela geométrica (azul vibrante e laranja)
-      this.ctx.fillStyle = '#e2e8f0';
-      this.ctx.beginPath();
-      this.ctx.arc(cx, cy, 36, 0, Math.PI * 2);
-      this.ctx.fill();
-
       // Estrela de 8 pontas com azulejos azuis e laranjas
-      const points = 8;
-      const outerRadius = 34;
-      const innerRadius = 15;
-      for (let i = 0; i < points; i++) {
-        const angle1 = (i * 2 * Math.PI) / points;
-        const angle2 = ((i + 0.5) * 2 * Math.PI) / points;
-        const angle3 = ((i + 1) * 2 * Math.PI) / points;
-
-        this.ctx.fillStyle = i % 2 === 0 ? '#0284c7' : '#ea580c';
-        this.ctx.beginPath();
-        this.ctx.moveTo(cx, cy);
-        this.ctx.lineTo(cx + Math.cos(angle1) * outerRadius, cy + Math.sin(angle1) * outerRadius);
-        this.ctx.lineTo(cx + Math.cos(angle2) * innerRadius, cy + Math.sin(angle2) * innerRadius);
-        this.ctx.lineTo(cx + Math.cos(angle3) * outerRadius, cy + Math.sin(angle3) * outerRadius);
-        this.ctx.closePath();
-        this.ctx.fill();
-      }
+      drawPixelStar(this.ctx, cx, cy, 34, 15, ['#0284c7', '#ea580c'], '#334155');
 
       // Folhagem exuberante / palmeira central no miolo da estrela
-      this.ctx.fillStyle = '#15803d';
-      this.ctx.beginPath();
-      this.ctx.arc(cx, cy, 13, 0, Math.PI * 2);
-      this.ctx.fill();
-      this.ctx.fillStyle = '#22c55e';
-      this.ctx.beginPath();
-      this.ctx.arc(cx, cy, 9, 0, Math.PI * 2);
-      this.ctx.fill();
-      this.ctx.fillStyle = '#4ade80';
-      this.ctx.beginPath();
-      this.ctx.arc(cx - 3, cy - 3, 5, 0, Math.PI * 2);
-      this.ctx.arc(cx + 4, cy + 2, 4, 0, Math.PI * 2);
-      this.ctx.fill();
+      drawPixelEllipse(this.ctx, cx, cy, 13, 13, '#22c55e', '#14532d');
+      drawPixelEllipse(this.ctx, cx - 3, cy - 3, 5, 5, '#4ade80');
+      drawPixelEllipse(this.ctx, cx + 4, cy + 2, 4, 4, '#4ade80');
 
       // Canteiros e vasos de plantas ornamentais ricamente estilizados e orgânicos ao redor do pátio
       const pots = [
@@ -890,45 +999,21 @@ export class SceneryRenderer {
       ];
       pots.forEach(p => {
         // Vaso de cerâmica estilizado com sombra e brilho
-        this.ctx.fillStyle = '#475569';
-        this.ctx.beginPath();
-        this.ctx.roundRect(p.x, p.y + 2, 22, 14, [2, 2, 6, 6]);
-        this.ctx.fill();
-        this.ctx.fillStyle = '#94a3b8';
-        this.ctx.beginPath();
-        this.ctx.roundRect(p.x - 1, p.y, 24, 4, 2);
-        this.ctx.fill();
+        drawPixelBox(this.ctx, p.x, p.y + 2, 22, 14, '#475569', '#263345');
+        drawPixelBox(this.ctx, p.x - 1, p.y, 24, 4, '#94a3b8', '#475569');
 
         // Folhagem orgânica frondosa e detalhada em camadas circulares
-        this.ctx.fillStyle = '#14532d';
-        this.ctx.beginPath();
-        this.ctx.arc(p.x + 11, p.y - 2, 16, 0, Math.PI * 2);
-        this.ctx.fill();
-        this.ctx.fillStyle = '#16a34a';
-        this.ctx.beginPath();
-        this.ctx.arc(p.x + 7, p.y - 5, 11, 0, Math.PI * 2);
-        this.ctx.arc(p.x + 15, p.y - 4, 11, 0, Math.PI * 2);
-        this.ctx.fill();
-        this.ctx.fillStyle = '#22c55e';
-        this.ctx.beginPath();
-        this.ctx.arc(p.x + 11, p.y - 8, 10, 0, Math.PI * 2);
-        this.ctx.fill();
-        this.ctx.fillStyle = '#4ade80';
-        this.ctx.beginPath();
-        this.ctx.arc(p.x + 8, p.y - 9, 5, 0, Math.PI * 2);
-        this.ctx.arc(p.x + 13, p.y - 10, 4, 0, Math.PI * 2);
-        this.ctx.fill();
+        drawPixelEllipse(this.ctx, p.x + 11, p.y - 2, 16, 16, '#16a34a', '#14532d');
+        drawPixelEllipse(this.ctx, p.x + 7, p.y - 5, 11, 11, '#22c55e', '#166534');
+        drawPixelEllipse(this.ctx, p.x + 15, p.y - 4, 11, 11, '#22c55e', '#166534');
+        drawPixelEllipse(this.ctx, p.x + 11, p.y - 8, 10, 10, '#4ade80', '#15803d');
+        drawPixelEllipse(this.ctx, p.x + 8, p.y - 9, 5, 5, '#86efac');
+        drawPixelEllipse(this.ctx, p.x + 13, p.y - 10, 4, 4, '#86efac');
 
         // Flores coloridas estilizadas
-        this.ctx.fillStyle = '#f472b6';
-        this.ctx.beginPath();
-        this.ctx.arc(p.x + 5, p.y - 11, 3, 0, Math.PI * 2);
-        this.ctx.arc(p.x + 16, p.y - 8, 2.5, 0, Math.PI * 2);
-        this.ctx.fill();
-        this.ctx.fillStyle = '#facc15';
-        this.ctx.beginPath();
-        this.ctx.arc(p.x + 11, p.y - 13, 3, 0, Math.PI * 2);
-        this.ctx.fill();
+        drawPixelEllipse(this.ctx, p.x + 5, p.y - 11, 3, 3, '#f472b6', '#9d174d');
+        drawPixelEllipse(this.ctx, p.x + 16, p.y - 8, 3, 3, '#f472b6', '#9d174d');
+        drawPixelEllipse(this.ctx, p.x + 11, p.y - 13, 3, 3, '#facc15', '#854d0e');
       });
     } else if (theme === 'corridor') {
       // Escadaria central vermelha/cinza subindo para o 2º andar (colunas 6..8, linha 0)
@@ -964,21 +1049,12 @@ export class SceneryRenderer {
       this.ctx.fillRect(1 * TILE, 7 * TILE, 4 * TILE, 4);
       this.ctx.fillRect(10 * TILE, 7 * TILE, 4 * TILE, 4);
       // Palmeiras do pátio vistas lá embaixo
-      this.ctx.fillStyle = '#15803d';
-      this.ctx.beginPath();
-      this.ctx.arc(3 * TILE, 8 * TILE, 14, 0, Math.PI * 2);
-      this.ctx.arc(12 * TILE, 8 * TILE, 14, 0, Math.PI * 2);
-      this.ctx.fill();
-      this.ctx.fillStyle = '#22c55e';
-      this.ctx.beginPath();
-      this.ctx.arc(3 * TILE, 8 * TILE - 2, 9, 0, Math.PI * 2);
-      this.ctx.arc(12 * TILE, 8 * TILE - 2, 9, 0, Math.PI * 2);
-      this.ctx.fill();
+      drawPixelEllipse(this.ctx, 3 * TILE, 8 * TILE, 14, 14, '#22c55e', '#14532d');
+      drawPixelEllipse(this.ctx, 12 * TILE, 8 * TILE, 14, 14, '#22c55e', '#14532d');
+      drawPixelEllipse(this.ctx, 3 * TILE, 8 * TILE - 2, 9, 9, '#4ade80', '#166534');
+      drawPixelEllipse(this.ctx, 12 * TILE, 8 * TILE - 2, 9, 9, '#4ade80', '#166534');
       // Mural de projetos integradores DS (parede superior central)
-      this.ctx.fillStyle = '#78350f';
-      this.ctx.beginPath();
-      this.ctx.roundRect(6 * TILE, 4, 3 * TILE, 22, 3);
-      this.ctx.fill();
+      drawPixelBox(this.ctx, 6 * TILE, 4, 3 * TILE, 22, '#78350f', '#181824');
       this.ctx.fillStyle = '#fef3c7';
       this.ctx.fillRect(6 * TILE + 3, 7, 3 * TILE - 6, 16);
       const posterColors = ['#60a5fa', '#4ade80', '#facc15', '#f472b6'];
@@ -992,18 +1068,9 @@ export class SceneryRenderer {
       // Vasos de plantas decorativos nos cantos da passarela
       const vases2f = [{ x: 1 * TILE + 4, y: 5 * TILE }, { x: 13 * TILE + 4, y: 5 * TILE }];
       vases2f.forEach(v => {
-        this.ctx.fillStyle = '#b45309';
-        this.ctx.beginPath();
-        this.ctx.roundRect(v.x, v.y + 6, 14, 12, [2, 2, 5, 5]);
-        this.ctx.fill();
-        this.ctx.fillStyle = '#16a34a';
-        this.ctx.beginPath();
-        this.ctx.arc(v.x + 7, v.y + 2, 9, 0, Math.PI * 2);
-        this.ctx.fill();
-        this.ctx.fillStyle = '#4ade80';
-        this.ctx.beginPath();
-        this.ctx.arc(v.x + 5, v.y, 5, 0, Math.PI * 2);
-        this.ctx.fill();
+        drawPixelBox(this.ctx, v.x, v.y + 6, 14, 12, '#b45309', '#78350f');
+        drawPixelEllipse(this.ctx, v.x + 7, v.y + 2, 9, 9, '#16a34a', '#14532d');
+        drawPixelEllipse(this.ctx, v.x + 5, v.y, 5, 5, '#4ade80', '#166534');
       });
       // Lixeiras de coleta seletiva na passarela
       const bins = [{ x: 5 * TILE, color: '#2563eb' }, { x: 9 * TILE, color: '#dc2626' }];
@@ -1044,36 +1111,26 @@ export class SceneryRenderer {
 
     if (theme === 'dev') {
       // Laboratório de Desenvolvimento — Estação Hacker / Cyberpunk estilizada com monitores e código animado
-      this.ctx.fillStyle = '#0f172a';
-      this.ctx.beginPath();
-      this.ctx.roundRect(x + 2, y + 2, 156, 26, 4);
-      this.ctx.fill();
-      this.ctx.fillStyle = '#1e3a8a';
-      this.ctx.beginPath();
-      this.ctx.roundRect(x + 4, y + 4, 152, 4, 2);
-      this.ctx.fill();
-      this.ctx.fillStyle = '#020617';
-      this.ctx.beginPath();
-      this.ctx.roundRect(x + 6, y + 10, 148, 16, 2);
-      this.ctx.fill();
+      drawPixelBox(this.ctx, x + 2, y + 2, 156, 26, '#0f172a');
+      drawPixelBox(this.ctx, x + 4, y + 4, 152, 4, '#1e3a8a');
+      drawPixelBox(this.ctx, x + 6, y + 10, 148, 16, '#020617');
       this.ctx.font = 'bold 8px monospace';
       this.ctx.fillStyle = '#38bdf8';
       this.ctx.fillText('dev@eeep:~# npm run dev', x + 10, y + 21);
       // LED indicador de compilação piscando
-      this.ctx.fillStyle = (animTick % 30 < 15) ? '#4ade80' : '#facc15';
-      this.ctx.beginPath();
-      this.ctx.arc(x + 144, y + 18, 3, 0, Math.PI * 2);
-      this.ctx.fill();
+      drawPixelEllipse(
+        this.ctx,
+        x + 144,
+        y + 18,
+        3,
+        3,
+        (animTick % 30 < 15) ? '#4ade80' : '#facc15',
+        '#14532d'
+      );
     } else if (theme === 'manut') {
       // Oficina de Manutenção — Painel de ferramentas estilizado com suporte metálico e chave de fenda
-      this.ctx.fillStyle = '#292524';
-      this.ctx.beginPath();
-      this.ctx.roundRect(x + 2, y + 2, 156, 26, 4);
-      this.ctx.fill();
-      this.ctx.fillStyle = '#57534e';
-      this.ctx.beginPath();
-      this.ctx.roundRect(x + 5, y + 5, 150, 20, 2);
-      this.ctx.fill();
+      drawPixelBox(this.ctx, x + 2, y + 2, 156, 26, '#292524');
+      drawPixelBox(this.ctx, x + 5, y + 5, 150, 20, '#57534e');
       this.ctx.fillStyle = '#f97316';
       this.ctx.fillRect(x + 8, y + 7, 144, 3);
       // Ferramentas detalhadas no painel
@@ -1087,14 +1144,8 @@ export class SceneryRenderer {
       this.ctx.fillRect(x + 130, y + 11, 14, 11);
     } else if (theme === 'adm') {
       // Administração — Quadro Kanban Executivo estilizado com post-its coloridos e sombras
-      this.ctx.fillStyle = '#78350f';
-      this.ctx.beginPath();
-      this.ctx.roundRect(x + 2, y + 2, 156, 26, 4);
-      this.ctx.fill();
-      this.ctx.fillStyle = '#fef3c7';
-      this.ctx.beginPath();
-      this.ctx.roundRect(x + 5, y + 5, 150, 20, 2);
-      this.ctx.fill();
+      drawPixelBox(this.ctx, x + 2, y + 2, 156, 26, '#78350f');
+      drawPixelBox(this.ctx, x + 5, y + 5, 150, 20, '#fef3c7', '#92400e');
       this.ctx.font = 'bold 7px monospace';
       this.ctx.fillStyle = '#78350f';
       this.ctx.fillText('QUADRO KANBAN — GESTÃO', x + 9, y + 12);
@@ -1111,20 +1162,11 @@ export class SceneryRenderer {
       });
     } else if (theme === 'redes') {
       // Central de Redes — Racks de servidores com LEDs de atividade piscando dinamicamente
-      this.ctx.fillStyle = '#1e1b4b';
-      this.ctx.beginPath();
-      this.ctx.roundRect(x + 2, y + 2, 156, 26, 4);
-      this.ctx.fill();
-      this.ctx.fillStyle = '#312e81';
-      this.ctx.beginPath();
-      this.ctx.roundRect(x + 5, y + 5, 150, 20, 2);
-      this.ctx.fill();
+      drawPixelBox(this.ctx, x + 2, y + 2, 156, 26, '#1e1b4b');
+      drawPixelBox(this.ctx, x + 5, y + 5, 150, 20, '#312e81');
       for (let rack = 0; rack < 3; rack++) {
         const rackX = x + 10 + rack * 49;
-        this.ctx.fillStyle = '#0f172a';
-        this.ctx.beginPath();
-        this.ctx.roundRect(rackX, y + 7, 42, 16, 2);
-        this.ctx.fill();
+        drawPixelBox(this.ctx, rackX, y + 7, 42, 16, '#0f172a', '#181824');
         this.ctx.fillStyle = '#475569';
         this.ctx.fillRect(rackX + 3, y + 9, 36, 2);
         this.ctx.fillRect(rackX + 3, y + 13, 36, 2);
@@ -1160,15 +1202,9 @@ export class SceneryRenderer {
         const dx = d.c * TILE;
         const dy = d.r * TILE;
         // Mesa
-        this.ctx.fillStyle = '#1e293b';
-        this.ctx.beginPath();
-        this.ctx.roundRect(dx - 2, dy + 10, TILE + 4, 16, 3);
-        this.ctx.fill();
+        drawPixelBox(this.ctx, dx - 2, dy + 10, TILE + 4, 16, '#1e293b');
         // Monitor
-        this.ctx.fillStyle = '#0f172a';
-        this.ctx.beginPath();
-        this.ctx.roundRect(dx + 3, dy - 6, 26, 18, 3);
-        this.ctx.fill();
+        drawPixelBox(this.ctx, dx + 3, dy - 6, 26, 18, '#0f172a', '#181824');
         this.ctx.fillStyle = '#020617';
         this.ctx.fillRect(dx + 5, dy - 4, 22, 14);
         // Linhas de código coloridas piscando
@@ -1183,25 +1219,17 @@ export class SceneryRenderer {
         this.ctx.fillStyle = '#64748b';
         for (let k = 0; k < 5; k++) this.ctx.fillRect(dx + 8 + k * 4, dy + 15, 2, 2);
         // Cadeira
-        this.ctx.fillStyle = '#1d4ed8';
-        this.ctx.beginPath();
-        this.ctx.roundRect(dx + 8, dy + 20, 16, 10, 3);
-        this.ctx.fill();
+        drawPixelBox(this.ctx, dx + 8, dy + 20, 16, 10, '#1d4ed8', '#172554');
       });
       // Quadro branco com diagrama de fluxo na parede
       this.ctx.fillStyle = '#f8fafc';
       this.ctx.fillRect(6 * TILE, 6, 3 * TILE, 18);
-      this.ctx.strokeStyle = '#2563eb';
-      this.ctx.strokeRect(6 * TILE + 2, 8, 3 * TILE - 4, 14);
+      drawPixelOutline(this.ctx, 6 * TILE + 2, 8, 3 * TILE - 4, 14, '#2563eb');
       this.ctx.fillStyle = '#38bdf8';
       this.ctx.fillRect(6 * TILE + 8, 11, 14, 8);
       this.ctx.fillStyle = '#4ade80';
       this.ctx.fillRect(7 * TILE, 11, 14, 8);
-      this.ctx.strokeStyle = '#64748b';
-      this.ctx.beginPath();
-      this.ctx.moveTo(6 * TILE + 22, 15);
-      this.ctx.lineTo(7 * TILE, 15);
-      this.ctx.stroke();
+      drawPixelLine(this.ctx, 6 * TILE + 22, 15, 7 * TILE, 15, '#64748b');
 
     } else if (theme === 'manut') {
       // ===== OFICINA DE MANUTENÇÃO — hardware / eletrônica =====
@@ -1211,10 +1239,7 @@ export class SceneryRenderer {
         const bx = b.c * TILE;
         const by = b.r * TILE;
         // Bancada metálica
-        this.ctx.fillStyle = '#57534e';
-        this.ctx.beginPath();
-        this.ctx.roundRect(bx - 3, by + 8, TILE + 6, 18, 3);
-        this.ctx.fill();
+        drawPixelBox(this.ctx, bx - 3, by + 8, TILE + 6, 18, '#57534e', '#292524');
         this.ctx.fillStyle = '#78716c';
         this.ctx.fillRect(bx - 1, by + 10, TILE + 2, 3);
         // Placa-mãe verde com trilhas e chips
@@ -1235,10 +1260,7 @@ export class SceneryRenderer {
           this.ctx.fillRect(bx + 25, by - 4, 2, 3);
         }
         // Multímetro amarelo
-        this.ctx.fillStyle = '#facc15';
-        this.ctx.beginPath();
-        this.ctx.roundRect(bx + 24, by + 14, 6, 10, 2);
-        this.ctx.fill();
+        drawPixelBox(this.ctx, bx + 24, by + 14, 6, 10, '#facc15', '#854d0e');
         this.ctx.fillStyle = '#0f172a';
         this.ctx.fillRect(bx + 25, by + 16, 4, 3);
       });
@@ -1257,13 +1279,8 @@ export class SceneryRenderer {
       // ===== ADMINISTRAÇÃO — sala de gestão acolhedora e decorada =====
       // Tapete central estilizado sob a área de reunião
       this.ctx.fillStyle = 'rgba(202, 138, 4, 0.22)';
-      this.ctx.beginPath();
-      this.ctx.roundRect(5 * TILE, 4 * TILE, 5 * TILE, 3 * TILE, 8);
-      this.ctx.fill();
-      this.ctx.strokeStyle = 'rgba(161, 98, 7, 0.5)';
-      this.ctx.lineWidth = 2;
-      this.ctx.strokeRect(5 * TILE + 6, 4 * TILE + 6, 5 * TILE - 12, 3 * TILE - 12);
-      this.ctx.lineWidth = 1;
+      this.ctx.fillRect(5 * TILE, 4 * TILE, 5 * TILE, 3 * TILE);
+      drawPixelOutline(this.ctx, 5 * TILE + 6, 4 * TILE + 6, 5 * TILE - 12, 3 * TILE - 12, 'rgba(161, 98, 7, 0.5)');
 
       // Mesas executivas com computador, telefone e documentos
       const admDesks = [{ c: 3, r: 2 }, { c: 11, r: 2 }];
@@ -1271,17 +1288,11 @@ export class SceneryRenderer {
         const dx = d.c * TILE;
         const dy = d.r * TILE;
         // Mesa de madeira
-        this.ctx.fillStyle = '#92400e';
-        this.ctx.beginPath();
-        this.ctx.roundRect(dx - 3, dy + 9, TILE + 6, 17, 3);
-        this.ctx.fill();
+        drawPixelBox(this.ctx, dx - 3, dy + 9, TILE + 6, 17, '#92400e', '#451a03');
         this.ctx.fillStyle = '#b45309';
         this.ctx.fillRect(dx - 1, dy + 11, TILE + 2, 4);
         // Monitor slim
-        this.ctx.fillStyle = '#1e293b';
-        this.ctx.beginPath();
-        this.ctx.roundRect(dx + 4, dy - 4, 22, 14, 2);
-        this.ctx.fill();
+        drawPixelBox(this.ctx, dx + 4, dy - 4, 22, 14, '#1e293b');
         this.ctx.fillStyle = '#38bdf8';
         this.ctx.fillRect(dx + 6, dy - 2, 18, 10);
         this.ctx.fillStyle = '#f8fafc';
@@ -1296,10 +1307,7 @@ export class SceneryRenderer {
         this.ctx.fillStyle = '#d97706';
         this.ctx.fillRect(dx + 2, dy + 16, 6, 1);
         // Cadeira executiva
-        this.ctx.fillStyle = '#1f2937';
-        this.ctx.beginPath();
-        this.ctx.roundRect(dx + 8, dy + 20, 16, 11, 3);
-        this.ctx.fill();
+        drawPixelBox(this.ctx, dx + 8, dy + 20, 16, 11, '#1f2937');
       });
 
       // Sofá de espera estilizado (centro-esquerda) — reutiliza drawPixelSofa
@@ -1308,31 +1316,16 @@ export class SceneryRenderer {
       // Mesa de centro redonda de madeira com revista e xícara
       const ctx2x = 8 * TILE;
       const ctx2y = 5 * TILE + 6;
-      this.ctx.fillStyle = 'rgba(15, 23, 42, 0.2)';
-      this.ctx.beginPath();
-      this.ctx.ellipse(ctx2x + 16, ctx2y + 20, 18, 5, 0, 0, Math.PI * 2);
-      this.ctx.fill();
-      this.ctx.fillStyle = '#92400e';
-      this.ctx.beginPath();
-      this.ctx.ellipse(ctx2x + 16, ctx2y + 14, 17, 9, 0, 0, Math.PI * 2);
-      this.ctx.fill();
-      this.ctx.fillStyle = '#b45309';
-      this.ctx.beginPath();
-      this.ctx.ellipse(ctx2x + 16, ctx2y + 12, 15, 7, 0, 0, Math.PI * 2);
-      this.ctx.fill();
+      drawPixelEllipse(this.ctx, ctx2x + 16, ctx2y + 20, 18, 5, 'rgba(15, 23, 42, 0.2)');
+      drawPixelEllipse(this.ctx, ctx2x + 16, ctx2y + 14, 17, 9, '#92400e', '#451a03');
+      drawPixelEllipse(this.ctx, ctx2x + 16, ctx2y + 12, 15, 7, '#b45309', '#451a03');
       // Revista e xícara
       this.ctx.fillStyle = '#f472b6';
       this.ctx.fillRect(ctx2x + 8, ctx2y + 9, 8, 6);
-      this.ctx.fillStyle = '#f8fafc';
-      this.ctx.beginPath();
-      this.ctx.arc(ctx2x + 23, ctx2y + 11, 3, 0, Math.PI * 2);
-      this.ctx.fill();
+      drawPixelEllipse(this.ctx, ctx2x + 23, ctx2y + 11, 3, 3, '#f8fafc', '#475569');
 
       // Quadro de metas / gráfico de barras na parede
-      this.ctx.fillStyle = '#fef9c3';
-      this.ctx.fillRect(6 * TILE, 5, 3 * TILE, 18);
-      this.ctx.strokeStyle = '#ca8a04';
-      this.ctx.strokeRect(6 * TILE + 2, 7, 3 * TILE - 4, 14);
+      drawPixelBox(this.ctx, 6 * TILE, 5, 3 * TILE, 18, '#fef9c3', '#854d0e');
       const barHeights = [6, 10, 8, 12];
       barHeights.forEach((h, bi) => {
         this.ctx.fillStyle = ['#60a5fa', '#4ade80', '#facc15', '#f97316'][bi];
@@ -1340,10 +1333,7 @@ export class SceneryRenderer {
       });
 
       // Estante decorativa com livros e um troféu (canto inferior direito)
-      this.ctx.fillStyle = '#78350f';
-      this.ctx.beginPath();
-      this.ctx.roundRect(12 * TILE, 6 * TILE, 2 * TILE, 2 * TILE, 3);
-      this.ctx.fill();
+      drawPixelBox(this.ctx, 12 * TILE, 6 * TILE, 2 * TILE, 2 * TILE, '#78350f', '#451a03');
       this.ctx.fillStyle = '#5b2b11';
       this.ctx.fillRect(12 * TILE + 3, 6 * TILE + 3, 2 * TILE - 6, 2);
       const shelfBooks = ['#ef4444', '#3b82f6', '#22c55e', '#facc15'];
@@ -1352,31 +1342,16 @@ export class SceneryRenderer {
         this.ctx.fillRect(12 * TILE + 5 + si * 7, 6 * TILE + 6, 5, 12);
       });
       // Troféu dourado
-      this.ctx.fillStyle = '#facc15';
-      this.ctx.beginPath();
-      this.ctx.arc(13 * TILE + 8, 6 * TILE + 14, 5, 0, Math.PI * 2);
-      this.ctx.fill();
+      drawPixelEllipse(this.ctx, 13 * TILE + 8, 6 * TILE + 14, 5, 5, '#facc15', '#854d0e');
       this.ctx.fillStyle = '#ca8a04';
       this.ctx.fillRect(13 * TILE + 6, 6 * TILE + 18, 4, 4);
 
       // Vaso de planta ornamental (canto inferior direito)
       const admPlant = { x: 13 * TILE + 8, y: 7 * TILE };
-      this.ctx.fillStyle = '#b45309';
-      this.ctx.beginPath();
-      this.ctx.roundRect(admPlant.x, admPlant.y + 8, 16, 14, [2, 2, 6, 6]);
-      this.ctx.fill();
-      this.ctx.fillStyle = '#16a34a';
-      this.ctx.beginPath();
-      this.ctx.arc(admPlant.x + 8, admPlant.y + 2, 13, 0, Math.PI * 2);
-      this.ctx.fill();
-      this.ctx.fillStyle = '#22c55e';
-      this.ctx.beginPath();
-      this.ctx.arc(admPlant.x + 8, admPlant.y - 2, 9, 0, Math.PI * 2);
-      this.ctx.fill();
-      this.ctx.fillStyle = '#4ade80';
-      this.ctx.beginPath();
-      this.ctx.arc(admPlant.x + 5, admPlant.y - 4, 5, 0, Math.PI * 2);
-      this.ctx.fill();
+      drawPixelBox(this.ctx, admPlant.x, admPlant.y + 8, 16, 14, '#b45309', '#451a03');
+      drawPixelEllipse(this.ctx, admPlant.x + 8, admPlant.y + 2, 13, 13, '#16a34a', '#14532d');
+      drawPixelEllipse(this.ctx, admPlant.x + 8, admPlant.y - 2, 9, 9, '#22c55e', '#166534');
+      drawPixelEllipse(this.ctx, admPlant.x + 5, admPlant.y - 4, 5, 5, '#4ade80', '#166534');
 
     } else if (theme === 'redes') {
       // ===== CENTRAL DE REDES — infraestrutura / conectividade =====
@@ -1386,10 +1361,7 @@ export class SceneryRenderer {
         const rx = rk.c * TILE;
         const ry = rk.r * TILE;
         // Rack/torre de servidor
-        this.ctx.fillStyle = '#0f172a';
-        this.ctx.beginPath();
-        this.ctx.roundRect(rx, ry - 8, TILE, 34, 3);
-        this.ctx.fill();
+        drawPixelBox(this.ctx, rx, ry - 8, TILE, 34, '#0f172a');
         this.ctx.fillStyle = '#1e293b';
         this.ctx.fillRect(rx + 2, ry - 6, TILE - 4, 30);
         // 4 unidades de servidor com LEDs
@@ -1415,17 +1387,16 @@ export class SceneryRenderer {
       // Roteador Wi-Fi com ondas de sinal animadas
       const rwx = 7 * TILE + 6;
       const rwy = 6 * TILE;
-      this.ctx.fillStyle = '#1e293b';
-      this.ctx.beginPath();
-      this.ctx.roundRect(rwx, rwy, 20, 8, 2);
-      this.ctx.fill();
+      drawPixelBox(this.ctx, rwx, rwy, 20, 8, '#1e293b');
       this.ctx.fillStyle = '#4ade80';
       this.ctx.fillRect(rwx + 3, rwy + 2, 2, 2);
       if (animTick % 30 < 20) {
-        this.ctx.strokeStyle = 'rgba(74, 222, 128, 0.7)';
-        this.ctx.beginPath();
-        this.ctx.arc(rwx + 10, rwy, 6 + (animTick % 10), Math.PI * 1.2, Math.PI * 1.8);
-        this.ctx.stroke();
+        drawPixelLine(this.ctx, rwx + 6, rwy - 2, rwx + 10, rwy - 6, 'rgba(74, 222, 128, 0.7)');
+        drawPixelLine(this.ctx, rwx + 10, rwy - 6, rwx + 14, rwy - 2, 'rgba(74, 222, 128, 0.7)');
+        if (animTick % 10 >= 5) {
+          drawPixelLine(this.ctx, rwx + 2, rwy - 2, rwx + 10, rwy - 10, 'rgba(74, 222, 128, 0.45)');
+          drawPixelLine(this.ctx, rwx + 10, rwy - 10, rwx + 18, rwy - 2, 'rgba(74, 222, 128, 0.45)');
+        }
       }
     }
 

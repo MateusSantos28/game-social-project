@@ -95,7 +95,7 @@ export function initializeGame(): void {
   ========================================================================== */
   const state: GameState = {
     mode: 'title', // title | charSelect | explore | dialogue | minigame | battle | contract | hof
-    playerChar: 'lucas', // 'lucas' | 'helena'
+    playerChar: 'bryan',
     currentMap: 'house',
     introSeen: false,
     schoolIntroSeen: false,
@@ -146,7 +146,7 @@ export function initializeGame(): void {
       savedAt: Date.now()
     }),
     (data) => {
-      if (data.playerChar === 'lucas' || data.playerChar === 'helena') {
+      if (data.playerChar === 'bryan' || data.playerChar === 'helena') {
         state.playerChar = data.playerChar;
       }
       if (isProgressState(data.progress)) state.progress = data.progress;
@@ -174,12 +174,12 @@ export function initializeGame(): void {
   );
 
   function getCast(): CastInfo {
-    if (state.playerChar === 'lucas') {
+    if (state.playerChar === 'bryan') {
       return {
-        heroKey: 'lucas',
-        heroName: 'Lucas',
-        heroFullName: 'Lucas Ferreira',
-        heroUpper: 'LUCAS',
+        heroKey: 'bryan',
+        heroName: 'Bryan',
+        heroFullName: 'Bryan Ferreira',
+        heroUpper: 'BRYAN',
         heroRoleLabel: 'NOVO ALUNO DS',
         studentWord: 'aluno',
         welcomeWord: 'Bem-vindo',
@@ -198,11 +198,11 @@ export function initializeGame(): void {
       heroRoleLabel: 'NOVA ALUNA DS',
       studentWord: 'aluna',
       welcomeWord: 'Bem-vinda',
-      guideKey: 'lucas',
-      guideName: 'Lucas',
-      guideFullName: 'Lucas Ferreira',
-      guideUpper: 'LUCAS',
-      guidePrep: 'com o Lucas'
+      guideKey: 'bryan',
+      guideName: 'Bryan',
+      guideFullName: 'Bryan Ferreira',
+      guideUpper: 'BRYAN',
+      guidePrep: 'com o Bryan'
     };
   }
 
@@ -517,7 +517,7 @@ export function initializeGame(): void {
   /* ==========================================================================
      13. EVENTOS DE TECLADO, MOUSE, SELEÇÃO DE PERSONAGEM E CONTROLES GBA
   ========================================================================== */
-  function selectCharCard(charKey: 'lucas' | 'helena'): void {
+  function selectCharCard(charKey: 'bryan' | 'helena'): void {
     uiController.selectCharCard(charKey);
   }
 
@@ -602,7 +602,7 @@ export function initializeGame(): void {
 
   // Botões GBA e UI
   addClick('btnStartGame', openCharSelectFromTitle);
-  addClick('cardSelectLucas', () => selectCharCard('lucas'));
+  addClick('cardSelectBryan', () => selectCharCard('bryan'));
   addClick('cardSelectHelena', () => selectCharCard('helena'));
   addClick('btnConfirmChar', confirmCharacterAndStart);
   addClick('dialogueOverlay', () => Dialogue.nextLine());
@@ -671,7 +671,7 @@ export function initializeGame(): void {
   function initGame(): void {
     if (gameInitialized) return;
     gameInitialized = true;
-    renderPortrait('titleLucas', 'lucas');
+    renderPortrait('titleBryan', 'bryan');
     renderPortrait('titleHelena', 'helena');
     syncCharacterUI();
     Contract.setupSignaturePad();

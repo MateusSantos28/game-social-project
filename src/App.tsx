@@ -21,15 +21,15 @@ function CharSelectOverlay() {
       <div className="title-chars" style={{ gap: 16, margin: '6px 0' }}>
         <div
           className="title-char-card"
-          id="cardSelectLucas"
+          id="cardSelectBryan"
           style={{
             cursor: 'pointer',
             border: '2px solid #facc15',
             padding: '8px 12px'
           }}
         >
-          <SpriteCanvas id="selectLucasCanvas" width={48} height={48} />
-          <span>JOGAR COM LUCAS</span>
+          <SpriteCanvas id="selectBryanCanvas" width={48} height={48} />
+          <span>JOGAR COM BRYAN</span>
           <small style={{ fontSize: 8, color: '#fde047' }}>Guia: Helena</small>
         </div>
         <div
@@ -43,7 +43,7 @@ function CharSelectOverlay() {
         >
           <SpriteCanvas id="selectHelenaCanvas" width={48} height={48} />
           <span>JOGAR COM HELENA</span>
-          <small style={{ fontSize: 8, color: '#fde047' }}>Guia: Lucas</small>
+          <small style={{ fontSize: 8, color: '#fde047' }}>Guia: Bryan</small>
         </div>
       </div>
       <button className="btn-pixel green" id="btnConfirmChar">
