@@ -216,7 +216,7 @@ export class SceneryRenderer {
 
   drawHouseDecorations(): void {
     // 1. Pôster Pink Floyd (coluna 4, linha 0)
-    const pfX = 4 * TILE + 4;
+    const pfX = 3 * TILE + 4;
     this.ctx.fillStyle = '#09090b';
     this.ctx.fillRect(pfX, 4, 24, 24);
     drawPixelOutline(this.ctx, pfX, 4, 24, 24, '#e2e8f0');
@@ -232,7 +232,7 @@ export class SceneryRenderer {
     this.ctx.fillRect(pfX + 16, 18, 6, 2);
 
     // 2. Pôster Nirvana (coluna 5, linha 0)
-    const nvX = 5 * TILE + 4;
+    const nvX =  4* TILE + 4;
     this.ctx.fillStyle = '#0c4a6e';
     this.ctx.fillRect(nvX, 4, 24, 24);
     drawPixelOutline(this.ctx, nvX, 4, 24, 24, '#facc15');
@@ -242,7 +242,7 @@ export class SceneryRenderer {
     this.ctx.fillRect(nvX + 9, 18, 6, 1);
 
     // 3. Pôster Radiohead (coluna 6, linha 0)
-    const rhX = 6 * TILE + 4;
+    const rhX = 5 * TILE + 4;
     this.ctx.fillStyle = '#e0f2fe';
     this.ctx.fillRect(rhX, 4, 24, 24);
     drawPixelOutline(this.ctx, rhX, 4, 24, 24, '#a855f7');
@@ -252,7 +252,7 @@ export class SceneryRenderer {
     this.ctx.fillRect(rhX + 7, 17, 10, 5);
 
     // 3b. Estante de Livros e Discos Indie (coluna 8, linha 0..1)
-    const shelfX = 8 * TILE + 2;
+    const shelfX = 7* TILE + 2;
     drawPixelBox(this.ctx, shelfX, 4, 26, 32, '#78350f', '#291204');
     // Prateleiras e itens coloridos
     this.ctx.fillStyle = '#b45309';
@@ -293,7 +293,7 @@ export class SceneryRenderer {
     drawPixelEllipse(this.ctx, 1 * TILE + 15, 7 * TILE + 14, 3, 3, '#f43f5e');
 
     // 5b. Violão encostado na parede (coluna 3, linha 6)
-    const guitarX = 7 * TILE + 8;
+    const guitarX = 6 * TILE + 8;
     const guitarY = 0 * TILE + 8;
     this.ctx.fillStyle = '#92400e';
     this.ctx.fillRect(guitarX, guitarY + 10, 12, 18);
@@ -1392,7 +1392,7 @@ export class SceneryRenderer {
       });
 
       // Sofá de espera estilizado (centro-esquerda) — reutiliza drawPixelSofa
-      this.drawPixelSofa(5 * TILE, 5 * TILE);
+      this.drawPixelSofa(5.4 * TILE, 5 * TILE);
 
       // Mesa de centro redonda de madeira com revista e xícara
       const ctx2x = 8 * TILE;
