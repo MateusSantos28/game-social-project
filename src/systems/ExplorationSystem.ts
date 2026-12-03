@@ -14,7 +14,8 @@ import type {
   DialogueLine,
   Direction,
   GameState,
-  KeysState
+  KeysState,
+  RenderedCharacter
 } from '../types/game';
 import type { DialogueOptions } from './DialogueSystem';
 
@@ -50,6 +51,19 @@ interface ExplorationPortal {
   ty: number;
   dir: string;
   requiresShower?: boolean;
+}
+
+interface RuntimeCharacter extends RenderedCharacter {
+  definition: CharacterDefinition;
+  originX: number;
+  originY: number;
+  tileX: number;
+  tileY: number;
+  stepTimer: number;
+  pauseTimer: number;
+  targetTileX: number | null;
+  targetTileY: number | null;
+  moving: boolean;
 }
 
 interface ExplorationSound {
@@ -95,8 +109,12 @@ export class ExplorationSystem {
   private transitioning = false;
   private showerPromptCooldown = 0;
   private readonly timeouts = new Set<number>();
+  private readonly runtimeCharacters = new Map<string, RuntimeCharacter>();
+  private runtimeMapId = '';
 
-  constructor(private readonly dependencies: ExplorationDependencies) {}
+  constructor(private readonly dependencies: ExplorationDependencies) {
+    this.resetCharacterRuntime(dependencies.state.currentMap);
+  }
 
   public destroy(): void {
     this.timeouts.forEach(timeout => window.clearTimeout(timeout));
@@ -162,6 +180,7 @@ export class ExplorationSystem {
     }
 
     for (const entity of entities) {
+      if (entity.type === 'character') continue;
       const ex = entity.x * TILE;
       const ey = entity.y * TILE;
       const width = (entity.w || (entity.type === 'sofa' ? 2 : 1)) * TILE;
@@ -178,7 +197,81 @@ export class ExplorationSystem {
       }
     }
 
+    for (const character of this.getRuntimeCharacters(state.currentMap)) {
+      for (const box of this.getCharacterCollisionBoxes(character)) {
+        if (overlaps(box)) return true;
+      }
+    }
+
     return false;
+  }
+
+  public resetCharacterRuntime(mapId: string): void {
+    this.runtimeMapId = mapId;
+    this.runtimeCharacters.clear();
+    const characters = getCharactersForMap(mapId);
+    for (const definition of characters.filter(character => character.wanders !== true)) {
+      this.runtimeCharacters.set(
+        definition.id,
+        this.createRuntimeCharacter(
+          definition,
+          definition.x,
+          definition.y,
+          definition.initialDir ?? 'down',
+          0
+        )
+      );
+    }
+
+    for (const definition of characters.filter(character => character.wanders === true)) {
+      const runtime = this.createRuntimeCharacter(
+        definition,
+        definition.x,
+        definition.y,
+        this.randomDirection(),
+        this.randomInitialPauseTimer()
+      );
+      this.runtimeCharacters.set(definition.id, runtime);
+      const candidates = this.getSafeSpawnTiles(runtime);
+      if (candidates.length > 0) {
+        const [tileX, tileY] = candidates[Math.floor(Math.random() * candidates.length)];
+        runtime.tileX = tileX;
+        runtime.tileY = tileY;
+        runtime.px = tileX * TILE;
+        runtime.py = tileY * TILE;
+      }
+    }
+  }
+
+  private createRuntimeCharacter(
+    definition: CharacterDefinition,
+    tileX: number,
+    tileY: number,
+    dir: Direction,
+    pauseTimer: number
+  ): RuntimeCharacter {
+    return {
+      id: definition.id,
+      definition,
+      originX: definition.x,
+      originY: definition.y,
+      tileX,
+      tileY,
+      px: tileX * TILE,
+      py: tileY * TILE,
+      dir,
+      frame: 0,
+      stepTimer: 0,
+      pauseTimer,
+      targetTileX: null,
+      targetTileY: null,
+      moving: false
+    };
+  }
+
+  public getRenderedCharacters(mapId: string): RenderedCharacter[] {
+    const characters = this.getRuntimeCharacters(mapId);
+    return characters.map(({ id, px, py, dir, frame }) => ({ id, px, py, dir, frame }));
   }
 
   public changeMap(toMap: string, tx: number, ty: number, dir: Direction): void {
@@ -194,6 +287,7 @@ export class ExplorationSystem {
       state.player.x = tx * TILE + 5;
       state.player.y = ty * TILE + 5;
       state.player.dir = dir;
+      this.resetCharacterRuntime(toMap);
       this.dependencies.updateHUD();
       this.schedule(() => {
         fade?.classList.remove('active');
@@ -252,9 +346,20 @@ export class ExplorationSystem {
         }
         continue;
       }
-      const ex = entity.x * TILE + TILE / 2;
-      const ey = entity.y * TILE + TILE / 2;
-      const dist = Math.hypot(fx - ex, fy - ey);
+      const character = entity.character
+        ? this.runtimeCharacters.get(entity.character.id)
+        : undefined;
+      const centers = entity.character?.interaction?.type === 'boss'
+        ? [
+            { x: (entity.x - 1) * TILE + TILE / 2, y: entity.y * TILE + TILE / 2 },
+            { x: entity.x * TILE + TILE / 2, y: entity.y * TILE + TILE / 2 },
+            { x: (entity.x + 1) * TILE + TILE / 2, y: entity.y * TILE + TILE / 2 }
+          ]
+        : [{
+            x: (character?.px ?? entity.x * TILE) + TILE / 2,
+            y: (character?.py ?? entity.y * TILE) + TILE / 2
+          }];
+      const dist = Math.min(...centers.map(center => Math.hypot(fx - center.x, fy - center.y)));
       if (dist < bestDist) {
         bestDist = dist;
         target = entity;
@@ -264,6 +369,7 @@ export class ExplorationSystem {
     if (!target) return;
 
     if (target.character) {
+      this.turnCharacterToPlayer(target.character);
       this.interactWithCharacter(target.character, cast);
     } else if (target.type === 'shower') {
       this.dependencies.sound.shower();
@@ -307,6 +413,293 @@ export class ExplorationSystem {
       character
     }));
     return [...characters, ...map.entities];
+  }
+
+  private getRuntimeCharacters(mapId: string): RuntimeCharacter[] {
+    if (this.runtimeMapId !== mapId) this.resetCharacterRuntime(mapId);
+    return [...this.runtimeCharacters.values()];
+  }
+
+  private getCharacterCollisionBoxes(
+    character: RuntimeCharacter
+  ): Array<{ left: number; right: number; top: number; bottom: number }> {
+    if (character.definition.interaction?.type === 'boss') {
+      const y = character.definition.y * TILE;
+      return [-1, 1].map(offset => {
+        const x = (character.definition.x + offset) * TILE;
+        return { left: x + 4, right: x + TILE - 4, top: y + 6, bottom: y + TILE - 2 };
+      });
+    }
+    return [{
+      left: character.px + 4,
+      right: character.px + TILE - 4,
+      top: character.py + 6,
+      bottom: character.py + TILE - 2
+    }];
+  }
+
+  private getPlayerCollisionBox(): { left: number; right: number; top: number; bottom: number } {
+    const { player } = this.dependencies.state;
+    return {
+      left: player.x + 2,
+      right: player.x + player.w - 2,
+      top: player.y + 6,
+      bottom: player.y + player.h
+    };
+  }
+
+  private boxesOverlap(
+    first: { left: number; right: number; top: number; bottom: number },
+    second: { left: number; right: number; top: number; bottom: number }
+  ): boolean {
+    return first.left < second.right
+      && first.right > second.left
+      && first.top < second.bottom
+      && first.bottom > second.top;
+  }
+
+  private isNpcPositionBlocked(
+    character: RuntimeCharacter,
+    px: number,
+    py: number
+  ): boolean {
+    const { state, maps } = this.dependencies;
+    const map = maps[state.currentMap];
+    if (!map) return true;
+    const candidate = {
+      left: px + 4,
+      right: px + TILE - 4,
+      top: py + 6,
+      bottom: py + TILE - 2
+    };
+    if (
+      candidate.left < 0
+      || candidate.top < 0
+      || candidate.right > COLS * TILE
+      || candidate.bottom > ROWS * TILE
+      || this.boxesOverlap(candidate, this.getPlayerCollisionBox())
+    ) return true;
+
+    const firstColumn = Math.floor(candidate.left / TILE);
+    const lastColumn = Math.ceil(candidate.right / TILE) - 1;
+    const firstRow = Math.floor(candidate.top / TILE);
+    const lastRow = Math.ceil(candidate.bottom / TILE) - 1;
+    for (let row = firstRow; row <= lastRow; row++) {
+      for (let column = firstColumn; column <= lastColumn; column++) {
+        const tile = map.grid[row]?.[column];
+        if (
+          tile === undefined
+          || tile === 1 || tile === 3 || tile === 4 || tile === 5 || tile === 7
+          || tile === 8 || tile === 10 || tile === 11
+          || (map.theme === 'corridor2f' && tile === 6)
+        ) return true;
+      }
+    }
+
+    if (map.theme === 'street') {
+      const fenceBoxes = [
+        { left: 132, right: 135, top: 128, bottom: 178 },
+        { left: 289, right: 292, top: 128, bottom: 178 },
+        { left: 132, right: 190, top: 174, bottom: 178 },
+        { left: 240, right: 292, top: 174, bottom: 178 }
+      ];
+      if (fenceBoxes.some(box => this.boxesOverlap(candidate, box))) return true;
+    }
+
+    const entities = this.getEntities(state.currentMap, map);
+    for (const entity of entities) {
+      if (entity.type === 'character') continue;
+      const ex = entity.x * TILE;
+      const ey = entity.y * TILE;
+      const width = (entity.w || (entity.type === 'sofa' ? 2 : 1)) * TILE;
+      const height = (entity.h || 1) * TILE;
+      const insetX = entity.type === 'sofa' ? 0 : 4;
+      const insetBottom = entity.type === 'sofa' ? -2 : 2;
+      if (this.boxesOverlap(candidate, {
+        left: ex + insetX,
+        right: ex + width - insetX,
+        top: ey + 6,
+        bottom: ey + height - insetBottom
+      })) return true;
+    }
+
+    for (const other of this.getRuntimeCharacters(state.currentMap)) {
+      if (other.id === character.id) continue;
+      if (other.targetTileX === Math.round(px / TILE) && other.targetTileY === Math.round(py / TILE)) {
+        return true;
+      }
+      if (this.getCharacterCollisionBoxes(other).some(box => this.boxesOverlap(candidate, box))) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  private isValidWanderTile(character: RuntimeCharacter, x: number, y: number): boolean {
+    const { state, maps } = this.dependencies;
+    const map = maps[state.currentMap];
+    const radius = character.definition.wanderRadius ?? 2;
+    if (
+      !map
+      || x < 0 || y < 0 || x >= COLS || y >= ROWS
+      || Math.abs(x - character.originX) > radius
+      || Math.abs(y - character.originY) > radius
+      || !this.isWalkableTile(map, x, y)
+    ) return false;
+    return !this.isNpcPositionBlocked(character, x * TILE, y * TILE);
+  }
+
+  private getSafeSpawnTiles(character: RuntimeCharacter): Array<[number, number]> {
+    const { state, maps } = this.dependencies;
+    const map = maps[state.currentMap];
+    if (!map) return [];
+    const radius = character.definition.spawnRadius
+      ?? character.definition.wanderRadius
+      ?? 2;
+    const playerTileX = Math.floor((state.player.x + state.player.w / 2) / TILE);
+    const playerTileY = Math.floor((state.player.y + state.player.h / 2) / TILE);
+    const candidates: Array<[number, number]> = [];
+
+    for (let y = character.originY - radius; y <= character.originY + radius; y++) {
+      for (let x = character.originX - radius; x <= character.originX + radius; x++) {
+        if (
+          Math.abs(x - character.originX) > radius
+          || Math.abs(y - character.originY) > radius
+          || !this.isWalkableTile(map, x, y)
+          || map.portals.some(portal =>
+            Math.abs(x - portal.x) + Math.abs(y - portal.y) <= 1
+          )
+          || Math.abs(x - playerTileX) + Math.abs(y - playerTileY) <= 1
+          || this.isNpcPositionBlocked(character, x * TILE, y * TILE)
+        ) continue;
+        candidates.push([x, y]);
+      }
+    }
+    return candidates;
+  }
+
+  private isWalkableTile(map: ExplorationMap, x: number, y: number): boolean {
+    const tile = map.grid[y]?.[x];
+    return tile !== undefined
+      && tile !== 1 && tile !== 3 && tile !== 4 && tile !== 5 && tile !== 7
+      && tile !== 8 && tile !== 10 && tile !== 11
+      && !(map.theme === 'corridor2f' && tile === 6)
+      && !map.portals.some(portal => portal.x === x && portal.y === y);
+  }
+
+  private randomDirection(): Direction {
+    const directions: Direction[] = ['up', 'down', 'left', 'right'];
+    return directions[Math.floor(Math.random() * directions.length)];
+  }
+
+  private randomInitialPauseTimer(): number {
+    return 15 + Math.floor(Math.random() * 146);
+  }
+
+  private randomPauseTimer(): number {
+    return 120 + Math.floor(Math.random() * 141);
+  }
+
+  private updateWanderingCharacters(): void {
+    const { state } = this.dependencies;
+    if (state.mode !== 'explore' || this.transitioning) return;
+    const directions: Direction[] = ['up', 'down', 'left', 'right'];
+    const offsets: Record<Direction, { x: number; y: number }> = {
+      up: { x: 0, y: -1 },
+      down: { x: 0, y: 1 },
+      left: { x: -1, y: 0 },
+      right: { x: 1, y: 0 }
+    };
+
+    for (const character of this.getRuntimeCharacters(state.currentMap)) {
+      if (!character.definition.wanders) continue;
+      if (character.moving) {
+        const offset = offsets[character.dir];
+        const nextX = character.px + offset.x * 0.9;
+        const nextY = character.py + offset.y * 0.9;
+        if (!this.isNpcPositionBlocked(character, nextX, nextY)) {
+          character.px = nextX;
+          character.py = nextY;
+          character.stepTimer++;
+          if (character.stepTimer >= 8) {
+            character.frame = (character.frame + 1) % 4;
+            character.stepTimer = 0;
+          }
+        } else {
+          character.frame = 0;
+          character.stepTimer = 0;
+        }
+
+        if (
+          character.targetTileX !== null
+          && character.targetTileY !== null
+          && Math.abs(character.px - character.targetTileX * TILE) < 0.9
+          && Math.abs(character.py - character.targetTileY * TILE) < 0.9
+        ) {
+          character.px = character.targetTileX * TILE;
+          character.py = character.targetTileY * TILE;
+          character.tileX = character.targetTileX;
+          character.tileY = character.targetTileY;
+          character.targetTileX = null;
+          character.targetTileY = null;
+          character.moving = false;
+          character.frame = 0;
+          character.stepTimer = 0;
+          character.pauseTimer = this.randomPauseTimer();
+        }
+        continue;
+      }
+
+      character.frame = 0;
+      if (character.pauseTimer > 0) {
+        character.pauseTimer--;
+        continue;
+      }
+
+      character.dir = directions[Math.floor(Math.random() * directions.length)];
+      if (Math.random() < 0.2) {
+        character.pauseTimer = this.randomPauseTimer();
+        continue;
+      }
+      const offset = offsets[character.dir];
+      const targetX = character.tileX + offset.x;
+      const targetY = character.tileY + offset.y;
+      if (this.isValidWanderTile(character, targetX, targetY)) {
+        character.targetTileX = targetX;
+        character.targetTileY = targetY;
+        character.moving = true;
+        character.stepTimer = 0;
+      } else {
+        character.pauseTimer = this.randomPauseTimer();
+      }
+    }
+  }
+
+  private turnCharacterToPlayer(definition: CharacterDefinition): void {
+    const runtime = this.runtimeCharacters.get(definition.id);
+    if (!runtime) return;
+    const player = this.dependencies.state.player;
+    const centers = definition.interaction?.type === 'boss'
+      ? [
+          { x: (definition.x - 1) * TILE + TILE / 2, y: definition.y * TILE + TILE / 2 },
+          { x: definition.x * TILE + TILE / 2, y: definition.y * TILE + TILE / 2 },
+          { x: (definition.x + 1) * TILE + TILE / 2, y: definition.y * TILE + TILE / 2 }
+        ]
+      : [{ x: runtime.px + TILE / 2, y: runtime.py + TILE / 2 }];
+    const playerX = player.x + player.w / 2;
+    const playerY = player.y + player.h / 2;
+    const center = centers.reduce((nearest, current) =>
+      Math.hypot(playerX - current.x, playerY - current.y)
+        < Math.hypot(playerX - nearest.x, playerY - nearest.y)
+        ? current
+        : nearest
+    );
+    const dx = playerX - center.x;
+    const dy = playerY - center.y;
+    runtime.dir = Math.abs(dx) > Math.abs(dy)
+      ? (dx < 0 ? 'left' : 'right')
+      : (dy < 0 ? 'up' : 'down');
+    runtime.frame = 0;
   }
 
   private interactWithCharacter(character: CharacterDefinition, cast: CastInfo): void {
@@ -371,6 +764,7 @@ export class ExplorationSystem {
     const { state, keys } = this.dependencies;
     if (this.showerPromptCooldown > 0) this.showerPromptCooldown--;
     if (state.mode !== 'explore' || this.transitioning) return;
+    this.updateWanderingCharacters();
 
     const currentSpeed = state.burritoActive ? baseSpeed * 1.1 : baseSpeed;
     let dx = 0, dy = 0;

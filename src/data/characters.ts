@@ -5,7 +5,7 @@
 //   spriteKey: 'npc', dialogueId: 'student-beatriz',
 // };
 */
-import type { CourseAreaKey, CharacterDialogueId, MapId } from '../types/game';
+import type { CourseAreaKey, CharacterDialogueId, Direction, MapId } from '../types/game';
 
 type CharacterInteraction =
   | { type: 'burrito' }
@@ -25,6 +25,10 @@ export interface CharacterDefinition {
   spriteKey2?: string;
   dialogueId: CharacterDialogueId;
   interaction?: CharacterInteraction;
+  wanders?: boolean;
+  wanderRadius?: number;
+  spawnRadius?: number;
+  initialDir?: Direction;
 }
 
 export const CHARACTERS: Record<string, CharacterDefinition> = {
@@ -35,7 +39,8 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     x: 1,
     y: 8,
     spriteKey: 'michael',
-    dialogueId: 'gta'
+    dialogueId: 'gta',
+    wanders: false
   },
   gta_franklin: {
     id: 'gta_franklin',
@@ -44,7 +49,8 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     x: 2,
     y: 8,
     spriteKey: 'franklin',
-    dialogueId: 'gta'
+    dialogueId: 'gta',
+    wanders: false
   },
   gta_trevor: {
     id: 'gta_trevor',
@@ -53,7 +59,8 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     x: 3,
     y: 8,
     spriteKey: 'trevor',
-    dialogueId: 'gta'
+    dialogueId: 'gta',
+    wanders: false
   },
   micael_jaquison: {
     id: 'micael_jaquison',
@@ -63,7 +70,8 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     y: 8,
     spriteKey: 'micael',
     dialogueId: 'micael',
-    interaction: { type: 'select' }
+    interaction: { type: 'select' },
+    wanders: false
   },
   david_npc: {
     id: 'david_npc',
@@ -73,7 +81,8 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     y: 2,
     spriteKey: 'david',
     dialogueId: 'david',
-    interaction: { type: 'burrito' }
+    interaction: { type: 'burrito' },
+    wanders: false
   },
   helena: {
     id: 'helena',
@@ -83,7 +92,8 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     y: 3,
     spriteKey: 'helena',
     dialogueId: 'guide',
-    interaction: { type: 'contract' }
+    interaction: { type: 'contract' },
+    wanders: false
   },
   patio_student_1: {
     id: 'patio_student_1',
@@ -91,8 +101,10 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     mapId: 'courtyard',
     x: 4,
     y: 5,
-    spriteKey: 'npc',
-    dialogueId: 'student-beatriz'
+    spriteKey: 'npc1',
+    dialogueId: 'student-beatriz',
+    wanders: true,
+    wanderRadius: 2
   },
   c1_student: {
     id: 'c1_student',
@@ -100,8 +112,10 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     mapId: 'corridor_1f',
     x: 5,
     y: 4,
-    spriteKey: 'npc',
-    dialogueId: 'student-pedro'
+    spriteKey: 'npc3',
+    dialogueId: 'student-pedro',
+    wanders: true,
+    wanderRadius: 2
   },
   c2_student: {
     id: 'c2_student',
@@ -109,8 +123,10 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     mapId: 'corridor_2f',
     x: 9,
     y: 4,
-    spriteKey: 'npc',
-    dialogueId: 'student-camila'
+    spriteKey: 'npc4',
+    dialogueId: 'student-camila',
+    wanders: true,
+    wanderRadius: 2
   },
   merendeira_npc: {
     id: 'merendeira_npc',
@@ -118,9 +134,10 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     mapId: 'cafeteria',
     x: 4,
     y: 2,
-    spriteKey: 'npc',
+    spriteKey: 'npc4',
     dialogueId: 'cafeteria-staff',
-    interaction: { type: 'healing' }
+    interaction: { type: 'healing' },
+    wanders: false
   },
   cafeteria_student: {
     id: 'cafeteria_student',
@@ -128,8 +145,10 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     mapId: 'cafeteria',
     x: 8,
     y: 5,
-    spriteKey: 'npc',
-    dialogueId: 'student-rafael'
+    spriteKey: 'npc2',
+    dialogueId: 'student-rafael',
+    wanders: true,
+    wanderRadius: 2
   },
   librarian_npc: {
     id: 'librarian_npc',
@@ -137,8 +156,10 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     mapId: 'library',
     x: 11,
     y: 5,
-    spriteKey: 'npc',
-    dialogueId: 'student-clara'
+    spriteKey: 'npc1',
+    dialogueId: 'student-clara',
+    wanders: true,
+    wanderRadius: 2
   },
   dev_m1: {
     id: 'dev_m1',
@@ -146,8 +167,9 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     mapId: 'dev',
     x: 3,
     y: 5,
-    spriteKey: 'npc',
+    spriteKey: 'npc2',
     dialogueId: 'mission-intro',
+    wanders: false,
     interaction: { type: 'minigame', area: 'dev', missionNumber: 1 }
   },
   dev_m2: {
@@ -156,8 +178,9 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     mapId: 'dev',
     x: 11,
     y: 5,
-    spriteKey: 'npc',
+    spriteKey: 'npc4',
     dialogueId: 'mission-intro',
+    wanders: false,
     interaction: { type: 'minigame', area: 'dev', missionNumber: 2 }
   },
   dev_boss: {
@@ -169,6 +192,7 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     spriteKey: 'falcao',
     spriteKey2: 'alysson',
     dialogueId: 'boss-pre-mission',
+    wanders: false,
     interaction: { type: 'boss', area: 'dev' }
   },
   manut_m1: {
@@ -177,8 +201,9 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     mapId: 'manut',
     x: 3,
     y: 5,
-    spriteKey: 'npc',
+    spriteKey: 'npc2',
     dialogueId: 'mission-intro',
+    wanders: false,
     interaction: { type: 'minigame', area: 'manut', missionNumber: 1 }
   },
   manut_m2: {
@@ -187,8 +212,9 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     mapId: 'manut',
     x: 11,
     y: 5,
-    spriteKey: 'npc',
+    spriteKey: 'npc4',
     dialogueId: 'mission-intro',
+    wanders: false,
     interaction: { type: 'minigame', area: 'manut', missionNumber: 2 }
   },
   manut_boss: {
@@ -200,6 +226,7 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     spriteKey: 'igor',
     spriteKey2: 'leoncio',
     dialogueId: 'boss-pre-mission',
+    wanders: false,
     interaction: { type: 'boss', area: 'manut' }
   },
   adm_m1: {
@@ -208,8 +235,9 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     mapId: 'adm',
     x: 4,
     y: 5,
-    spriteKey: 'npc',
+    spriteKey: 'npc2',
     dialogueId: 'mission-intro',
+    wanders: false,
     interaction: { type: 'minigame', area: 'adm', missionNumber: 1 }
   },
   adm_m2: {
@@ -218,8 +246,9 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     mapId: 'adm',
     x: 10,
     y: 5,
-    spriteKey: 'npc',
+    spriteKey: 'npc4',
     dialogueId: 'mission-intro',
+    wanders: false,
     interaction: { type: 'minigame', area: 'adm', missionNumber: 2 }
   },
   adm_boss: {
@@ -231,6 +260,7 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     spriteKey: 'maryanne',
     spriteKey2: 'wendila',
     dialogueId: 'boss-pre-mission',
+    wanders: false,
     interaction: { type: 'boss', area: 'adm' }
   },
   redes_m1: {
@@ -239,8 +269,9 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     mapId: 'redes',
     x: 4,
     y: 5,
-    spriteKey: 'npc',
+    spriteKey: 'npc2',
     dialogueId: 'mission-intro',
+    wanders: false,
     interaction: { type: 'minigame', area: 'redes', missionNumber: 1 }
   },
   redes_m2: {
@@ -249,8 +280,9 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     mapId: 'redes',
     x: 10,
     y: 5,
-    spriteKey: 'npc',
+    spriteKey: 'npc4',
     dialogueId: 'mission-intro',
+    wanders: false,
     interaction: { type: 'minigame', area: 'redes', missionNumber: 2 }
   },
   redes_boss: {
@@ -262,6 +294,7 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     spriteKey: 'dudu',
     spriteKey2: 'alisson',
     dialogueId: 'boss-pre-mission',
+    wanders: false,
     interaction: { type: 'boss', area: 'redes' }
   }
 };

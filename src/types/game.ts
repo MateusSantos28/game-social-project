@@ -11,6 +11,14 @@ export type GameMode =
 
 export type Direction = 'up' | 'down' | 'left' | 'right';
 
+export interface RenderedCharacter {
+  id: string;
+  px: number;
+  py: number;
+  dir: Direction;
+  frame: number;
+}
+
 export type AreaKey = 'courtyard' | 'dev' | 'manut' | 'adm' | 'redes';
 export type CourseAreaKey = Exclude<AreaKey, 'courtyard'>;
 export type MapId =
