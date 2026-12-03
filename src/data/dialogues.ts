@@ -13,14 +13,19 @@ import type {
 export function getMorningIntroDialogue(cast: CastInfo): DialogueLine[] {
   return [
     {
-      speaker: '🌅 AMANHECER — CÓ-CO-RO-CÓÓÓ!',
+      speaker: 'AMANHECER — CÓ-CO-RO-CÓÓÓ!',
       char: cast.heroKey,
       text: 'Os galos estão cantando lá fora! Um novo dia começou no seu quarto.'
     },
     {
       speaker: cast.heroUpper,
       char: cast.heroKey,
-      text: 'Hoje vou conhecer a EEEP! Primeiro, banho. Aperto A perto do chuveiro.'
+      text: 'Hoje vou conhecer a EEEP! Mas antes, vou ao banheiro tomar um banho.'
+    },
+    {
+      speaker: cast.heroUpper,
+      char: cast.heroKey,
+      text: 'Para interaigir com objetos, aperte "A".'
     }
   ];
 }
@@ -30,7 +35,7 @@ export function getShowerTakenDialogue(cast: CastInfo): DialogueLine[] {
     {
       speaker: 'CHUVEIRO',
       char: cast.heroKey,
-      text: 'Banho tomado! Estou pronto para ir à EEEP.'
+      text: 'Banho tomado! Já posso sair.'
     }
   ];
 }
@@ -40,7 +45,7 @@ export function getShowerPromptDialogue(cast: CastInfo): DialogueLine[] {
     {
       speaker: cast.heroUpper,
       char: cast.heroKey,
-      text: 'Opa! Melhor eu ir no banheiro à direita tomar um banho antes de sair de casa!'
+      text: 'Opa! Melhor ir ao banheiro antes...'
     }
   ];
 }
@@ -55,17 +60,17 @@ export function getSchoolIntroDialogue(cast: CastInfo): DialogueLine[] {
     {
       speaker: cast.heroUpper,
       char: cast.heroKey,
-      text: `Oi, ${cast.guideName}! gostaria de conhecer o curso de Desenvolvimento de Sistemas da Jaime Alencar, pode me ajudar?.`
+      text: `Oi, ${cast.guideName}! gostaria de conhecer o curso de Desenvolvimento de Sistemas, pode me ajudar?.`
     },
     {
       speaker: cast.guideUpper,
       char: cast.guideKey,
-      text: `Claro ${cast.heroName} ! Há quatro áreas: Dev, Manutenção, Administração e Redes.`
+      text: `Claro ${cast.heroName} ! Dentro do curso há quatro principais áreas: desenvolvimento, manutenção, adiministração e redes de computadores.`
     },
     {
       speaker: cast.guideUpper,
       char: cast.guideKey,
-      text: 'Setas movem; Spaço/A avança e confirma. B acelera a escrita.'
+      text: 'Use as setas para se mover; Espaço/A avança a escrita e confirma. B cancela diálogos.'
     },
     {
       speaker: cast.guideUpper,
@@ -113,12 +118,17 @@ export function getDavidDialogue(stage: 'first' | 'hasBurrito' | 'active', cast:
       {
         speaker: 'DAVID — ARRIBA SR CARLOS',
         char: 'david',
-        text: `¡Hola, ${cast.heroName}! Bem-vindo ao Arriba Sr Carlos! Eu sou o David.`
+        text: `¡Hola, ${cast.heroName}! Bem-vindo ao Arriba Sr Carlos! Meu nome é David.`
       },
       {
         speaker: 'DAVID — ARRIBA SR CARLOS',
         char: 'david',
         text: 'Toma um Super Burrito Californiano! Ele aumenta sua velocidade em 10%.'
+      },
+      {
+        speaker: 'DAVID — ARRIBA SR CARLOS',
+        char: 'david',
+        text: 'Para comer, basta pressionar B.'
       }
     ];
   }
@@ -154,7 +164,7 @@ export function getBurritoDialogue(alreadyActive: boolean, cast: CastInfo): Dial
     {
       speaker: cast.heroUpper,
       char: cast.heroKey,
-      text: 'Que burrito delicioso! Sinto minha velocidade aumentar em 10%.'
+      text: 'Que burrito delicioso!'
     }
   ];
 }
@@ -164,7 +174,7 @@ export function getCafeteriaDialogue(staffName: string, cast: CastInfo): Dialogu
     {
       speaker: staffName,
       char: 'npc',
-      text: `Bom apetite, ${cast.heroName}! Servi um prato reforçado do refeitório da EEEP. Sua energia foi 100% restaurada!`
+      text: `A merenda daqui é incrível, ${cast.heroName}! Você aceita um pouco? Sua energia foi 100% restaurada!`
     }
   ];
 }
@@ -180,7 +190,7 @@ export function getSofaDialogue(isDamaged: boolean, cast: CastInfo): DialogueLin
       {
         speaker: 'SISTEMA',
         char: cast.heroKey,
-        text: '✨ Seu HP foi totalmente recuperado (100 HP)!'
+        text: 'Seu HP foi totalmente recuperado (100 HP)!'
       }
     ];
   }
@@ -209,7 +219,7 @@ const WORKPLACE_PROP_DIALOGUES: Record<
 > = {
   'workplace-adm-coffee': {
     speaker: 'MÁQUINA DE CAFÉ',
-    text: 'Café forte, planilha leve. Uma pausa curta renova o foco da equipe.'
+    text: "Café forte, planilha leve. Se's aninhados e uma pausa curta renova o foco da equipe."
   },
   'workplace-adm-spreadsheet': {
     speaker: 'PLANILHA MESTRE',
@@ -223,10 +233,12 @@ const WORKPLACE_PROP_DIALOGUES: Record<
     speaker: 'QUADRO SCRUM',
     text: 'A fazer, em andamento, concluído: visualize o fluxo e resolva bloqueios.'
   },
+
   'workplace-dev-debug-duck': {
     speaker: 'PATO DE DEBUG',
-    text: 'Quá! Reproduza o erro e reduza o caso antes de mudar o código.'
+    text: '1, 2, 3 indiozinhos... Quá! Reproduza o erro e reduza o caso antes de mudar o código.',
   },
+
   'workplace-dev-deploy': {
     speaker: 'ESTAÇÃO DE DEPLOY',
     text: 'Build aprovado? Publique em etapas e monitore o serviço após o deploy.'
@@ -272,7 +284,7 @@ export function getGuidePhoneDialogue(cast: CastInfo): DialogueLine[] {
     {
       speaker: cast.guideUpper,
       char: cast.guideKey,
-      text: `${cast.heroName}, estou no pátio da EEEP. Siga pela rua até o portão!`
+      text: `${cast.heroName}, estou no pátio da escola. Siga pela rua até o portão!`
     }
   ];
 }
@@ -400,7 +412,7 @@ export function getMissionIntroDialogue(area: string, mNum: number, cast: CastIn
         {
           speaker: 'MONITORA TÉRMICA',
           char: 'npc',
-          text: 'Aperte Espaço/botão "A" quando o marcador cruzar a faixa verde.'
+          text: 'Aperte "A" quando o marcador cruzar a faixa verde.'
         }
       ]
     },
@@ -452,7 +464,7 @@ export function getMissionIntroDialogue(area: string, mNum: number, cast: CastIn
         {
           speaker: 'MONITORA DE FIREWALL',
           char: 'npc',
-          text: 'A libera conexões seguras; B bloqueia ameaças. Avalie quatro conexões.'
+          text: '"A" libera conexões seguras; "B" bloqueia ameaças. Avalie quatro conexões.'
         }
       ]
     }
@@ -488,12 +500,12 @@ export function getBossPreMissionDialogue(area: string, cast: CastInfo): Dialogu
       {
         speaker: 'FALCÃO',
         char: 'falcao',
-        text: 'Alysson, commit na sexta sem testes?!'
+        text: 'Alysson, quem fez esse commit na branch main numa sexta-feira sem testar?!'
       },
       {
         speaker: 'ALYSSON',
         char: 'alysson',
-        text: `Na minha máquina passava! Oi, ${cast.heroName}, veio encarar Dev?`
+        text: `Na minha máquina funciona! Oi, ${cast.heroName}, veio encarar?`
       },
       {
         speaker: 'FALCÃO',
@@ -505,7 +517,7 @@ export function getBossPreMissionDialogue(area: string, cast: CastInfo): Dialogu
       {
         speaker: 'LEÔNCIO',
         char: 'leoncio',
-        text: 'Dalison! Sumiu a pasta térmica? O processador vai derreter!'
+        text: 'Igor! Sumiu a pasta térmica? O processador vai derreter!'
       },
       {
         speaker: 'IGOR',
@@ -527,7 +539,7 @@ export function getBossPreMissionDialogue(area: string, cast: CastInfo): Dialogu
       {
         speaker: 'WENDILA',
         char: 'wendila',
-        text: `Maryanne, sem planilhar demais: ${cast.heroName} chegou!`
+        text: `Sem planilhar demais, Maryanne. ${cast.heroName} chegou!`
       },
       {
         speaker: 'MARYANNE',
@@ -600,7 +612,7 @@ export function getBattleDefeatDialogue(cast: CastInfo): DialogueLine[] {
     {
       speaker: cast.guideUpper,
       char: cast.guideKey,
-      text: `Quase, ${cast.heroName}! Recuperei suas energias. Use a mecânica da sala e tente outra vez.`
+      text: `Quase, ${cast.heroName}! Recuperei suas energias.`
     }
   ];
 }
@@ -638,19 +650,19 @@ export function getDialogueById(
       return [{
         speaker: 'ALUNA BEATRIZ',
         char: 'npc',
-        text: 'Bem-vindo ao pátio! Siga pelo corredor ao térreo ou suba ao 2º andar.'
+        text: 'Esse é pátio da nossa escola! Você pode seguir pelo corredor ao térreo ou subir ao 2º andar.'
       }];
     case 'student-pedro':
       return [{
         speaker: 'ALUNO PEDRO',
         char: 'npc',
-        text: 'No térreo: Manutenção à esquerda e Administração à direita. Suba para Dev e Redes.'
+        text: 'Nessas salas temos Manutenção à esquerda e Administração à direita. Suba para Desenvolvimento e Redes de computadores.'
       }];
     case 'student-camila':
       return [{
         speaker: 'ALUNA CAMILA',
         char: 'npc',
-        text: 'No 2º andar, Dev fica à esquerda e Redes à direita. O pátio está lá embaixo!'
+        text: 'No 2º andar, Desenvolvimento fica à esquerda e Redes à direita. O pátio é lá embaixo!'
       }];
     case 'student-rafael':
       return [{
@@ -662,7 +674,7 @@ export function getDialogueById(
       return [{
         speaker: 'BIBLIOTECÁRIA CLARA',
         char: 'npc',
-        text: `Olá ${cast.heroName}, bem vindo! aqui na Biblioteca temos livros de Algoritmos, Computadores, Administração e redes, fique a vontade.`
+        text: `Sim, ${cast.heroName}! aqui na Biblioteca temos livros de Algoritmos, Computadores, Administração e redes, fique a vontade.`
       }];
     case 'arriba-menu':
       return [{
