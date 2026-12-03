@@ -30,6 +30,47 @@ interface MapRenderMap {
   labels?: MapRenderLabel[];
 }
 
+interface DoorGroup {
+  x: number;
+  y: number;
+  columns: number;
+  rows: number;
+}
+
+function getDoorGroups(grid: number[][]): DoorGroup[] {
+  const visited = grid.map(row => row.map(() => false));
+  const groups: DoorGroup[] = [];
+
+  for (let y = 0; y < grid.length; y++) {
+    for (let x = 0; x < grid[y].length; x++) {
+      if (grid[y][x] !== 4 || visited[y][x]) continue;
+
+      let columns = 1;
+      while (x + columns < grid[y].length && grid[y][x + columns] === 4 && !visited[y][x + columns]) {
+        columns++;
+      }
+
+      let rows = 1;
+      while (y + rows < grid.length && grid[y + rows][x] === 4 && !visited[y + rows][x]) {
+        rows++;
+      }
+
+      const horizontal = columns >= rows;
+      const groupColumns = horizontal ? columns : 1;
+      const groupRows = horizontal ? 1 : rows;
+      groups.push({ x, y, columns: groupColumns, rows: groupRows });
+
+      for (let row = y; row < y + groupRows; row++) {
+        for (let column = x; column < x + groupColumns; column++) {
+          visited[row][column] = true;
+        }
+      }
+    }
+  }
+
+  return groups;
+}
+
 interface MapRenderPlayer {
   x: number;
   y: number;
@@ -86,6 +127,15 @@ export class MapRenderer {
         this.tileRenderer.drawTile(c, r, map.grid[r][c], map.theme, animTick);
       }
     }
+
+    getDoorGroups(map.grid)
+      .filter(group => group.columns > 1 || group.rows > 1)
+      .forEach(group => this.tileRenderer.drawWideDoor(
+        group.x * TILE,
+        group.y * TILE,
+        group.columns * TILE,
+        group.rows * TILE
+      ));
 
     if (map.theme === 'house') {
       this.sceneryRenderer.drawHouseDecorations();
