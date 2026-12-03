@@ -6,11 +6,14 @@
   justify-content: space-between;
   gap: 8px;
   background: #0f172a;
-  border: 3px solid #334155;
-  border-radius: 12px;
+  border: 2px solid var(--pixel-outline);
+  border-radius: 0;
   padding: 8px 12px;
   margin-bottom: 10px;
-  box-shadow: inset 0 2px 6px rgba(0,0,0,0.6);
+  box-shadow:
+    inset 2px 2px 0 #52658c,
+    inset -2px -2px 0 #020617,
+    2px 2px 0 rgba(15, 16, 26, 0.85);
   pointer-events: none;
   user-select: none;
 }
@@ -24,6 +27,7 @@
 }
 
 .hud-area-name {
+  font-family: var(--font-pixel-title);
   font-size: clamp(7px, 2.2vw, 10px);
   color: #fde047;
   text-shadow: 1px 1px 0 #000;
@@ -33,8 +37,8 @@
 }
 
 .hud-objective {
-  font-family: var(--font-retro);
-  font-size: clamp(13px, 3.5vw, 17px);
+  font-family: var(--font-pixel-body);
+  font-size: clamp(14px, 3.5vw, 18px);
   color: #cbd5e1;
   line-height: 1.1;
   overflow-wrap: break-word;
@@ -56,7 +60,7 @@
   gap: clamp(3px, 1vw, 6px);
   background: #1e293b;
   padding: 4px clamp(4px, 1.2vw, 8px);
-  border-radius: 8px;
+  border-radius: 0;
   border: 2px solid #475569;
   flex-shrink: 1;
   min-width: 0;
@@ -65,7 +69,7 @@
 .badge-slot {
   width: clamp(22px, 5.5vw, 26px);
   height: clamp(22px, 5.5vw, 26px);
-  border-radius: 6px;
+  border-radius: 0;
   background: #0f172a;
   border: 2px solid #334155;
   display: flex;
@@ -73,7 +77,6 @@
   justify-content: center;
   font-size: clamp(11px, 3vw, 14px);
   filter: grayscale(100%) opacity(0.35);
-  transition: all 0.35s ease;
   position: relative;
   cursor: help;
   flex-shrink: 0;
@@ -82,38 +85,35 @@
 .badge-slot.earned {
   filter: none;
   border-color: #facc15;
-  background: radial-gradient(circle, #fef08a 0%, #ca8a04 100%);
-  box-shadow: 0 0 10px rgba(250, 204, 21, 0.7);
-  transform: scale(1.08);
+  background: #ca8a04;
+  box-shadow: 2px 2px 0 var(--pixel-outline);
 }
 
 .hud-btn {
   background: #334155;
   color: #f8fafc;
   border: 2px solid #64748b;
-  border-radius: 8px;
+  border-radius: 0;
   padding: clamp(4px, 1vw, 6px) clamp(5px, 1.3vw, 8px);
-  font-family: var(--font-pixel);
+  font-family: var(--font-pixel-title);
   font-size: clamp(7px, 1.8vw, 9px);
   cursor: pointer;
-  transition: transform 0.1s, background 0.2s;
   white-space: nowrap;
 }
 
 .hud-btn:hover { background: #475569; }
-.hud-btn:active { transform: scale(0.95); }
+.hud-btn:active { transform: translateY(2px); }
 
 .save-toast {
   display: inline-block;
   background: #15803d;
   color: #fff;
-  border: 1px solid #4ade80;
-  border-radius: 6px;
+  border: 2px solid #4ade80;
+  border-radius: 0;
   padding: 3px 6px;
   font-size: 8px;
   opacity: 0;
   transform: scale(0.85);
-  transition: all 0.25s ease;
   pointer-events: none;
 }
 .save-toast.visible {

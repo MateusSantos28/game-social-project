@@ -81,7 +81,7 @@ export class ContractSystem {
       if (!this.canvas || !this.context) return;
       this.context.clearRect(0, 0, this.canvas.width, this.canvas.height);
       this.context.fillStyle = '#1e3a8a';
-      this.context.font = 'italic 34px "VT323", cursive';
+      this.context.font = 'italic 34px "Pixelify Sans"';
       this.context.textBaseline = 'middle';
       this.context.fillText(signature.slice(0, visibleCharacters), 24, this.canvas.height / 2);
     };

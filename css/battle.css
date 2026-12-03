@@ -17,16 +17,17 @@
   padding: 8px 10px;
 }
 
-.battle-arena.theme-dev { background: linear-gradient(180deg, #0f172a 0%, #1e3a8a 55%, #1e293b 55%, #0f172a 100%); }
-.battle-arena.theme-manut { background: linear-gradient(180deg, #431407 0%, #9a3412 55%, #292524 55%, #1c1917 100%); }
-.battle-arena.theme-adm { background: linear-gradient(180deg, #422006 0%, #a16207 55%, #3f3f46 55%, #18181b 100%); }
-.battle-arena.theme-redes { background: linear-gradient(180deg, #2e1065 0%, #5b21b6 55%, #0f172a 55%, #020617 100%); }
+.battle-arena.theme-dev { background: linear-gradient(180deg, #0f172a 0 48%, #1e3a8a 48% 54%, #1e293b 54% 100%); }
+.battle-arena.theme-manut { background: linear-gradient(180deg, #431407 0 48%, #9a3412 48% 54%, #292524 54% 100%); }
+.battle-arena.theme-adm { background: linear-gradient(180deg, #422006 0 48%, #a16207 48% 54%, #3f3f46 54% 100%); }
+.battle-arena.theme-redes { background: linear-gradient(180deg, #2e1065 0 48%, #5b21b6 48% 54%, #0f172a 54% 100%); }
 
 /* Barra da Mecânica Especial */
 .mechanic-bar {
-  background: rgba(15, 23, 42, 0.88);
-  border: 2px solid #facc15;
-  border-radius: 8px;
+  background: #0f172a;
+  border: 2px solid var(--pixel-outline);
+  border-radius: 0;
+  box-shadow: inset 2px 2px 0 #475569, 2px 2px 0 #090d16;
   padding: 4px 8px;
   color: #fff;
   display: flex;
@@ -39,7 +40,7 @@
 
 .mechanic-pill {
   padding: 3px 6px;
-  border-radius: 4px;
+  border-radius: 0;
   background: #1e293b;
   border: 1px solid #475569;
   font-size: 8px;
@@ -64,12 +65,12 @@
 
 .hp-card {
   background: #f8f8f0;
-  border: 3px solid #384058;
-  border-radius: 10px 2px 10px 2px;
+  border: 2px solid var(--pixel-outline);
+  border-radius: 0;
   padding: 5px 8px;
   width: 52%;
   max-width: 250px;
-  box-shadow: 3px 3px 0 rgba(0,0,0,0.45);
+  box-shadow: 3px 3px 0 rgba(15, 16, 26, 0.85);
 }
 
 .hp-card-head {
@@ -77,6 +78,7 @@
   justify-content: space-between;
   align-items: center;
   font-size: 8px;
+  font-family: var(--font-pixel-title);
   color: #0f172a;
   margin-bottom: 4px;
   gap: 4px;
@@ -86,17 +88,17 @@
   width: 100%;
   height: 10px;
   background: #334155;
-  border-radius: 6px;
-  padding: 2px;
-  border: 1px solid #0f172a;
+  border-radius: 0;
+  padding: 1px;
+  border: 2px solid var(--pixel-outline);
 }
 
 .hp-bar-inner {
   height: 100%;
   width: 100%;
-  background: var(--hp-green);
-  border-radius: 4px;
-  transition: width 0.35s ease, background-color 0.35s ease;
+  background: repeating-linear-gradient(90deg, var(--hp-green) 0 10px, #16a34a 10px 12px);
+  border-radius: 0;
+  transition: width 0.35s steps(8, end);
 }
 
 .hp-numbers {
@@ -118,8 +120,9 @@
 .sprite-platform {
   width: 120px;
   height: 22px;
-  background: radial-gradient(ellipse, rgba(255,255,255,0.45) 0%, rgba(148,163,184,0.2) 70%, transparent 100%);
-  border-radius: 50%;
+  background: linear-gradient(180deg, #cbd5e1 0 40%, #64748b 40% 100%);
+  border: 2px solid var(--pixel-outline);
+  border-radius: 0;
   margin-top: -10px;
 }
 
@@ -152,9 +155,9 @@
   width: 85%;
   max-width: 340px;
   height: 28px;
-  background: #dc2626;
-  border: 3px solid #fff;
-  border-radius: 8px;
+  background: repeating-linear-gradient(90deg, #dc2626 0 12px, #b91c1c 12px 14px);
+  border: 2px solid var(--pixel-outline);
+  border-radius: 0;
   overflow: hidden;
 }
 .qte-zone-yellow {
@@ -162,14 +165,14 @@
   left: 25%;
   width: 50%;
   height: 100%;
-  background: #eab308;
+  background: repeating-linear-gradient(90deg, #eab308 0 10px, #ca8a04 10px 12px);
 }
 .qte-zone-green {
   position: absolute;
   left: 42%;
   width: 16%;
   height: 100%;
-  background: #22c55e;
+  background: repeating-linear-gradient(90deg, #22c55e 0 10px, #15803d 10px 12px);
 }
 .qte-cursor {
   position: absolute;
@@ -177,14 +180,14 @@
   width: 8px;
   height: 100%;
   background: #fff;
-  box-shadow: 0 0 8px #000;
+  border-inline: 2px solid var(--pixel-outline);
   left: 0%;
 }
 
 /* Painel Inferior da Batalha */
 .battle-bottom-panel {
   background: #283448;
-  border-top: 4px solid #1e293b;
+  border-top: 3px solid var(--pixel-outline);
   padding: 6px;
   display: grid;
   grid-template-columns: 1fr 1.25fr;
@@ -194,12 +197,13 @@
 
 .battle-log-box {
   background: #1e293b;
-  border: 3px solid #94a3b8;
-  border-radius: 8px;
+  border: 2px solid var(--pixel-outline);
+  border-radius: 0;
+  box-shadow: inset 2px 2px 0 #64748b, inset -2px -2px 0 #0f172a;
   padding: 6px 8px;
   color: #f8fafc;
-  font-family: var(--font-retro);
-  font-size: clamp(16px, 2.3vw, 20px);
+  font-family: var(--font-pixel-body);
+  font-size: clamp(14px, 2.3vw, 18px);
   line-height: 1.12;
   display: flex;
   align-items: center;
@@ -213,8 +217,8 @@
 
 .move-btn {
   background: #f8f8f0;
-  border: 3px solid #475569;
-  border-radius: 8px;
+  border: 2px solid var(--pixel-outline);
+  border-radius: 0;
   padding: 5px 6px;
   cursor: default;
   display: flex;
@@ -222,17 +226,15 @@
   justify-content: center;
   align-items: flex-start;
   text-align: left;
-  transition: all 0.1s;
+  box-shadow: inset 2px 2px 0 #fff, 2px 2px 0 #090d16;
 }
 .move-btn.selected:not(:disabled) {
   border-color: #ca8a04;
   outline: 2px solid #facc15;
-  outline-offset: 1px;
+  outline-offset: -4px;
   background: #fef9c3;
 }
-.move-btn:hover:not(:disabled) {
-  background: #f8f8f0;
-}
+.move-btn:active:not(:disabled) { transform: translateY(2px); }
 .move-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
@@ -244,7 +246,7 @@
 }
 
 .move-name {
-  font-family: var(--font-pixel);
+  font-family: var(--font-pixel-title);
   font-size: clamp(7px, 1.3vw, 8.5px);
   color: #0f172a;
   margin-bottom: 2px;
@@ -252,8 +254,8 @@
 .move-btn.corrupted .move-name { color: #fecaca; }
 
 .move-meta {
-  font-family: var(--font-retro);
-  font-size: 14px;
+  font-family: var(--font-pixel-body);
+  font-size: 12px;
   color: #475569;
   line-height: 1;
 }

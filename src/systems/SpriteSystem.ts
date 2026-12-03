@@ -1,26 +1,38 @@
 import type { Direction } from '../types/game';
-import { CANVAS_RENDER_SCALE, MAP_SPRITE_SIZE } from '../constants/game';
+import { CANVAS_RENDER_SCALE } from '../constants/game';
 
 type SpriteEntry =
   | { status: 'loading'; image: HTMLImageElement }
   | {
       status: 'loaded';
       image: HTMLImageElement;
+      format: SpriteFormat;
       sourceWidth: number;
       sourceHeight: number;
       bottomOpaqueRow: number;
     }
   | { status: 'missing' };
 
-const SHEET_SPRITES = new Set(['bryan', 'helena', 'npc1', 'npc2', 'npc3', 'npc4']);
+type SpriteFormat = 'sheet4x4' | 'single';
+
 const FRAME_COLUMNS = 4;
 const FRAME_ROWS = 4;
+const MAP_SPRITE_SCALE = 3.2814;
 const SPRITE_ROWS: Record<Direction, number> = {
   down: 0,
   left: 1,
   right: 2,
   up: 3
 };
+
+function getSpriteFormat(image: HTMLImageElement): SpriteFormat {
+  const isFourByFourSheet =
+    image.naturalWidth % FRAME_COLUMNS === 0 &&
+    image.naturalHeight % FRAME_ROWS === 0 &&
+    image.naturalWidth / FRAME_COLUMNS >= 16 &&
+    image.naturalHeight / FRAME_ROWS >= 16;
+  return isFourByFourSheet ? 'sheet4x4' : 'single';
+}
 
 export class SpriteSystem {
   private readonly cache = new Map<string, SpriteEntry>();
@@ -42,21 +54,24 @@ export class SpriteSystem {
     const entry = this.getOrLoad(spriteKey);
     if (entry.status !== 'loaded') return false;
 
-    const isSheetSprite = SHEET_SPRITES.has(spriteKey);
     const { image } = entry;
-    const scale = this.getMapScale(entry.sourceWidth, entry.sourceHeight);
+    const scale = MAP_SPRITE_SCALE;
     const destinationWidth = entry.sourceWidth * scale;
     const destinationHeight = entry.sourceHeight * scale;
-    const destinationX = Math.round(centerX * CANVAS_RENDER_SCALE - destinationWidth / 2);
-    const destinationY = Math.round(
-      feetY * CANVAS_RENDER_SCALE - (entry.bottomOpaqueRow + 1) * scale
+    const destinationX = this.snapToPixelGrid(
+      centerX * CANVAS_RENDER_SCALE - destinationWidth / 2,
+      scale
+    );
+    const destinationY = this.snapToPixelGrid(
+      feetY * CANVAS_RENDER_SCALE - (entry.bottomOpaqueRow + 1) * scale,
+      scale
     );
 
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.imageSmoothingEnabled = false;
 
-    if (isSheetSprite) {
+    if (entry.format === 'sheet4x4') {
       const sourceColumn =
         ((Math.trunc(frame) % FRAME_COLUMNS) + FRAME_COLUMNS) % FRAME_COLUMNS;
       const sourceRow = SPRITE_ROWS[dir];
@@ -89,7 +104,6 @@ export class SpriteSystem {
     const entry = this.getOrLoad(spriteKey);
     if (entry.status !== 'loaded') return false;
 
-    const isSheetSprite = SHEET_SPRITES.has(spriteKey);
     const sourceWidth = entry.sourceWidth;
     const sourceHeight = entry.sourceHeight;
     const scale = Math.min(3, Math.floor(maxWidth / sourceWidth), Math.floor(maxHeight / sourceHeight));
@@ -102,7 +116,7 @@ export class SpriteSystem {
 
     ctx.save();
     ctx.imageSmoothingEnabled = false;
-    if (isSheetSprite) {
+    if (entry.format === 'sheet4x4') {
       ctx.drawImage(
         entry.image,
         0,
@@ -121,13 +135,6 @@ export class SpriteSystem {
     return true;
   }
 
-  private getMapScale(sourceWidth: number, sourceHeight: number): number {
-    return Math.max(
-      1,
-      Math.round((MAP_SPRITE_SIZE * CANVAS_RENDER_SCALE) / Math.max(sourceWidth, sourceHeight))
-    );
-  }
-
   private snapToPixelGrid(value: number, scale: number): number {
     return Math.round(value / scale) * scale;
   }
@@ -140,9 +147,13 @@ export class SpriteSystem {
     const entry: SpriteEntry = { status: 'loading', image };
     this.cache.set(spriteKey, entry);
     image.onload = () => {
-      const isSheetSprite = SHEET_SPRITES.has(spriteKey);
-      const sourceWidth = isSheetSprite ? image.naturalWidth / FRAME_COLUMNS : image.naturalWidth;
-      const sourceHeight = isSheetSprite ? image.naturalHeight / FRAME_ROWS : image.naturalHeight;
+      const format = getSpriteFormat(image);
+      const sourceWidth = format === 'sheet4x4'
+        ? image.naturalWidth / FRAME_COLUMNS
+        : image.naturalWidth;
+      const sourceHeight = format === 'sheet4x4'
+        ? image.naturalHeight / FRAME_ROWS
+        : image.naturalHeight;
       const bottomOpaqueRow = this.findBottomOpaqueRow(
         image,
         0,
@@ -153,6 +164,7 @@ export class SpriteSystem {
       this.cache.set(spriteKey, {
         status: 'loaded',
         image,
+        format,
         sourceWidth,
         sourceHeight,
         bottomOpaqueRow

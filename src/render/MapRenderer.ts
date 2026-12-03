@@ -270,17 +270,29 @@ export class MapRenderer {
 
   drawFloatingTag(cx: number, cy: number, text: string, bg = '#0f172a', color = '#fff'): void {
     this.ctx.save();
-    this.ctx.font = 'bold 8px monospace';
-    const w = this.ctx.measureText(text).width + 8;
-    this.ctx.fillStyle = bg;
-    this.ctx.fillRect(cx - w / 2, cy - 8, w, 12);
-    this.ctx.strokeStyle = '#fff';
-    this.ctx.lineWidth = 1;
-    this.ctx.strokeRect(cx - w / 2, cy - 8, w, 12);
+    this.ctx.font = '6px "Press Start 2P"';
+    const width = Math.ceil((this.ctx.measureText(text).width + 12) / 2) * 2;
+    const height = 12;
+    const left = Math.floor((cx - width / 2) / 2) * 2;
+    const top = Math.floor((cy - 8) / 2) * 2;
+
+    this.fillSteppedTag(left + 2, top + 2, width, height, '#0f101a');
+    this.fillSteppedTag(left, top, width, height, '#181824');
+    this.fillSteppedTag(left + 2, top + 2, width - 4, height - 4, bg);
+    this.ctx.fillStyle = '#dbeafe';
+    this.ctx.fillRect(left + 4, top + 2, width - 8, 2);
     this.ctx.fillStyle = color;
     this.ctx.textAlign = 'center';
-    this.ctx.fillText(text, cx, cy + 1);
+    this.ctx.textBaseline = 'middle';
+    this.ctx.fillText(text, left + width / 2, top + height / 2);
     this.ctx.restore();
+  }
+
+  private fillSteppedTag(x: number, y: number, width: number, height: number, color: string): void {
+    this.ctx.fillStyle = color;
+    this.ctx.fillRect(x + 2, y, width - 4, 2);
+    this.ctx.fillRect(x, y + 2, width, height - 4);
+    this.ctx.fillRect(x + 2, y + height - 2, width - 4, 2);
   }
 
 }

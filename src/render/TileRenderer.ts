@@ -104,12 +104,12 @@ export class TileRenderer {
       }
       this.ctx.fillRect(x, y, TILE, TILE);
       if (c < 9) {
-        this.ctx.fillStyle = 'rgba(73, 43, 29, 0.28)';
+        this.ctx.fillStyle = '#492b1d';
         this.ctx.fillRect(x, y + TILE - 2, TILE, 2);
-        this.ctx.fillStyle = 'rgba(244, 215, 164, 0.24)';
+        this.ctx.fillStyle = '#f4d7a4';
         this.ctx.fillRect(x + 4, y + 4 + Math.floor(((r * 5 + c * 3) % 14) / 2) * 2, TILE - 8, 2);
       } else {
-        drawPixelOutline(this.ctx, x, y, TILE, TILE, 'rgba(62, 119, 130, 0.2)');
+        drawPixelOutline(this.ctx, x, y, TILE, TILE, '#3e7782');
       }
     } else if (theme === 'street') {
       if (tile === 9) {
@@ -117,7 +117,7 @@ export class TileRenderer {
         this.ctx.fillRect(x, y, TILE, TILE);
         this.ctx.fillStyle = '#172f50';
         this.ctx.fillRect(x, y + 26, TILE, 6);
-        this.ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+        this.ctx.fillStyle = '#94a3b8';
         this.ctx.fillRect(x + ((c * 7) % 18), y + ((r * 11) % 20), 4, 2);
         if (r === 6) {
           this.ctx.fillStyle = '#facc15';
@@ -126,28 +126,28 @@ export class TileRenderer {
       } else {
         this.ctx.fillStyle = (c + r) % 2 === 0 ? '#bdc6c9' : '#aeb9bd';
         this.ctx.fillRect(x, y, TILE, TILE);
-        drawPixelOutline(this.ctx, x, y, TILE, TILE, 'rgba(47, 60, 69, 0.26)');
+        drawPixelOutline(this.ctx, x, y, TILE, TILE, '#2f3c45');
       }
     } else if (theme === 'restaurant') {
       // Cantina Mexicana — Ladrilho terracota artesanal com brilho e junta
       const tileColor = ['#ead7ad', '#e7c9a8', '#dfb894'][c % 3];
       drawPixelBox(this.ctx, x + 1, y + 1, TILE - 2, TILE - 2, tileColor, '#9a6242');
-      this.ctx.fillStyle = 'rgba(255, 247, 224, 0.32)';
+      this.ctx.fillStyle = '#fff7e0';
       this.ctx.fillRect(x + 4, y + 4, TILE - 8, 2);
-      this.ctx.fillStyle = 'rgba(115, 64, 42, 0.2)';
+      this.ctx.fillStyle = '#73402a';
       this.ctx.fillRect(x + 6, y + TILE - 8, TILE - 12, 2);
     } else if (theme === 'courtyard') {
       // Piso intertravado em leque ensolarado da EEEP
       const shades = ['#d4d8d8', '#c5cccd', '#ccd2d2'];
       const tileColor = shades[(c + r) % 3];
       drawPixelBox(this.ctx, x + 1, y + 1, TILE - 2, TILE - 2, tileColor, '#8a9696');
-      this.ctx.fillStyle = 'rgba(248, 248, 235, 0.35)';
+      this.ctx.fillStyle = '#f8f8eb';
       this.ctx.fillRect(x + 4, y + 4, TILE - 10, 2);
     } else if (theme === 'corridor' || theme === 'corridor2f') {
       // Corredor EEEP — Cerâmica polida com reflexo diagonal
       this.ctx.fillStyle = (c + r) % 2 === 0 ? '#e3e7e6' : '#d8dedd';
       this.ctx.fillRect(x, y, TILE, TILE);
-      this.ctx.fillStyle = 'rgba(249, 249, 239, 0.32)';
+      this.ctx.fillStyle = '#f9f9ef';
       for (let step = 0; step < 10; step++) {
         this.ctx.fillRect(x + 4 + step * 2, y + 24 - step * 2, 2, 2);
         this.ctx.fillRect(x + 6 + step * 2, y + 24 - step * 2, 2, 2);
@@ -156,20 +156,20 @@ export class TileRenderer {
       // Refeitório — Placas de cimento queimado com junta seca
       this.ctx.fillStyle = (c + r) % 2 === 0 ? '#c5ccca' : '#b8c1bf';
       this.ctx.fillRect(x, y, TILE, TILE);
-      drawPixelOutline(this.ctx, x, y, TILE, TILE, 'rgba(64, 78, 76, 0.24)');
-      this.ctx.fillStyle = 'rgba(241, 244, 235, 0.28)';
+      drawPixelOutline(this.ctx, x, y, TILE, TILE, '#404e4c');
+      this.ctx.fillStyle = '#f1f4eb';
       this.ctx.fillRect(x + 6, y + 6, 6, 2);
     } else if (theme === 'library') {
       // Biblioteca — Lâmina de madeira de leitura com veios suaves
       this.ctx.fillStyle = ['#e4d7bf', '#d9cbb1', '#dfd1b8'][c % 3];
       this.ctx.fillRect(x, y, TILE, TILE);
-      this.ctx.fillStyle = 'rgba(105, 76, 50, 0.18)';
+      this.ctx.fillStyle = '#694c32';
       this.ctx.fillRect(x + 4, y + Math.floor(((r * 7 + c * 5) % 18) / 2) * 2, TILE - 8, 2);
     } else if (theme === 'dev') {
       // Lab de Desenvolvimento — Piso técnico azul com grade de circuito
       this.ctx.fillStyle = (c + r) % 2 === 0 ? '#d0dce1' : '#c4d2d8';
       this.ctx.fillRect(x, y, TILE, TILE);
-      this.ctx.fillStyle = 'rgba(53, 94, 111, 0.2)';
+      this.ctx.fillStyle = '#355e6f';
       this.ctx.fillRect(x, y + 8, TILE, 2);
       this.ctx.fillRect(x + 8, y, 2, TILE);
       this.ctx.fillStyle = '#527e8c';
@@ -178,14 +178,14 @@ export class TileRenderer {
       // Oficina — Piso industrial de borracha antiderrapante com tachas
       this.ctx.fillStyle = (c + r) % 2 === 0 ? '#dfc9ad' : '#d6bea0';
       this.ctx.fillRect(x, y, TILE, TILE);
-      this.ctx.fillStyle = 'rgba(194, 65, 12, 0.35)';
+      this.ctx.fillStyle = '#c2410c';
       this.ctx.fillRect(x + 4, y + 4, 4, 4);
       this.ctx.fillRect(x + TILE - 8, y + TILE - 8, 4, 4);
     } else if (theme === 'adm') {
       // Administração — Carpete corporativo claro com trama fina
       this.ctx.fillStyle = (c + r) % 2 === 0 ? '#e7dba8' : '#ded19b';
       this.ctx.fillRect(x, y, TILE, TILE);
-      this.ctx.fillStyle = 'rgba(202, 138, 4, 0.2)';
+      this.ctx.fillStyle = '#ca8a04';
       for (let i = 4; i < TILE; i += 6) {
         this.ctx.fillRect(x + i, y + 4, 2, TILE - 8);
       }
@@ -193,7 +193,7 @@ export class TileRenderer {
       // Central de Redes — Piso elevado datacenter com grade de ventilação
       this.ctx.fillStyle = (c + r) % 2 === 0 ? '#d5d1dc' : '#c9c5d1';
       this.ctx.fillRect(x, y, TILE, TILE);
-      this.ctx.fillStyle = 'rgba(78, 67, 103, 0.3)';
+      this.ctx.fillStyle = '#4e4367';
       for (let i = 6; i < TILE - 4; i += 6) {
         this.ctx.fillRect(x + 5, y + i, TILE - 10, 2);
       }
@@ -210,13 +210,13 @@ export class TileRenderer {
     } else if (tile === 11) {
       if (theme === 'courtyard') {
         // Banco de praça estilizado — assento de ripas de madeira com pés
-        drawPixelBox(this.ctx, x + 3, y + 5, TILE - 4, TILE - 6, 'rgba(15, 23, 42, 0.2)', 'rgba(15, 23, 42, 0.2)');
+        drawPixelBox(this.ctx, x + 3, y + 5, TILE - 4, TILE - 6, '#0f172a', '#0f172a');
         drawPixelBox(this.ctx, x + 2, y + 2, TILE - 4, TILE - 8, '#92400e', '#451a03');
         this.ctx.fillStyle = '#b45309';
         for (let s = 0; s < 3; s++) {
           this.ctx.fillRect(x + 4, y + 4 + s * 6, TILE - 8, 4);
         }
-        this.ctx.fillStyle = 'rgba(253, 230, 138, 0.4)';
+        this.ctx.fillStyle = '#fde68a';
         this.ctx.fillRect(x + 4, y + 4, TILE - 8, 2);
       } else if (theme === 'cafeteria') {
         // Mesa redonda com prato e cadeiras turquesa
@@ -265,7 +265,7 @@ export class TileRenderer {
           this.ctx.fillRect(x + 16, y, 4, TILE);
         } else {
           // Paredes superior e inferior (horizontal)
-          this.ctx.fillStyle = 'rgba(24, 24, 36, 0.14)';
+          this.ctx.fillStyle = '#181824';
           this.ctx.fillRect(x, y + TILE - 7, TILE, 2);
           this.ctx.fillStyle = '#c3cbca';
           this.ctx.fillRect(x, y + TILE - 6, TILE, 6);
@@ -277,7 +277,7 @@ export class TileRenderer {
         this.ctx.fillRect(x, y, TILE, TILE);
         this.ctx.fillStyle = '#1e293b';
         this.ctx.fillRect(x, y + TILE - 6, TILE, 6);
-        this.ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+        this.ctx.fillStyle = '#181824';
         this.ctx.fillRect(x, y + TILE - 8, TILE, 2);
         this.ctx.fillStyle = '#475569';
         this.ctx.fillRect(x + 2, y + 2, TILE - 4, 4);
@@ -287,7 +287,7 @@ export class TileRenderer {
       if (theme === 'restaurant') {
         // Balcão cantina com toalha e brilho
         drawPixelBox(this.ctx, x + 4, y + 6, TILE - 8, TILE - 10, '#cf7440', '#7b3d27');
-        this.ctx.fillStyle = 'rgba(255, 237, 213, 0.5)';
+        this.ctx.fillStyle = '#ffedd5';
         this.ctx.fillRect(x + 6, y + 8, TILE - 12, 2);
       } else if (theme === 'corridor' || theme === 'corridor2f') {
         // Lockers (armários cinzas) nos corredores
@@ -303,7 +303,7 @@ export class TileRenderer {
         // Balcão térmico de merenda
         drawPixelBox(this.ctx, x + 2, y + 4, TILE - 4, TILE - 6, '#cdd5d2', '#52615f');
         drawPixelBox(this.ctx, x + 6, y + 8, TILE - 12, 10, '#d58a55', '#8d4e2e');
-        this.ctx.fillStyle = 'rgba(255, 237, 213, 0.55)';
+        this.ctx.fillStyle = '#ffedd5';
         this.ctx.fillRect(x + 7, y + 9, TILE - 14, 2);
       } else if (theme === 'library') {
         // Estantes de livros coloridos com prateleira e lombadas variadas
@@ -314,7 +314,7 @@ export class TileRenderer {
         bookColors.forEach((color, bi) => {
           this.ctx.fillStyle = color;
           this.ctx.fillRect(x + 5 + bi * 6, y + 6, 4, 8);
-          this.ctx.fillStyle = 'rgba(255,255,255,0.5)';
+          this.ctx.fillStyle = '#ffffff';
           this.ctx.fillRect(x + 5 + bi * 6, y + 8, 4, 2);
         });
       } else if (theme === 'dev') {
@@ -327,7 +327,7 @@ export class TileRenderer {
       } else if (theme === 'manut') {
         // Bancada de oficina com grade perfurada
         drawPixelBox(this.ctx, x + 4, y + 6, TILE - 8, TILE - 11, '#c67845', '#714327');
-        this.ctx.fillStyle = 'rgba(124, 45, 18, 0.6)';
+        this.ctx.fillStyle = '#7c2d12';
         for (let i = 7; i < TILE - 6; i += 5) {
           this.ctx.fillRect(x + i, y + 9, 2, 2);
           this.ctx.fillRect(x + i, y + 15, 2, 2);
@@ -354,14 +354,14 @@ export class TileRenderer {
       this.ctx.fillStyle = '#92400e';
       this.ctx.fillRect(x + 6, y + 6, TILE - 12, TILE - 8);
       drawPixelBox(this.ctx, x + TILE - 10, y + TILE / 2 - 2, 4, 4, '#fbbf24', '#854d0e');
-      this.ctx.fillStyle = 'rgba(255,255,255,0.25)';
+      this.ctx.fillStyle = '#ffffff';
       this.ctx.fillRect(x + 6, y + 6, TILE - 12, 2);
     } else if (tile === 6) {
       if (['courtyard', 'corridor', 'corridor2f'].includes(theme)) {
         // Faixa lateral de piso vermelho sob as marquises (do JSON)
         this.ctx.fillStyle = '#C82333';
         this.ctx.fillRect(x, y, TILE, TILE);
-        drawPixelOutline(this.ctx, x, y, TILE, TILE, 'rgba(255,255,255,0.18)');
+        drawPixelOutline(this.ctx, x, y, TILE, TILE, '#ffffff');
       } else {
         drawPixelBox(this.ctx, x + 2, y + 2, TILE - 4, TILE - 4, '#22a854', '#14532d');
         this.ctx.fillStyle = '#16a34a';
@@ -406,9 +406,9 @@ export class TileRenderer {
     this.ctx.fillStyle = '#92400e';
     this.ctx.fillRect(x + 8, y + 6, width - 16, height - 12);
 
-    this.ctx.fillStyle = 'rgba(255, 237, 213, 0.3)';
+    this.ctx.fillStyle = '#ffedd5';
     this.ctx.fillRect(x + 8, y + 6, width - 16, 2);
-    this.ctx.fillStyle = 'rgba(41, 24, 16, 0.4)';
+    this.ctx.fillStyle = '#291810';
     this.ctx.fillRect(x + 8, y + height - 6, width - 16, 2);
 
     drawPixelBox(

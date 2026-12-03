@@ -6,20 +6,29 @@
   --fr-blue: #2850a8;
   --fr-blue-light: #5888e8;
   --fr-cream: #f8f8f0;
-  --fr-border: #384058;
+  --fr-border: #181824;
+  --pixel-outline: #181824;
+  --pixel-frame-light: #d7e5ff;
+  --pixel-frame-dark: #52658c;
+  --pixel-hard-shadow: 3px 3px 0 rgba(15, 16, 26, 0.85);
   --hp-green: #22c55e;
   --hp-yellow: #eab308;
   --hp-red: #ef4444;
-  --font-pixel: 'Press Start 2P', monospace;
-  --font-retro: 'VT323', monospace;
+  --font-pixel-title: 'Press Start 2P', monospace;
+  --font-pixel-body: 'Pixelify Sans', monospace;
 }
-
-
 
 * {
   box-sizing: border-box;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }
 
 body {
@@ -29,7 +38,7 @@ body {
   min-height: 100dvh;
   background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
   color: #f8fafc;
-  font-family: var(--font-pixel);
+  font-family: var(--font-pixel-body);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -38,6 +47,23 @@ body {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+}
+
+.pixel-frame {
+  border: 2px solid var(--pixel-outline);
+  border-radius: 0;
+  box-shadow:
+    inset 2px 2px 0 var(--pixel-frame-light),
+    inset -2px -2px 0 var(--pixel-frame-dark),
+    var(--pixel-hard-shadow);
+}
+
+.pixel-inset {
+  border: 2px solid var(--pixel-outline);
+  border-radius: 0;
+  box-shadow:
+    inset 2px 2px 0 #52658c,
+    inset -2px -2px 0 #d7e5ff;
 }
 
 /* Moldura estilo Game Boy Advance SP / FireRed */
@@ -69,10 +95,9 @@ body {
   width: 100%;
   aspect-ratio: 3 / 2;
   background: #000;
-  border-radius: 8px;
+  border-radius: 0;
   overflow: hidden;
-  border: 2px solid #374151;
-  border: 0;
+  border: 2px solid var(--pixel-outline);
   pointer-events: none;
   user-select: none;
 }

@@ -350,8 +350,8 @@ export class SceneryRenderer {
     this.ctx.fillRect(catHouseX + 19, catHouseY + 18, 2, 3);
 
     // 6. Tapete redondo indie no centro do quarto com padrão concêntrico
-    drawPixelEllipse(this.ctx, 4.5 * TILE, 5 * TILE, 36, 36, 'rgba(139, 92, 246, 0.3)', 'rgba(69, 52, 126, 0.5)');
-    drawPixelEllipse(this.ctx, 4.5 * TILE, 5 * TILE, 22, 22, 'rgba(236, 72, 153, 0.25)', 'rgba(162, 28, 175, 0.4)');
+    drawPixelEllipse(this.ctx, 4.5 * TILE, 5 * TILE, 36, 36, '#6d28d9', '#4c1d95');
+    drawPixelEllipse(this.ctx, 4.5 * TILE, 5 * TILE, 22, 22, '#be185d', '#831843');
 
     // 7. Pia e Vaso Sanitário do Banheiro (coluna 13)
     drawPixelBox(this.ctx, 13 * TILE + 4, 1 * TILE + 4, 24, 22, '#f8fafc', '#334155');
@@ -515,7 +515,7 @@ export class SceneryRenderer {
     this.ctx.fillStyle = '#4ade80';
     this.ctx.fillRect(164, 40, 3, 2);
     this.ctx.fillStyle = '#fde047';
-    this.ctx.font = 'bold 8px monospace';
+    this.ctx.font = '700 8px "Pixelify Sans"';
     this.ctx.textAlign = 'left';
     this.ctx.fillText('ARRIBA SR CARLOS', 177, 47);
 
@@ -532,7 +532,7 @@ export class SceneryRenderer {
       const flagY = 58 + Math.round((Math.sin((i / (bannerColors.length - 1)) * Math.PI) * 6) / 2) * 2;
       this.ctx.fillStyle = bannerColors[i];
       this.ctx.fillRect(flagX, flagY, 12, 8);
-      this.ctx.fillStyle = 'rgba(255,255,255,0.65)';
+      this.ctx.fillStyle = '#ffffff';
       this.ctx.fillRect(flagX + 3, flagY + 2, 2, 2);
       this.ctx.fillRect(flagX + 7, flagY + 5, 2, 2);
       this.ctx.fillStyle = bannerColors[i];
@@ -632,7 +632,7 @@ export class SceneryRenderer {
     this.ctx.fillRect(337, 52, 1, 6);
     this.ctx.fillRect(339, 52, 1, 6);
     this.ctx.fillStyle = '#f8fafc';
-    this.ctx.font = 'bold 7px monospace';
+    this.ctx.font = '700 7px "Pixelify Sans"';
     this.ctx.textAlign = 'center';
     this.ctx.fillText('EDUCAÇÃO PROFISSIONAL', 398, 57);
     drawPixelEllipse(this.ctx, 454, 55, 5, 5, '#ef4444', '#7f1d1d');
@@ -666,7 +666,7 @@ export class SceneryRenderer {
     this.ctx.fillStyle = '#15803d';
     this.ctx.fillRect(323, 88, 152, 3);
     this.ctx.fillStyle = '#f8fafc';
-    this.ctx.font = 'bold 9px monospace';
+    this.ctx.font = '700 9px "Pixelify Sans"';
     this.ctx.textAlign = 'center';
     this.ctx.fillText('EEEP JAIME ALENCAR', 399, 99);
 
@@ -805,7 +805,7 @@ export class SceneryRenderer {
     };
 
     const drawUmbrella = (cx: number, cy: number, colors: string[]) => {
-      drawPixelEllipse(this.ctx, cx, cy + 35, 21, 4, 'rgba(15, 23, 42, 0.25)');
+      drawPixelEllipse(this.ctx, cx, cy + 35, 21, 4, '#2b2b35');
       this.ctx.fillStyle = '#78350f';
       this.ctx.fillRect(cx - 2, cy + 2, 4, 36);
       drawPixelCanopy(this.ctx, cx, cy, 20, colors, '#181824');
@@ -814,7 +814,7 @@ export class SceneryRenderer {
     };
 
     const drawPot = (x: number, y: number, cactus: boolean = false) => {
-      this.ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+      this.ctx.fillStyle = '#2b2b35';
       this.ctx.fillRect(x - 2, y + 14, 17, 3);
       this.ctx.fillStyle = '#b45309';
       this.ctx.fillRect(x, y + 7, 13, 8);
@@ -836,7 +836,7 @@ export class SceneryRenderer {
     };
 
     const drawWoodChair = (cx: number, y: number) => {
-      this.ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+      this.ctx.fillStyle = '#2b2b35';
       this.ctx.fillRect(cx - 8, y + 15, 16, 3);
       this.ctx.fillStyle = '#78350f';
       this.ctx.fillRect(cx - 7, y + 2, 14, 11);
@@ -851,7 +851,7 @@ export class SceneryRenderer {
     };
 
     const drawSeatedClient = (x: number, y: number, skin: string, shirt: string, hair: string, facingLeft: boolean = false) => {
-      this.ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+      this.ctx.fillStyle = '#2b2b35';
       this.ctx.fillRect(x - 8, y + 20, 16, 3);
       this.ctx.fillStyle = '#312e81';
       this.ctx.fillRect(x - 5, y + 12, 4, 8);
@@ -1142,7 +1142,7 @@ export class SceneryRenderer {
       for (let p = 0; p < 4; p++) {
         this.ctx.fillStyle = posterColors[p];
         this.ctx.fillRect(6 * TILE + 6 + p * 22, 9, 16, 12);
-        this.ctx.fillStyle = 'rgba(255,255,255,0.7)';
+        this.ctx.fillStyle = '#ffffff';
         this.ctx.fillRect(6 * TILE + 8 + p * 22, 11, 12, 2);
         this.ctx.fillRect(6 * TILE + 8 + p * 22, 15, 9, 2);
       }
@@ -1162,7 +1162,7 @@ export class SceneryRenderer {
         this.ctx.fillRect(b.x + 1, 5 * TILE + 5, 10, 11);
         this.ctx.fillStyle = '#0f172a';
         this.ctx.fillRect(b.x + 2, 5 * TILE + 3, 8, 2);
-        this.ctx.fillStyle = 'rgba(255,255,255,0.5)';
+        this.ctx.fillStyle = '#ffffff';
         this.ctx.fillRect(b.x + 3, 5 * TILE + 8, 6, 2);
       });
     } else if (theme === 'cafeteria') {
@@ -1195,7 +1195,7 @@ export class SceneryRenderer {
       drawPixelBox(this.ctx, x + 2, y + 2, 156, 26, '#0f172a');
       drawPixelBox(this.ctx, x + 4, y + 4, 152, 4, '#1e3a8a');
       drawPixelBox(this.ctx, x + 6, y + 10, 148, 16, '#020617');
-      this.ctx.font = 'bold 8px monospace';
+      this.ctx.font = '700 8px "Pixelify Sans"';
       this.ctx.fillStyle = '#38bdf8';
       this.ctx.fillText('dev@eeep:~# npm run dev', x + 10, y + 21);
       // LED indicador de compilação piscando
@@ -1227,7 +1227,7 @@ export class SceneryRenderer {
       // Administração — Quadro Kanban Executivo estilizado com post-its coloridos e sombras
       drawPixelBox(this.ctx, x + 2, y + 2, 156, 26, '#78350f');
       drawPixelBox(this.ctx, x + 5, y + 5, 150, 20, '#fef3c7', '#92400e');
-      this.ctx.font = 'bold 7px monospace';
+      this.ctx.font = '700 7px "Pixelify Sans"';
       this.ctx.fillStyle = '#78350f';
       this.ctx.fillText('QUADRO KANBAN — GESTÃO', x + 9, y + 12);
       const cardColors = ['#60a5fa', '#facc15', '#4ade80'];
@@ -1237,7 +1237,7 @@ export class SceneryRenderer {
         this.ctx.fillRect(cardX + 1, y + 16, 38, 8);
         this.ctx.fillStyle = color; // Cartão post-it
         this.ctx.fillRect(cardX, y + 15, 38, 8);
-        this.ctx.fillStyle = 'rgba(15, 23, 42, 0.65)';
+        this.ctx.fillStyle = '#0f172a';
         this.ctx.fillRect(cardX + 4, y + 17, 22, 2);
         this.ctx.fillRect(cardX + 4, y + 20, 28, 1);
       });
@@ -1337,7 +1337,7 @@ export class SceneryRenderer {
         this.ctx.fillStyle = '#94a3b8';
         this.ctx.fillRect(bx + 24, by, 3, 3);
         if (animTick % 20 < 10) {
-          this.ctx.fillStyle = 'rgba(203, 213, 225, 0.6)';
+          this.ctx.fillStyle = '#cbd5e1';
           this.ctx.fillRect(bx + 25, by - 4, 2, 3);
         }
         // Multímetro amarelo
@@ -1359,9 +1359,9 @@ export class SceneryRenderer {
     } else if (theme === 'adm') {
       // ===== ADMINISTRAÇÃO — sala de gestão acolhedora e decorada =====
       // Tapete central estilizado sob a área de reunião
-      this.ctx.fillStyle = 'rgba(202, 138, 4, 0.22)';
+      this.ctx.fillStyle = '#ca8a04';
       this.ctx.fillRect(5 * TILE, 4 * TILE, 5 * TILE, 3 * TILE);
-      drawPixelOutline(this.ctx, 5 * TILE + 6, 4 * TILE + 6, 5 * TILE - 12, 3 * TILE - 12, 'rgba(161, 98, 7, 0.5)');
+      drawPixelOutline(this.ctx, 5 * TILE + 6, 4 * TILE + 6, 5 * TILE - 12, 3 * TILE - 12, '#a16207');
 
       // Mesas executivas com computador, telefone e documentos
       const admDesks = [{ c: 3, r: 2 }, { c: 11, r: 2 }];
@@ -1397,7 +1397,7 @@ export class SceneryRenderer {
       // Mesa de centro redonda de madeira com revista e xícara
       const ctx2x = 8 * TILE;
       const ctx2y = 5 * TILE + 6;
-      drawPixelEllipse(this.ctx, ctx2x + 16, ctx2y + 20, 18, 5, 'rgba(15, 23, 42, 0.2)');
+      drawPixelEllipse(this.ctx, ctx2x + 16, ctx2y + 20, 18, 5, '#2b2b35');
       drawPixelEllipse(this.ctx, ctx2x + 16, ctx2y + 14, 17, 9, '#92400e', '#451a03');
       drawPixelEllipse(this.ctx, ctx2x + 16, ctx2y + 12, 15, 7, '#b45309', '#451a03');
       // Revista e xícara
@@ -1472,11 +1472,11 @@ export class SceneryRenderer {
       this.ctx.fillStyle = '#4ade80';
       this.ctx.fillRect(rwx + 3, rwy + 2, 2, 2);
       if (animTick % 30 < 20) {
-        drawPixelLine(this.ctx, rwx + 6, rwy - 2, rwx + 10, rwy - 6, 'rgba(74, 222, 128, 0.7)');
-        drawPixelLine(this.ctx, rwx + 10, rwy - 6, rwx + 14, rwy - 2, 'rgba(74, 222, 128, 0.7)');
+        drawPixelLine(this.ctx, rwx + 6, rwy - 2, rwx + 10, rwy - 6, '#4ade80');
+        drawPixelLine(this.ctx, rwx + 10, rwy - 6, rwx + 14, rwy - 2, '#4ade80');
         if (animTick % 10 >= 5) {
-          drawPixelLine(this.ctx, rwx + 2, rwy - 2, rwx + 10, rwy - 10, 'rgba(74, 222, 128, 0.45)');
-          drawPixelLine(this.ctx, rwx + 10, rwy - 10, rwx + 18, rwy - 2, 'rgba(74, 222, 128, 0.45)');
+          drawPixelLine(this.ctx, rwx + 2, rwy - 2, rwx + 10, rwy - 10, '#22c55e');
+          drawPixelLine(this.ctx, rwx + 10, rwy - 10, rwx + 18, rwy - 2, '#22c55e');
         }
       }
     }
@@ -1488,7 +1488,7 @@ export class SceneryRenderer {
     this.ctx.save();
     this.ctx.translate(x, y);
 
-    this.ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
+    this.ctx.fillStyle = '#181824';
     this.ctx.fillRect(4, 28, 56, 4);
     this.ctx.fillRect(8, 31, 48, 2);
 
