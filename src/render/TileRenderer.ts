@@ -3,6 +3,7 @@ import { COLS, ROWS, TILE } from '../constants/game';
 export type DoorOrientation = 'front' | 'bottom' | 'left' | 'right';
 
 const WALL_COLORS: Record<string, string> = {
+  restaurant: '#f5e6c8',
   courtyard: '#e6e9e7',
   corridor: '#e6e9e7',
   corridor2f: '#e6e9e7',
@@ -15,6 +16,7 @@ const WALL_COLORS: Record<string, string> = {
 };
 
 const TRIM_COLORS: Record<string, string> = {
+  restaurant: '#b45309',
   courtyard: '#C82333',
   corridor: '#C82333',
   corridor2f: '#C82333',
@@ -35,12 +37,12 @@ const STAIR_MAT_PALETTE: PixelMatPalette = { fill: '#C82333', trim: '#ffffff' };
 
 const MAT_COLORS: Record<string, PixelMatPalette> = {
   house: { fill: '#9a3412', trim: '#fbbf24' },
-  restaurant: { fill: '#b45309', trim: '#fde68a' },
+  restaurant: { fill: '#7f1d1d', trim: '#fca5a5' },
   courtyard: { fill: '#C82333', trim: '#f8f8eb' },
   corridor: { fill: '#C82333', trim: '#f8f8eb' },
   corridor2f: { fill: '#C82333', trim: '#f8f8eb' },
   cafeteria: { fill: '#0f766e', trim: '#99f6e4' },
-  library: { fill: '#78350f', trim: '#fef3c7' },
+  library: { fill: '#1e3a8a', trim: '#6ee7b7' },
   dev: { fill: '#25617a', trim: '#7dd3fc' },
   manut: { fill: '#854d0e', trim: '#facc15' },
   adm: { fill: '#327b73', trim: '#fef3c7' },
@@ -329,7 +331,7 @@ export class TileRenderer {
       this.ctx.fillRect(x + 10, y + 12, 6, 4);
     } else if (tile === 1) {
       if ([
-        'courtyard', 'corridor', 'corridor2f', 'cafeteria', 'library',
+        'restaurant', 'courtyard', 'corridor', 'corridor2f', 'cafeteria', 'library',
         'dev', 'manut', 'adm', 'redes'
       ].includes(theme)) {
         // Paredes brancas da EEEP

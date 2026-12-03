@@ -4,7 +4,8 @@ import type { LabDecorationItem, WorkplacePropId } from '../types/game';
 
 type DeskStyle = 'dev' | 'manut' | 'adm' | 'redes';
 type MonitorStyle = 'code' | 'spreadsheet' | 'hardware' | 'deploy' | 'noc';
-type ShelfStyle = 'components' | 'steel';
+type ShelfStyle = 'components' | 'steel' | 'bookshelf';
+type WallBoardStyle = 'algorithms' | 'kanban' | 'metrics' | 'scrum' | 'menu' | 'reading-rules' | 'snacks' | 'bunting';
 
 export interface WorkplaceRenderItem {
   y: number;
@@ -136,6 +137,19 @@ export function drawCabinetOrShelf(
       ctx.fillStyle = color;
       ctx.fillRect(x + 7 + index * 8, y + 8, 6, Math.max(6, height - 16));
     });
+  } else if (style === 'bookshelf') {
+    const colors = ['#b91c1c', '#1d4ed8', '#15803d', '#a16207', '#6d28d9'];
+    const rows = Math.max(1, Math.floor(height / TILE));
+    const booksPerRow = Math.max(1, Math.floor((width - 14) / 10));
+    for (let row = 0; row < rows; row++) {
+      for (let book = 0; book < booksPerRow; book++) {
+        const bookX = x + 7 + book * 10;
+        const bookY = y + row * TILE + 6;
+        drawPixelBox(ctx, bookX, bookY, 8, 16, colors[(book + row) % colors.length]);
+        ctx.fillStyle = '#fef3c7';
+        ctx.fillRect(bookX + 2, bookY + 4, 4, 2);
+      }
+    }
   } else {
     ctx.fillStyle = '#cbd5e1';
     ctx.fillRect(x + 7, y + 8, Math.max(4, width / 2 - 9), Math.max(6, height - 16));
@@ -149,9 +163,29 @@ export function drawWallBoard(
   y: number,
   width: number,
   height: number,
-  style: 'algorithms' | 'kanban' | 'metrics' | 'scrum'
+  style: WallBoardStyle
 ): void {
-  drawPixelBox(ctx, x + 2, y + 2, width - 4, height - 4, '#dce4e5');
+  if (style === 'bunting') {
+    ctx.fillStyle = '#181824';
+    ctx.fillRect(x + 6, y + 7, width - 12, 2);
+    const colors = ['#dc2626', '#facc15', '#16a34a', '#2563eb'];
+    const count = Math.max(2, Math.floor((width - 14) / 18));
+    for (let flag = 0; flag < count; flag++) {
+      const flagX = x + 8 + flag * Math.floor((width - 24) / count);
+      const flagY = y + 9 + (flag % 2) * 2;
+      drawPixelBox(ctx, flagX, flagY, 10, 10, colors[flag % colors.length]);
+    }
+    return;
+  }
+
+  const boardColor = style === 'menu'
+    ? '#fef3c7'
+    : style === 'reading-rules'
+      ? '#e2e8f0'
+      : style === 'snacks'
+        ? '#fef9c3'
+        : '#dce4e5';
+  drawPixelBox(ctx, x + 2, y + 2, width - 4, height - 4, boardColor);
   const columns = 3;
   const gap = 6;
   const cardWidth = Math.max(12, Math.floor((width - 16 - gap * (columns - 1)) / columns));
@@ -162,7 +196,14 @@ export function drawWallBoard(
       ctx.fillStyle = ['#2c6570', '#4b8d73', '#c56b4f'][column];
       ctx.fillRect(cardX, y + height - 8 - barHeight, cardWidth - 3, barHeight);
     } else {
-      ctx.fillStyle = ['#2c6570', '#c56b4f', '#4b8d73'][column];
+      const cardColors = style === 'menu'
+        ? ['#9a3412', '#b45309', '#166534']
+        : style === 'snacks'
+          ? ['#dc2626', '#f97316', '#15803d']
+          : style === 'reading-rules'
+            ? ['#1d4ed8', '#166534', '#a16207']
+            : ['#2c6570', '#c56b4f', '#4b8d73'];
+      ctx.fillStyle = cardColors[column];
       ctx.fillRect(cardX, y + 8, cardWidth - 3, 5);
       ctx.fillStyle = '#f8faf8';
       ctx.fillRect(cardX + 2, y + 17, Math.max(4, cardWidth - 8), 2);
@@ -212,24 +253,41 @@ function drawMeetingTable(
   x: number,
   y: number,
   width: number,
-  height: number
+  height: number,
+  variant?: string
 ): void {
+  const palettes: Record<string, { outline: string; top: string; inset: string; detail: string }> = {
+    restaurant: { outline: '#78350f', top: '#c56b4f', inset: '#f5e8d2', detail: '#9a3412' },
+    cafeteria: { outline: '#334155', top: '#cbd5d1', inset: '#f8fafc', detail: '#15803d' },
+    library: { outline: '#451a03', top: '#a65e48', inset: '#f5e8d2', detail: '#2c6570' }
+  };
+  const palette = palettes[variant ?? ''] ?? {
+    outline: '#a65e48',
+    top: '#d08b69',
+    inset: '#f5e8d2',
+    detail: '#2c6570'
+  };
   drawHardShadow(ctx, x + 2, y + height - 3, width - 4);
-  drawPixelBox(ctx, x + 2, y + 4, width - 4, height - 8, '#a65e48');
-  ctx.fillStyle = '#d08b69';
+  drawPixelBox(ctx, x + 2, y + 4, width - 4, height - 8, palette.top, palette.outline);
+  ctx.fillStyle = palette.top;
   ctx.fillRect(x + 6, y + 8, width - 12, height - 16);
-  drawPixelBox(ctx, x + 18, y + 12, 22, 12, '#f5e8d2');
-  ctx.fillStyle = '#2c6570';
+  drawPixelBox(ctx, x + 18, y + 12, 22, 12, palette.inset);
+  ctx.fillStyle = palette.detail;
   ctx.fillRect(x + 22, y + 16, 14, 2);
-  drawPixelBox(ctx, x + 52, y + 18, 22, 12, '#f5e8d2');
-  ctx.fillStyle = '#c56b4f';
+  drawPixelBox(ctx, x + 52, y + 18, 22, 12, palette.inset);
+  ctx.fillStyle = palette.detail;
   ctx.fillRect(x + 56, y + 22, 14, 2);
 }
 
-function drawMeetingChair(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+function drawMeetingChair(ctx: CanvasRenderingContext2D, x: number, y: number, variant?: string): void {
+  const colors = variant === 'restaurant'
+    ? { back: '#78350f', seat: '#c56b4f' }
+    : variant === 'cafeteria'
+      ? { back: '#166534', seat: '#cbd5d1' }
+      : { back: '#2c6570', seat: '#c56b4f' };
   drawHardShadow(ctx, x + 5, y + 27, 22);
-  drawPixelBox(ctx, x + 7, y + 5, 18, 8, '#2c6570');
-  drawPixelBox(ctx, x + 7, y + 14, 18, 7, '#c56b4f');
+  drawPixelBox(ctx, x + 7, y + 5, 18, 8, colors.back);
+  drawPixelBox(ctx, x + 7, y + 14, 18, 7, colors.seat);
   ctx.fillStyle = '#181824';
   ctx.fillRect(x + 9, y + 21, 2, 8);
   ctx.fillRect(x + 21, y + 21, 2, 8);
@@ -296,6 +354,55 @@ function drawSupportCounter(ctx: CanvasRenderingContext2D, x: number, y: number,
   ctx.fillStyle = '#56646a';
   ctx.fillRect(x + 5, y + 26, 4, 4);
   ctx.fillRect(x + width - 9, y + 26, 4, 4);
+}
+
+function drawServiceCounter(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  variant: 'restaurant' | 'cafeteria'
+): void {
+  const palette = variant === 'restaurant'
+    ? { body: '#9a3412', edge: '#78350f', top: '#d08b50', accent: '#facc15' }
+    : { body: '#64747c', edge: '#334155', top: '#d5ddd9', accent: '#22c55e' };
+  drawHardShadow(ctx, x + 2, y + 28, width - 4);
+  drawPixelBox(ctx, x + 2, y + 10, width - 4, 18, palette.body, palette.edge);
+  drawPixelBox(ctx, x, y + 5, width, 9, palette.top, palette.edge);
+  ctx.fillStyle = palette.accent;
+  for (let itemX = x + 8; itemX < x + width - 12; itemX += 26) {
+    drawPixelBox(ctx, itemX, y + 7, 12, 5, variant === 'restaurant' ? '#f97316' : '#facc15');
+    ctx.fillRect(itemX + 4, y + 9, 4, 2);
+  }
+  ctx.fillStyle = palette.edge;
+  for (let panelX = x + 12; panelX < x + width - 8; panelX += 24) {
+    ctx.fillRect(panelX, y + 18, 2, 8);
+  }
+}
+
+function drawDisplayFreezer(ctx: CanvasRenderingContext2D, x: number, y: number, height: number): void {
+  drawHardShadow(ctx, x + 4, y + height - 2, TILE - 8);
+  drawPixelBox(ctx, x + 4, y + 2, TILE - 8, height - 4, '#aab6bd');
+  drawPixelBox(ctx, x + 8, y + 8, TILE - 16, height - 22, '#164e63', '#181824');
+  ctx.fillStyle = '#7dd3fc';
+  ctx.fillRect(x + 12, y + 12, TILE - 24, 2);
+  ctx.fillRect(x + 12, y + 18, TILE - 24, 2);
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(x + 18, y + 10, 2, Math.max(4, height - 30));
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(x + TILE - 11, y + 12, 2, height - 28);
+  ctx.fillStyle = '#64748b';
+  ctx.fillRect(x + 6, y + height - 8, TILE - 12, 4);
+}
+
+function drawPottedCactus(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+  drawHardShadow(ctx, x + 6, y + 28, 20);
+  drawPixelBox(ctx, x + 7, y + 20, 18, 10, '#b45309', '#78350f');
+  drawPixelBox(ctx, x + 13, y + 7, 6, 15, '#15803d');
+  drawPixelBox(ctx, x + 7, y + 12, 6, 4, '#22c55e');
+  drawPixelBox(ctx, x + 19, y + 10, 6, 4, '#22c55e');
+  ctx.fillStyle = '#86efac';
+  ctx.fillRect(x + 15, y + 9, 2, 8);
 }
 
 function drawPrinter(ctx: CanvasRenderingContext2D, x: number, y: number): void {
@@ -384,15 +491,21 @@ export class WorkplaceRenderer {
     const height = (item.h ?? 1) * TILE;
     switch (item.kind) {
       case 'wall-board':
+        {
+          const wallBoardStyles: WallBoardStyle[] = [
+            'menu', 'reading-rules', 'snacks', 'bunting', 'metrics', 'algorithms', 'scrum'
+          ];
+          const wallBoardStyle = wallBoardStyles.find(style => style === item.variant) ?? 'kanban';
         drawWallBoard(
           this.ctx,
           x,
           y,
           width,
           height,
-          item.variant === 'metrics' ? 'metrics' : item.variant === 'algorithms' ? 'algorithms' : 'kanban'
+          wallBoardStyle
         );
         break;
+        }
       case 'wall-panel':
         if (item.variant === 'fiber-utp') drawNetworkConduits(this.ctx, x, y, width);
         else drawPegboard(this.ctx, x, y, width);
@@ -419,13 +532,35 @@ export class WorkplaceRenderer {
         drawSupportCounter(this.ctx, x, y, width);
         break;
       case 'shelf':
-        drawCabinetOrShelf(this.ctx, x, y, width, height, item.variant === 'components' ? 'components' : 'steel');
+        drawCabinetOrShelf(
+          this.ctx,
+          x,
+          y,
+          width,
+          height,
+          item.variant === 'bookshelf' ? 'bookshelf' : item.variant === 'components' ? 'components' : 'steel'
+        );
         break;
       case 'meeting-table':
-        drawMeetingTable(this.ctx, x, y, width, height);
+        drawMeetingTable(this.ctx, x, y, width, height, item.variant);
         break;
       case 'meeting-chair':
-        drawMeetingChair(this.ctx, x, y);
+        drawMeetingChair(this.ctx, x, y, item.variant);
+        break;
+      case 'service-counter':
+        drawServiceCounter(
+          this.ctx,
+          x,
+          y,
+          width,
+          item.variant === 'restaurant' ? 'restaurant' : 'cafeteria'
+        );
+        break;
+      case 'display-freezer':
+        drawDisplayFreezer(this.ctx, x, y, height);
+        break;
+      case 'potted-plant':
+        drawPottedCactus(this.ctx, x, y);
         break;
       case 'printer':
         drawPrinter(this.ctx, x, y);
@@ -436,6 +571,8 @@ export class WorkplaceRenderer {
       case 'interactive-prop':
         if (!item.propId) throw new Error(`Lab decoration "${item.id}" is missing its prop ID.`);
         this.drawProp(item.propId, x, y, width, height, animTick);
+        break;
+      case 'interaction':
         break;
       case 'doom-pc':
         this.drawDoomComputer(x, y, animTick);

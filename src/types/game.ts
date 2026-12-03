@@ -64,11 +64,15 @@ export type LabDecorationKind =
   | 'printer'
   | 'network-bench'
   | 'interactive-prop'
-  | 'doom-pc';
+  | 'doom-pc'
+  | 'service-counter'
+  | 'display-freezer'
+  | 'potted-plant'
+  | 'interaction';
 
 export interface LabDecorationItem {
   id: string;
-  mapId: CourseAreaKey;
+  mapId: MapId;
   kind: LabDecorationKind;
   layer: LabDecorationLayer;
   x: number;
@@ -78,7 +82,7 @@ export interface LabDecorationItem {
   solid?: boolean;
   variant?: string;
   propId?: WorkplacePropId;
-  dialogueId?: WorkplacePropDialogueId;
+  dialogueId?: CharacterDialogueId;
 }
 
 export type MapDecorationKind = LabDecorationKind | 'tile' | 'scenery' | 'interaction';
@@ -123,6 +127,12 @@ export type CharacterDialogueId =
   | 'student-camila'
   | 'student-rafael'
   | 'student-clara'
+  | 'arriba-menu'
+  | 'arriba-counter'
+  | 'library-bookshelf'
+  | 'library-catalog'
+  | 'cafeteria-snacks'
+  | 'cafeteria-counter'
   | 'guide'
   | 'mission-intro'
   | 'boss-pre-mission'

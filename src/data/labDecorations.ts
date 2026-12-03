@@ -85,6 +85,45 @@ export const LAB_DECORATIONS: LabDecorationItem[] = [
   { id: 'redes-crimper-bench', mapId: 'redes', kind: 'network-bench', layer: 'floor', x: 11, y: 4, w: 2, h: 1, solid: true, variant: 'crimper' },
   { id: 'redes-crimper-bench', mapId: 'redes', kind: 'network-bench', layer: 'floor', x: 11, y: 6, w: 2, h: 1, solid: true, variant: 'crimper' },
 
+  { id: 'arriba-service-counter', mapId: 'restaurant', kind: 'service-counter', layer: 'floor', x: 5, y: 1, w: 5, solid: true, variant: 'restaurant' },
+  { id: 'arriba-counter-interaction', mapId: 'restaurant', kind: 'interaction', layer: 'floor', x: 5, y: 2, dialogueId: 'arriba-counter' },
+  { id: 'arriba-bunting', mapId: 'restaurant', kind: 'wall-board', layer: 'wall', x: 9, y: 0, w: 4, h: 1, variant: 'bunting' },
+  { id: 'arriba-corner-cactus', mapId: 'restaurant', kind: 'potted-plant', layer: 'floor', x: 13, y: 2, solid: true },
+  { id: 'arriba-table-west-north', mapId: 'restaurant', kind: 'meeting-table', layer: 'floor', x: 1, y: 4, w: 3, h: 2, solid: true, variant: 'restaurant' },
+  { id: 'arriba-table-east-north', mapId: 'restaurant', kind: 'meeting-table', layer: 'floor', x: 11, y: 4, w: 3, h: 2, solid: true, variant: 'restaurant' },
+  { id: 'arriba-table-west-south', mapId: 'restaurant', kind: 'meeting-table', layer: 'floor', x: 1, y: 7, w: 3, h: 2, solid: true, variant: 'restaurant' },
+  { id: 'arriba-table-east-south', mapId: 'restaurant', kind: 'meeting-table', layer: 'floor', x: 11, y: 7, w: 3, h: 2, solid: true, variant: 'restaurant' },
+  { id: 'arriba-chair-north-west', mapId: 'restaurant', kind: 'meeting-chair', layer: 'floor', x: 4, y: 4, solid: true, variant: 'restaurant' },
+  { id: 'arriba-chair-north-east', mapId: 'restaurant', kind: 'meeting-chair', layer: 'floor', x: 10, y: 4, solid: true, variant: 'restaurant' },
+  { id: 'arriba-chair-south-west', mapId: 'restaurant', kind: 'meeting-chair', layer: 'floor', x: 4, y: 7, solid: true, variant: 'restaurant' },
+  { id: 'arriba-chair-south-east', mapId: 'restaurant', kind: 'meeting-chair', layer: 'floor', x: 10, y: 7, solid: true, variant: 'restaurant' },
+
+
+  { id: 'library-rules-board', mapId: 'library', kind: 'wall-board', layer: 'wall', x: 6, y: 0, w: 3, h: 1, variant: 'reading-rules' },
+  { id: 'library-bookshelf-west', mapId: 'library', kind: 'shelf', layer: 'floor', x: 1, y: 2, w: 2, h: 2, solid: true, variant: 'bookshelf', dialogueId: 'library-bookshelf' },
+  { id: 'library-bookshelf-west-middle', mapId: 'library', kind: 'shelf', layer: 'floor', x: 4, y: 2, w: 2, h: 2, solid: true, variant: 'bookshelf' },
+  { id: 'library-bookshelf-east-middle', mapId: 'library', kind: 'shelf', layer: 'floor', x: 8, y: 2, w: 2, h: 2, solid: true, variant: 'bookshelf' },
+  { id: 'library-bookshelf-east', mapId: 'library', kind: 'shelf', layer: 'floor', x: 11, y: 2, w: 2, h: 2, solid: true, variant: 'bookshelf' },
+  { id: 'library-librarian-counter', mapId: 'library', kind: 'workbench', layer: 'floor', x: 11, y: 8, w: 3, solid: true, variant: 'library' },
+  { id: 'library-librarian-counter', mapId: 'library', kind: 'workbench', layer: 'floor', x: 11, y: 1, w: 3, solid: true, variant: 'library' },
+  { id: 'library-librarian-counter', mapId: 'library', kind: 'workbench', layer: 'floor', x: 2, y: 1, w: 3, solid: true, variant: 'library' },
+  { id: 'library-study-table-west', mapId: 'library', kind: 'meeting-table', layer: 'floor', x: 2, y: 6, w: 3, h: 2, solid: true, variant: 'library' },
+  { id: 'library-study-table-east', mapId: 'library', kind: 'meeting-table', layer: 'floor', x: 7, y: 6, w: 3, h: 2, solid: true, variant: 'library' },
+  { id: 'library-study-chair-west', mapId: 'library', kind: 'meeting-chair', layer: 'floor', x: 5, y: 6, solid: true },
+  { id: 'library-study-chair-east', mapId: 'library', kind: 'meeting-chair', layer: 'floor', x: 10, y: 6, solid: true },
+
+
+  { id: 'cafeteria-service-counter', mapId: 'cafeteria', kind: 'service-counter', layer: 'floor', x: 1, y: 1, w: 5, solid: true, variant: 'cafeteria' },
+  { id: 'cafeteria-counter-interaction', mapId: 'cafeteria', kind: 'interaction', layer: 'floor', x: 1, y: 2, dialogueId: 'cafeteria-counter' },
+  { id: 'cafeteria-drink-freezer', mapId: 'cafeteria', kind: 'display-freezer', layer: 'floor', x: 12, y: 1, h: 2, solid: true },
+  { id: 'cafeteria-snacks-board', mapId: 'cafeteria', kind: 'wall-board', layer: 'wall', x: 7, y: 0, w: 3, h: 1, variant: 'snacks', dialogueId: 'cafeteria-snacks' },
+  { id: 'cafeteria-table-west', mapId: 'cafeteria', kind: 'meeting-table', layer: 'floor', x: 1, y: 5, w: 3, h: 2, solid: true, variant: 'cafeteria' },
+  { id: 'cafeteria-table-center', mapId: 'cafeteria', kind: 'meeting-table', layer: 'floor', x: 6, y: 5, w: 3, h: 2, solid: true, variant: 'cafeteria' },
+  { id: 'cafeteria-table-east', mapId: 'cafeteria', kind: 'meeting-table', layer: 'floor', x: 10, y: 5, w: 3, h: 2, solid: true, variant: 'cafeteria' },
+  { id: 'cafeteria-chair-west', mapId: 'cafeteria', kind: 'meeting-chair', layer: 'floor', x: 4, y: 5, solid: true, variant: 'cafeteria' },
+  { id: 'cafeteria-chair-center', mapId: 'cafeteria', kind: 'meeting-chair', layer: 'floor', x: 5, y: 4, solid: true, variant: 'cafeteria' },
+  { id: 'cafeteria-chair-east', mapId: 'cafeteria', kind: 'meeting-chair', layer: 'floor', x: 9, y: 4, solid: true, variant: 'cafeteria' },
+
 ];
 
 export const MAP_DECORATIONS: MapDecorationItem[] = [
@@ -118,14 +157,9 @@ export const MAP_DECORATIONS: MapDecorationItem[] = [
   { id: 'street-decor', mapId: 'street', kind: 'scenery', layer: 'floor', x: 0, y: 0, sceneId: 'street-decor' },
   { id: 'school_facade_sign', mapId: 'street', kind: 'interaction', layer: 'wall', x: 12, y: 3, interactionType: 'sign', title: 'FACHADA — EDUCAÇÃO PROFISSIONAL', text: 'EEEP JAIME ALENCAR DE OLIVEIRA — Educação Profissional. Entre pelo portão verde para conhecer o campus!' },
 
-  { id: 'restaurant-back-counter', mapId: 'restaurant', kind: 'tile', layer: 'floor', x: 1, y: 1, w: 13, tileCode: 3, solid: true },
-  { id: 'restaurant-middle-counter', mapId: 'restaurant', kind: 'tile', layer: 'floor', x: 5, y: 3, w: 5, tileCode: 3, solid: true },
-  { id: 'restaurant-left-tables', mapId: 'restaurant', kind: 'tile', layer: 'floor', x: 2, y: 5, w: 2, tileCode: 3, solid: true },
-  { id: 'restaurant-right-tables', mapId: 'restaurant', kind: 'tile', layer: 'floor', x: 11, y: 5, w: 2, tileCode: 3, solid: true },
-  { id: 'restaurant-left-seating', mapId: 'restaurant', kind: 'tile', layer: 'floor', x: 2, y: 7, w: 2, tileCode: 3, solid: true },
-  { id: 'restaurant-right-seating', mapId: 'restaurant', kind: 'tile', layer: 'floor', x: 11, y: 7, w: 2, tileCode: 3, solid: true },
-  { id: 'restaurant-menu-board', mapId: 'restaurant', kind: 'scenery', layer: 'wall', x: 2, y: 0, sceneId: 'restaurant-menu' },
+  { id: 'restaurant-menu-board', mapId: 'restaurant', kind: 'scenery', layer: 'wall', x: 2, y: 0, sceneId: 'restaurant-menu', dialogueId: 'arriba-menu' },
   { id: 'menu_board', mapId: 'restaurant', kind: 'interaction', layer: 'wall', x: 2, y: 2, interactionType: 'sign', title: 'CARDÁPIO MEXICANO', text: 'ESPECIAL DA CASA: Super Burrito Californiano! Garante energia máxima e +1.1x de velocidade permanente!' },
+  { id: 'cafeteria-structure', mapId: 'cafeteria', kind: 'scenery', layer: 'wall', x: 0, y: 0, sceneId: 'cafeteria' },
 
   { id: 'courtyard-planter-north-west', mapId: 'courtyard', kind: 'tile', layer: 'floor', x: 4, y: 1, tileCode: 7, solid: true },
   { id: 'courtyard-planter-north-east', mapId: 'courtyard', kind: 'tile', layer: 'floor', x: 10, y: 1, tileCode: 7, solid: true },
@@ -179,23 +213,8 @@ export const MAP_DECORATIONS: MapDecorationItem[] = [
   { id: 'c2_mural1', mapId: 'corridor_2f', kind: 'interaction', layer: 'wall', x: 6, y: 1, interactionType: 'sign', title: 'MURAL DE PROJETOS DS', text: 'Exposição dos projetos integradores em React, TypeScript, Banco de Dados e Redes criados pelos alunos do 3º ano.' },
   { id: 'c2_mural2', mapId: 'corridor_2f', kind: 'interaction', layer: 'wall', x: 8, y: 1, interactionType: 'sign', title: 'PASSARELA SUPERIOR', text: 'Corrimão tubular pintado de vermelho intenso com vista panorâmica para as palmeiras do pátio central.' },
 
-  { id: 'cafeteria-service-counter-west', mapId: 'cafeteria', kind: 'tile', layer: 'floor', x: 1, y: 1, w: 7, tileCode: 3, solid: true },
-  { id: 'cafeteria-service-counter-east', mapId: 'cafeteria', kind: 'tile', layer: 'floor', x: 10, y: 1, w: 3, tileCode: 3, solid: true },
-  { id: 'cafeteria-table-west-north', mapId: 'cafeteria', kind: 'tile', layer: 'floor', x: 2, y: 3, w: 3, tileCode: 11, solid: true },
-  { id: 'cafeteria-table-east-north', mapId: 'cafeteria', kind: 'tile', layer: 'floor', x: 7, y: 3, w: 3, tileCode: 11, solid: true },
-  { id: 'cafeteria-table-west-south', mapId: 'cafeteria', kind: 'tile', layer: 'floor', x: 2, y: 6, w: 3, tileCode: 11, solid: true },
-  { id: 'cafeteria-table-east-south', mapId: 'cafeteria', kind: 'tile', layer: 'floor', x: 7, y: 6, w: 3, tileCode: 11, solid: true },
-  { id: 'cafeteria-structure', mapId: 'cafeteria', kind: 'scenery', layer: 'wall', x: 0, y: 0, sceneId: 'cafeteria' },
-  { id: 'bebedouro_industrial', mapId: 'cafeteria', kind: 'interaction', layer: 'wall', x: 11, y: 1, interactionType: 'sign', title: 'BEBEDOURO INOX', text: 'Bebedouro industrial metálico geladinho ao lado da parede branca com faixa de azulejos vermelhos.' },
-
-  { id: 'library-shelf-west', mapId: 'library', kind: 'tile', layer: 'floor', x: 1, y: 1, w: 2, h: 2, tileCode: 3, solid: true },
-  { id: 'library-shelf-west-middle', mapId: 'library', kind: 'tile', layer: 'floor', x: 4, y: 1, w: 2, h: 2, tileCode: 3, solid: true },
-  { id: 'library-shelf-east-middle', mapId: 'library', kind: 'tile', layer: 'floor', x: 7, y: 1, w: 2, h: 2, tileCode: 3, solid: true },
-  { id: 'library-shelf-east', mapId: 'library', kind: 'tile', layer: 'floor', x: 10, y: 1, w: 2, h: 2, tileCode: 3, solid: true },
-  { id: 'library-reading-table-west', mapId: 'library', kind: 'tile', layer: 'floor', x: 3, y: 6, w: 2, h: 2, tileCode: 11, solid: true },
-  { id: 'library-reading-table-east', mapId: 'library', kind: 'tile', layer: 'floor', x: 7, y: 6, w: 2, h: 2, tileCode: 11, solid: true },
-  { id: 'library-shelf-front', mapId: 'library', kind: 'tile', layer: 'floor', x: 11, y: 6, w: 2, h: 2, tileCode: 3, solid: true },
-  { id: 'book_clean_code', mapId: 'library', kind: 'interaction', layer: 'floor', x: 2, y: 2, interactionType: 'sign', title: 'ESTANTE DE COMPUTAÇÃO', text: 'Livros em destaque: "Código Limpo", "Redes de Computadores" e "Sistemas Operacionais Modernos".' }
+  { id: 'library-rules-board-dialogue', mapId: 'library', kind: 'interaction', layer: 'wall', x: 6, y: 0, interactionType: 'sign', title: 'REGRAS DA BIBLIOTECA', text: 'Silêncio, cuidado com os livros e bons estudos!' },
+  { id: 'book_clean_code', mapId: 'library', kind: 'interaction', layer: 'floor', x: 5, y: 3, interactionType: 'sign', title: 'ESTANTE DE COMPUTAÇÃO', text: 'Livros em destaque: "Código Limpo", "Redes de Computadores" e "Sistemas Operacionais Modernos".' }
 ];
 
 export function getMapDecorationsForMap(mapId: string): MapDecorationItem[] {
