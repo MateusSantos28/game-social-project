@@ -31,8 +31,8 @@ export const MAPS = {
       [1,1,1,4,1,1,1,1,1,1,1,1,1,1,1]
     ],
     labels: [
-      { text: '🚪 SAIR P/ RUA', x: 3, y: 9.2, color: '#fde047' },
-      { text: '🚿 BANHEIRO', x: 11, y: 0.6, color: '#38bdf8' }
+      { text: 'SAIR P/ RUA', x: 3, y: 9.2, color: '#fde047' },
+      { text: 'BANHEIRO', x: 11, y: 0.6, color: '#38bdf8' }
     ],
     portals: [
       { x: 3, y: 9, to: 'street', tx: 2, ty: 4, dir: 'down', requiresShower: true }
@@ -111,7 +111,7 @@ export const MAPS = {
       [1,8,1,8,1,8,1,8,1,8,1,8,1,8,1]
     ],
     labels: [
-      { text: '🏠 CASA', x: 2, y: 2.7, color: '#fde047' },
+      { text: 'CASA', x: 2, y: 2.7, color: '#fde047' },
     ],
     portals: [
       { x: 2, y: 3, to: 'house', tx: 3, ty: 8, dir: 'up' },
@@ -146,7 +146,7 @@ export const MAPS = {
       [1,1,1,1,1,1,1,4,1,1,1,1,1,1,1]
     ],
     labels: [
-      { text: '🌮 ARRIBA SR CARLOS', x: 7, y: 0.7, color: '#fde047' },
+      { text: 'ARRIBA SR CARLOS', x: 7, y: 0.7, color: '#fde047' },
       { text: 'SAÍDA RUA', x: 7, y: 9.2, color: '#fff' }
     ],
     portals: [
@@ -180,10 +180,10 @@ export const MAPS = {
       [1,1,1,1,1,1,1,4,1,1,1,1,1,1,1]
     ],
     labels: [
-      { text: '🏛️ ALA DE SALAS (TÉRREO)', x: 7, y: 0.6, color: '#fde047' },
-      { text: '🍽️ REFEITÓRIO', x: 1.5, y: 4.5, color: '#fb923c' },
-      { text: '📚 BIBLIOTECA', x: 12.5, y: 4.5, color: '#c084fc' },
-      { text: '🚪 RUA', x: 7, y: 9.2, color: '#ffffff' }
+      { text: 'ALA DE SALAS (TÉRREO)', x: 7, y: 0.6, color: '#fde047' },
+      { text: 'REFEITÓRIO', x: 1.5, y: 4.5, color: '#fb923c' },
+      { text: 'BIBLIOTECA', x: 12.5, y: 4.5, color: '#c084fc' },
+      { text: 'RUA', x: 7, y: 9.2, color: '#ffffff' }
     ],
     portals: [
       { x: 6, y: 0, to: 'corridor_1f', tx: 6, ty: 8, dir: 'up' },
@@ -231,10 +231,10 @@ export const MAPS = {
       [1,1,1,1,1,1,4,4,4,1,1,1,1,1,1]
     ],
     labels: [
-      { text: '🪜 ESCADA 2º ANDAR', x: 7, y: 0.6, color: '#38bdf8' },
-      { text: '🔧 MANUTENÇÃO', x: 1.8, y: 3.5, color: '#fb923c' },
-      { text: '📊 ADMINISTRAÇÃO', x: 12.2, y: 3.5, color: '#fde047' },
-      { text: '▼ PÁTIO CENTRAL', x: 7, y: 9.2, color: '#ffffff' }
+      { text: 'ESCADA 2º ANDAR', x: 7, y: 0.6, color: '#38bdf8' },
+      { text: 'MANUTENÇÃO', x: 1.8, y: 3.5, color: '#fb923c' },
+      { text: 'ADMINISTRAÇÃO', x: 12.2, y: 3.5, color: '#fde047' },
+      { text: 'PÁTIO CENTRAL', x: 7, y: 9.2, color: '#ffffff' }
     ],
     portals: [
       { x: 6, y: 0, to: 'corridor_2f', tx: 6, ty: 8, dir: 'up' },
@@ -276,9 +276,9 @@ export const MAPS = {
       [1,1,1,1,1,1,4,4,4,1,1,1,1,1,1]
     ],
     labels: [
-      { text: '💻 LAB. DESENVOLVIMENTO', x: 2.3, y: 3.5, color: '#60a5fa' },
-      { text: '🌐 CENTRAL DE REDES', x: 12.1, y: 3.5, color: '#c084fc' },
-      { text: '🪜 DESCER P/ TÉRREO', x: 7, y: 9.2, color: '#fde047' }
+      { text: 'LAB. DESENVOLVIMENTO', x: 2.3, y: 3.5, color: '#60a5fa' },
+      { text: 'CENTRAL DE REDES', x: 12.1, y: 3.5, color: '#c084fc' },
+      { text: 'DESCER P/ TÉRREO', x: 7, y: 9.2, color: '#fde047' }
     ],
     portals: [
       { x: 0, y: 3, to: 'dev', tx: 7, ty: 8, dir: 'up' },
@@ -325,7 +325,7 @@ export const MAPS = {
       [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
     ],
     labels: [
-      { text: '🍲 BALCÃO DE MERENDA', x: 4, y: 0.6, color: '#fde047' },
+      { text: 'BALCÃO DE MERENDA', x: 4, y: 0.6, color: '#fde047' },
       { text: 'PÁTIO ▶', x: 13.5, y: 4.5, color: '#4ade80' }
     ],
     portals: [
@@ -360,8 +360,8 @@ export const MAPS = {
       [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
     ],
     labels: [
-      { text: '📚 ACERVO & ESTUDOS', x: 7, y: 0.6, color: '#c084fc' },
-      { text: '◀ PÁTIO', x: 1.5, y: 4.5, color: '#4ade80' }
+      { text: 'ACERVO & ESTUDOS', x: 7, y: 0.6, color: '#c084fc' },
+      { text: 'PÁTIO', x: 1.5, y: 4.5, color: '#4ade80' }
     ],
     portals: [
       { x: 0, y: 4, to: 'courtyard', tx: 13, ty: 4, dir: 'left' },
