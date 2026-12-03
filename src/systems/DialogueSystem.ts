@@ -45,15 +45,7 @@ export class DialogueSystem {
   }
 
   public nextLine(): void {
-    if (this.typingTimer) {
-      clearInterval(this.typingTimer);
-      this.typingTimer = null;
-      if (this.current && this.charIndex < this.current.text.length) {
-        this.dependencies.setText(this.current.text);
-        this.charIndex = this.current.text.length;
-        return;
-      }
-    }
+    if (this.typingTimer) return;
 
     if (this.queue.length === 0) {
       this.dependencies.hideOverlay();
@@ -83,5 +75,16 @@ export class DialogueSystem {
       }
     }, 18);
     this.typingTimer = timer;
+  }
+
+  public skipTyping(): boolean {
+    if (!this.typingTimer) return false;
+    clearInterval(this.typingTimer);
+    this.typingTimer = null;
+    if (this.current && this.charIndex < this.current.text.length) {
+      this.dependencies.setText(this.current.text);
+      this.charIndex = this.current.text.length;
+    }
+    return true;
   }
 }

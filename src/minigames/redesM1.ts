@@ -1,64 +1,54 @@
-import { MINIGAME_DELAYS, REDES_M1_ORDER, REDES_M1_SHUFFLE_ORDER } from '../data/minigames';
+import { REDES_M1_SEQUENCES } from '../data/minigames';
 import { createMinigameLifecycle } from './lifecycle';
+import type { Direction } from '../types/game';
 import type { MinigameContext, MinigameCleanup } from './types';
 
-const TOTAL_CABLES = 4;
-const MISSION_NUMBER = 1;
+const SYMBOLS: Record<Direction, string> = { up: '▲', right: '►', down: '▼', left: '◄' };
 
-export function runRedesM1({
-  body,
-  feedback,
-  title,
-  status,
-  sound,
-  completeMission
-}: MinigameContext): MinigameCleanup {
-  title.textContent = 'REDES M1: CRIMPAGEM DE CABOS';
-  const order = REDES_M1_ORDER;
-  const shuffled = REDES_M1_SHUFFLE_ORDER.map(orderIdx => order[orderIdx]);
-  const lifecycle = createMinigameLifecycle();
-  let step = 0;
+export function runRedesM1({ body, feedback, title, status, sound, completeMission, exit, onCommand }: MinigameContext): MinigameCleanup {
+  const lifecycle = createMinigameLifecycle(onCommand);
+  let round = 0;
+  let entered = 0;
+  let ready = false;
 
   function render(): void {
-    lifecycle.clearListeners();
-    status.textContent = `Cabo ${step}/${TOTAL_CABLES}`;
-    body.innerHTML = `
-        <div class="mg-instruction">Conecte os cabos na ordem T568A simplificada: <strong>Verde → Laranja → Azul → Marrom</strong></div>
-        <div class="mg-grid-2" id="cableBtns"></div>
-      `;
-    const box = body.querySelector('#cableBtns');
-    if (!box) return;
-
-    shuffled.forEach(cable => {
-      const cableIndex = order.findIndex(item => item.id === cable.id);
-      const button = document.createElement('button');
-      button.className = 'mg-option-btn';
-      button.style.borderLeft = `8px solid ${cable.color}`;
-      button.textContent = cable.label;
-      if (cableIndex < step) {
-        button.classList.add('correct');
-        button.disabled = true;
-        button.textContent = '✓ CONECTADO: ' + cable.label;
-      }
-      lifecycle.addClickListener(button, () => {
-        if (cableIndex === step) {
-          sound.select();
-          step++;
-          feedback.textContent = '✓ Sinal de rede subindo!';
-          if (step === order.length) {
-            lifecycle.schedule(() => completeMission(MISSION_NUMBER), MINIGAME_DELAYS.redesM1Complete);
-          } else {
-            render();
-          }
-        } else {
-          sound.error();
-          feedback.textContent = '✗ Ordem incorreta! Siga: Verde → Laranja → Azul → Marrom.';
-        }
-      });
-      box.appendChild(button);
-    });
+    const sequence = REDES_M1_SEQUENCES[round];
+    status.textContent = `HANDSHAKE ${round + 1}/3`;
+    body.innerHTML = `<div class="mg-instruction">Repita a sequência com as Setas. Um erro reinicia apenas esta sequência.</div><div class="mg-sheet"><div class="mg-sheet-heading">SERVIDOR</div><div class="mg-signal-sequence">${sequence.map(direction => SYMBOLS[direction]).join(' ')}</div><div class="mg-sheet-heading">SEU SINAL</div><div class="mg-signal-sequence">${sequence.map((_, index) => index < entered ? SYMBOLS[sequence[index]] : '＿').join(' ')}</div></div>`;
   }
 
+  lifecycle.onCommand(command => {
+    if (command === 'b') return exit();
+    if (command === 'a') {
+      if (!ready) return;
+      sound.select();
+      round++;
+      entered = 0;
+      ready = false;
+      feedback.textContent = '✓ Sinal sincronizado!';
+      if (round === REDES_M1_SEQUENCES.length) completeMission(1);
+      else render();
+      return;
+    }
+    if (command !== 'up' && command !== 'down' && command !== 'left' && command !== 'right') return;
+    if (ready) return;
+    const sequence = REDES_M1_SEQUENCES[round];
+    if (command !== sequence[entered]) {
+      entered = 0;
+      sound.beep();
+      feedback.textContent = 'Sinal fora de ordem. Repita a sequência atual.';
+    } else {
+      entered++;
+      feedback.textContent = '';
+      if (entered === sequence.length) {
+        ready = true;
+        feedback.textContent = 'Sequência recebida. Aperte A para sincronizar.';
+      }
+    }
+    render();
+  });
+
+  title.textContent = 'REDES M1: HANDSHAKE DE REDE';
   render();
   return lifecycle.cleanup;
 }

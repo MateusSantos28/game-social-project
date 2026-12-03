@@ -22,26 +22,26 @@ export function getBossData(area: BossArea, cast: BossCast) {
           speaker: 'FALCÃO & ALYSSON',
           char: 'falcao',
           char2: 'alysson',
-          text: `Mandou muito bem nas missões, ${cast.heroName}! Mas agora você vai encarar o deploy final contra a dupla de Desenvolvimento!`
+          text: `Mandou bem, ${cast.heroName}! Hora do deploy final contra Dev!`
         },
         {
           speaker: cast.heroUpper,
           char: cast.heroKey,
-          text: `${isHelena ? 'Pronta' : 'Pronto'} para o desafio! Testei cada função e meu raciocínio lógico está afiado!`
+          text: `${isHelena ? 'Pronta' : 'Pronto'}! Meu raciocínio está afiado!`
         },
         {
           speaker: cast.guideUpper,
           char: cast.guideKey,
-          text: `Surjo do nada no 2º andar para dar o help! ${cast.heroName}: acerte a zona verde no 'Compilar Golpe' para dano crítico! Se eles meterem um Bug, use 'Debugar'!`
+          text: `Aperte A na faixa verde para dano crítico. Use Debugar contra Bugs!`
         },
         {
           speaker: 'FALCÃO & ALYSSON',
           char: 'falcao',
           char2: 'alysson',
-          text: 'Chega de papo no terminal! Vamos ver se sua lógica resiste ao nosso Loop Infinito!'
+          text: 'Chega de papo! Vamos testar sua lógica no Loop Infinito!'
         }
       ],
-      winText: `Excelente código, ${cast.heroName}! Refatoração impecável e zero bugs em produção. Você conquistou a Insígnia do Código!`
+      winText: `Código impecável, ${cast.heroName}! Insígnia do Código conquistada!`
     },
     manut: {
       name: 'IGOR & LEÔNCIO',
@@ -54,26 +54,26 @@ export function getBossData(area: BossArea, cast: BossCast) {
           speaker: 'LEÔNCIO',
           char: 'leoncio',
           char2: 'igor',
-          text: 'Achei a pasta térmica que o Dalison tinha surrupiado! Agora sim o hardware vai cantar alto!'
+          text: 'Achamos a pasta térmica! O PC vai respirar de novo.'
         },
         {
           speaker: 'IGOR',
           char: 'igor',
-          text: `Você montou o PC e limpou os coolers direitinho, ${cast.heroName}. Mas aqui na bancada só passa quem controla o calor sob pressão!`
+          text: `Você montou o PC, ${cast.heroName}. Agora enfrente nosso calor!`
         },
         {
           speaker: cast.guideUpper,
           char: cast.guideKey,
-          text: `Broto de novo na sala! Dica de mestre: controle o TERMÔMETRO! Se passar de 85°C você frita. Use 'Pasta Térmica' para resfriar e soltar o 'Overclock Turbo'!`
+          text: `Use Pasta Térmica para esfriar e Overclock Turbo para atacar!`
         },
         {
           speaker: 'LEÔNCIO & IGOR',
           char: 'leoncio',
           char2: 'igor',
-          text: 'Preparem os gabinetes e apertem os parafusos! Vamos ver quem aguenta a sobrecarga!'
+          text: 'Parafusos apertados? Então aguente nossa sobrecarga!'
         }
       ],
-      winText: 'Montagem limpa e gabinete gelado! Até o Leôncio parou de reclamar da pasta térmica. Tome a Insígnia do Hardware!'
+      winText: 'PC gelado e montagem perfeita! Insígnia do Hardware conquistada!'
     },
     adm: {
       name: 'MARYANNE & WENDILA',
@@ -86,26 +86,26 @@ export function getBossData(area: BossArea, cast: BossCast) {
           speaker: 'MARYANNE',
           char: 'maryanne',
           char2: 'wendila',
-          text: `Fluxo de caixa equilibrado e Kanban sem atrasos! ${cast.heroName}, você entendeu que planilhas são quadrados com propósito!`
+          text: `Fluxo de caixa fechado e Kanban em dia, ${cast.heroName}! Excel é poderoso!`
         },
         {
           speaker: 'WENDILA',
           char: 'wendila',
-          text: 'Porém, gerenciar um negócio de tecnologia de verdade exige visão estratégica e coragem sob incerteza de mercado!'
+          text: 'Agora encare decisões de negócio sob pressão!'
         },
         {
           speaker: cast.guideUpper,
           char: cast.guideKey,
-          text: `Apareço do vácuo corporativo! Dica rápida: use 'Pitch Rápido' e 'Investir' quando o mercado estiver em ALTA. Com verba cheia, mande o 'ROI Máximo'!`
+          text: 'Use Pitch Rápido e Investir na alta. ROI Máximo pede verba cheia!'
         },
         {
           speaker: 'MARYANNE & WENDILA',
           char: 'maryanne',
           char2: 'wendila',
-          text: `Orçamento aprovado e auditoria iniciada! Venha provar que você é ${isHelena ? 'uma verdadeira gestora' : 'um verdadeiro gestor'}!`
+          text: `Auditoria iniciada! Prove que você é ${isHelena ? 'gestora' : 'gestor'}!`
         }
       ],
-      winText: `Gestão brilhante, ROI positivo e planilha impecável! ${cast.heroName}, você tem visão estratégica. A Insígnia da Gestão é sua!`
+      winText: `Gestão brilhante, ${cast.heroName}! Insígnia da Gestão conquistada!`
     },
     redes: {
       name: 'DUDU & ALISSON',
@@ -118,26 +118,26 @@ export function getBossData(area: BossArea, cast: BossCast) {
           speaker: 'DUDU & ALISSON',
           char: 'dudu',
           char2: 'alisson',
-          text: `Cabos crimpados no padrão e firewall ativado! Você já entende a base, ${cast.heroName}. Mas agora você entrou no domínio da Central de Redes!`
+          text: `Cabos certos e firewall ligado, ${cast.heroName}! Agora, teste sua rota.`
         },
         {
           speaker: cast.heroUpper,
           char: cast.heroKey,
-          text: 'Minha rota tá traçada e minha conexão tá no talo! Podem mandar o tráfego que for!'
+          text: 'Minha conexão está firme. Podem mandar o tráfego!'
         },
         {
           speaker: cast.guideUpper,
           char: cast.guideKey,
-          text: `Mais veloz que fibra óptica, aqui estou eu! ${cast.heroName}: use 'Port Scan' para derrubar o Firewall deles e 'Estabilizar Rota' se o Ping subir. Aí detone na 'Conexão Fibra'!`
+          text: 'Use Port Scan para abrir caminho. Estabilizar Rota reduz Ping!'
         },
         {
           speaker: 'DUDU & ALISSON',
           char: 'dudu',
           char2: 'alisson',
-          text: 'Comutadores ligados e pacotes na fila! Vamos ver se você não perde conexão!'
+          text: 'Switches ligados! Vamos ver se aguenta nosso tráfego!'
         }
       ],
-      winText: 'Conexão de fibra cristalina, zero pacotes perdidos e latência mínima! Você dominou a rede. Receba a Insígnia da Conexão!'
+      winText: 'Rede estável, sem perdas! Insígnia da Conexão conquistada!'
     }
   };
   return table[area];

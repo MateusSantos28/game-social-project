@@ -1,4 +1,4 @@
-import type { CastInfo } from '../types/game';
+import type { CastInfo, GbaCommand } from '../types/game';
 
 interface ContractSound {
   beep: () => void;
@@ -19,11 +19,9 @@ interface ContractSystemDependencies {
 
 export class ContractSystem {
   private hasSigned = false;
-  private drawing = false;
   private canvas: HTMLCanvasElement | null = null;
   private context: CanvasRenderingContext2D | null = null;
-  private clearButton: HTMLElement | null = null;
-  private confirmButton: HTMLElement | null = null;
+  private signatureTimer: ReturnType<typeof setInterval> | null = null;
 
   constructor(private readonly dependencies: ContractSystemDependencies) {}
 
@@ -33,25 +31,14 @@ export class ContractSystem {
     const context = canvasElement.getContext('2d');
     if (!context) return;
 
-    if (this.canvas === canvasElement) return;
-    this.destroy();
     this.canvas = canvasElement;
     this.context = context;
-
-    canvasElement.addEventListener('pointerdown', this.handlePointerDown);
-    canvasElement.addEventListener('pointermove', this.handlePointerMove);
-    canvasElement.addEventListener('pointerup', this.handlePointerEnd);
-    canvasElement.addEventListener('pointercancel', this.handlePointerEnd);
-
-    this.clearButton = document.getElementById('btnClearSign');
-    this.confirmButton = document.getElementById('btnConfirmSign');
-    this.clearButton?.addEventListener('click', this.handleClear);
-    this.confirmButton?.addEventListener('click', this.handleConfirm);
   }
 
   public open(): void {
     this.dependencies.setMode('contract');
     this.hasSigned = false;
+    this.stopSignatureAnimation();
     this.dependencies.syncCharacterUI();
 
     const message = document.getElementById('contractMsg');
@@ -64,58 +51,65 @@ export class ContractSystem {
     document.getElementById('contractOverlay')?.classList.add('active');
   }
 
-  public destroy(): void {
-    if (this.canvas) {
-      this.canvas.removeEventListener('pointerdown', this.handlePointerDown);
-      this.canvas.removeEventListener('pointermove', this.handlePointerMove);
-      this.canvas.removeEventListener('pointerup', this.handlePointerEnd);
-      this.canvas.removeEventListener('pointercancel', this.handlePointerEnd);
+  public handleCommand(command: GbaCommand): void {
+    if (command === 'b') {
+      this.clearSignature();
+    } else if (command === 'a') {
+      if (!this.hasSigned) this.drawSignature();
+      else if (!this.signatureTimer) this.confirmSignature();
     }
-    this.clearButton?.removeEventListener('click', this.handleClear);
-    this.confirmButton?.removeEventListener('click', this.handleConfirm);
-    this.canvas = null;
-    this.context = null;
-    this.clearButton = null;
-    this.confirmButton = null;
-    this.drawing = false;
   }
 
-  private readonly handlePointerDown = (event: PointerEvent): void => {
-    if (!this.canvas || !this.context) return;
-    this.drawing = true;
+  public destroy(): void {
+    this.stopSignatureAnimation();
+    this.canvas = null;
+    this.context = null;
+  }
+
+  private drawSignature(): void {
+    if (!this.canvas || !this.context) {
+      this.dependencies.sound.error();
+      const message = document.getElementById('contractMsg');
+      if (message) message.textContent = 'Não foi possível desenhar a assinatura.';
+      return;
+    }
+
     this.hasSigned = true;
-    this.canvas.setPointerCapture(event.pointerId);
-    const position = this.getPosition(event);
-    this.context.beginPath();
-    this.context.moveTo(position.x, position.y);
-    this.context.strokeStyle = '#1e3a8a';
-    this.context.lineWidth = 3;
-    this.context.lineCap = 'round';
-    this.context.lineJoin = 'round';
-  };
+    const signature = this.dependencies.getCast().heroFullName;
+    let visibleCharacters = 0;
+    const drawProgress = (): void => {
+      if (!this.canvas || !this.context) return;
+      this.context.clearRect(0, 0, this.canvas.width, this.canvas.height);
+      this.context.fillStyle = '#1e3a8a';
+      this.context.font = 'italic 34px "VT323", cursive';
+      this.context.textBaseline = 'middle';
+      this.context.fillText(signature.slice(0, visibleCharacters), 24, this.canvas.height / 2);
+    };
 
-  private readonly handlePointerMove = (event: PointerEvent): void => {
-    if (!this.drawing || !this.context) return;
-    const position = this.getPosition(event);
-    this.context.lineTo(position.x, position.y);
-    this.context.stroke();
-  };
+    this.stopSignatureAnimation();
+    drawProgress();
+    this.signatureTimer = setInterval(() => {
+      visibleCharacters++;
+      drawProgress();
+      if (visibleCharacters >= signature.length) this.stopSignatureAnimation();
+    }, 75);
 
-  private readonly handlePointerEnd = (): void => {
-    this.drawing = false;
-  };
+    const message = document.getElementById('contractMsg');
+    if (message) message.textContent = '';
+  }
 
-  private readonly handleClear = (): void => {
+  private clearSignature(): void {
     this.dependencies.sound.beep();
+    this.stopSignatureAnimation();
     if (this.canvas && this.context) {
       this.context.clearRect(0, 0, this.canvas.width, this.canvas.height);
     }
     this.hasSigned = false;
     const message = document.getElementById('contractMsg');
     if (message) message.textContent = '';
-  };
+  }
 
-  private readonly handleConfirm = (): void => {
+  private confirmSignature(): void {
     if (!this.hasSigned) {
       this.dependencies.sound.error();
       const message = document.getElementById('contractMsg');
@@ -136,16 +130,11 @@ export class ContractSystem {
     this.dependencies.renderPortrait('hofHeroCanvas', cast.heroKey);
     this.dependencies.renderPortrait('hofGuideCanvas', cast.guideKey);
     this.dependencies.updateHUD();
-  };
+  }
 
-  private getPosition(event: PointerEvent): { x: number; y: number } {
-    if (!this.canvas) return { x: 0, y: 0 };
-    const rect = this.canvas.getBoundingClientRect();
-    const scaleX = this.canvas.width / rect.width;
-    const scaleY = this.canvas.height / rect.height;
-    return {
-      x: (event.clientX - rect.left) * scaleX,
-      y: (event.clientY - rect.top) * scaleY
-    };
+  private stopSignatureAnimation(): void {
+    if (!this.signatureTimer) return;
+    clearInterval(this.signatureTimer);
+    this.signatureTimer = null;
   }
 }

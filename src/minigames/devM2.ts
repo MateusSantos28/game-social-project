@@ -1,64 +1,57 @@
-import { DEV_M2_SHUFFLE_ORDER, getDevM2Steps, MINIGAME_DELAYS } from '../data/minigames';
+import { DEV_M2_SHUFFLE_ORDER, getDevM2Steps } from '../data/minigames';
 import { createMinigameLifecycle } from './lifecycle';
 import type { DevM2Context, MinigameCleanup } from './types';
 
-const TOTAL_STEPS = 5;
-const MISSION_NUMBER = 2;
-
-export function runDevM2({
-  body,
-  feedback,
-  title,
-  status,
-  sound,
-  completeMission,
-  heroName
-}: DevM2Context): MinigameCleanup {
-  title.textContent = 'DEV M2: LÓGICA DE ALGORITMO';
+export function runDevM2({ body, feedback, title, status, sound, completeMission, exit, onCommand, heroName }: DevM2Context): MinigameCleanup {
+  const lifecycle = createMinigameLifecycle(onCommand);
   const steps = getDevM2Steps(heroName);
-  const shuffled = DEV_M2_SHUFFLE_ORDER.map(stepIdx => steps[stepIdx]);
-  const lifecycle = createMinigameLifecycle();
-  let nextExpected = 0;
+  const queue: number[] = [];
+  let selected = 0;
 
   function render(): void {
-    lifecycle.clearListeners();
-    status.textContent = `Ordem ${nextExpected}/${TOTAL_STEPS}`;
-    body.innerHTML = `
-        <div class="mg-instruction">Clique nos blocos na ordem lógica correta (do início ao fim):</div>
-        <div class="mg-options" id="algoOpts"></div>
-      `;
-    const container = body.querySelector('#algoOpts');
-    if (!container) return;
-
-    shuffled.forEach(text => {
-      const stepIdx = steps.indexOf(text);
-      const button = document.createElement('button');
-      button.className = 'mg-option-btn';
-      button.textContent = text.replace(/^\d+\.\s/, '▶ ');
-      if (stepIdx < nextExpected) {
-        button.classList.add('correct');
-        button.disabled = true;
-        button.textContent = `✓ [${stepIdx + 1}] ` + text.replace(/^\d+\.\s/, '');
-      }
-      lifecycle.addClickListener(button, () => {
-        if (stepIdx === nextExpected) {
-          sound.select();
-          nextExpected++;
-          feedback.textContent = 'Boa sequência lógica!';
-          if (nextExpected === steps.length) {
-            lifecycle.schedule(() => completeMission(MISSION_NUMBER), MINIGAME_DELAYS.devM2Complete);
-          } else {
-            render();
-          }
-        } else {
-          sound.error();
-          feedback.textContent = '✗ Essa etapa vem depois! Pense na ordem lógica.';
-        }
-      });
-      container.appendChild(button);
+    const available = DEV_M2_SHUFFLE_ORDER.filter(step => !queue.includes(step));
+    selected = Math.min(selected, Math.max(0, available.length - 1));
+    status.textContent = `FILA ${queue.length}/4`;
+    body.innerHTML = `<div class="mg-instruction">▲/▼ seleciona • A adiciona • B desfaz.</div><div class="mg-sheet"><div class="mg-sheet-heading">ORDEM FINAL</div><div class="mg-sheet-queue">${queue.map(step => steps[step]).join('<br>') || 'Fila vazia'}</div><div class="mg-options" id="algoOpts"></div></div>`;
+    const list = body.querySelector<HTMLElement>('#algoOpts');
+    if (!list) return;
+    available.forEach((step, index) => {
+      const item = document.createElement('div');
+      item.className = `mg-option-btn${index === selected ? ' selected' : ''}`;
+      item.textContent = steps[step];
+      list.appendChild(item);
     });
   }
 
+  lifecycle.onCommand(command => {
+    if (command === 'b') {
+      if (queue.length) {
+        queue.pop();
+        selected = 0;
+        sound.beep();
+        render();
+      } else exit();
+      return;
+    }
+    const available = DEV_M2_SHUFFLE_ORDER.filter(step => !queue.includes(step));
+    if (command === 'up' || command === 'down') {
+      selected = (selected + (command === 'up' ? available.length - 1 : 1)) % available.length;
+      render();
+    } else if (command === 'a') {
+      if (available[selected] !== queue.length) {
+        sound.beep();
+        feedback.textContent = 'Essa etapa ainda não pode entrar na fila.';
+        return;
+      }
+      queue.push(available[selected]);
+      sound.select();
+      feedback.textContent = '✓ Etapa adicionada.';
+      if (queue.length === steps.length) completeMission(2);
+      else render();
+    }
+  });
+
+  title.textContent = 'DEV M2: ORDEM DO ALGORITMO';
   render();
   return lifecycle.cleanup;
 }

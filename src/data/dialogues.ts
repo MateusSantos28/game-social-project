@@ -14,7 +14,7 @@ export function getMorningIntroDialogue(cast: CastInfo): DialogueLine[] {
     {
       speaker: cast.heroUpper,
       char: cast.heroKey,
-      text: 'Bocejo... Hoje é dia de visitar a EEEP Jaime Alencar de Oliveira! Primeiro vou passar no banheiro ali à direita para tomar um banho (aperte A perto do chuveiro).'
+      text: 'Hoje vou conhecer a EEEP! Primeiro, banho. Aperto A perto do chuveiro.'
     }
   ];
 }
@@ -24,7 +24,7 @@ export function getShowerTakenDialogue(cast: CastInfo): DialogueLine[] {
     {
       speaker: 'CHUVEIRO',
       char: cast.heroKey,
-      text: 'Splashhh! Banho tomado e energia 100% renovada! Agora você já está pronto para sair pela porta e ir para a EEEP!'
+      text: 'Banho tomado! Estou pronto para ir à EEEP.'
     }
   ];
 }
@@ -54,12 +54,17 @@ export function getSchoolIntroDialogue(cast: CastInfo): DialogueLine[] {
     {
       speaker: cast.guideUpper,
       char: cast.guideKey,
-      text: 'Eu vou ser seu guia pelo campus! Temos 4 áreas incríveis: Desenvolvimento, Manutenção, Administração e Redes.'
+      text: 'Sou seu guia! Há quatro áreas: Dev, Manutenção, Administração e Redes.'
     },
     {
       speaker: cast.guideUpper,
       char: cast.guideKey,
-      text: 'Em cada sala, conclua as 2 missões práticas e derrote a dupla de Chefes para ganhar as 4 Insígnias. Fale comigo aqui no pátio sempre que precisar!'
+      text: 'Setas movem; A avança e confirma. B acelera a escrita.'
+    },
+    {
+      speaker: cast.guideUpper,
+      char: cast.guideKey,
+      text: 'Complete duas missões por área e vença os chefes para ganhar quatro insígnias.'
     }
   ];
 }
@@ -82,17 +87,17 @@ export const GTA_DIALOGUE: DialogueLine[] = [
   {
     speaker: 'MICHAEL DE SANTA',
     char: 'michael',
-    text: 'Inacreditável... Mais de dez anos carregando Los Santos nas costas, e agora a Rockstar troca a gente por esse casal novo, Lucia e Jason, lá em Vice City!'
+    text: 'Mais de dez anos em Los Santos, e já trocaram a gente por novatos em Vice City!'
   },
   {
     speaker: 'FRANKLIN CLINTON',
     char: 'franklin',
-    text: 'Ah, qual é, Mike! A gente já fez nossa grana e viveu o topo. Deixa o Jason e a Lucia correrem atrás do corre deles agora — pelo menos ninguém mais liga pedindo favor toda hora!'
+    text: 'Mike, fizemos nossa grana! Deixa Jason e Lucia correrem atrás da fama.'
   },
   {
     speaker: 'TREVOR PHILIPS',
     char: 'trevor',
-    text: 'LUCIA E JASON?! EU VOU INVADIR VICE CITY DE HELICÓPTERO E MOSTRAR QUEM É O VERDADEIRO PROTAGONISTA DESSA FRANQUIA!!'
+    text: 'LUCIA E JASON?! Vou invadir Vice City e provar que sou o protagonista!'
   }
 ];
 
@@ -100,7 +105,7 @@ export const MICAEL_DIALOGUE: DialogueLine[] = [
   {
     speaker: 'MICAEL JAQUISON',
     char: 'micael',
-    text: 'Hee-hee! Olá jovem! Eu sou o Micael Jaquison... Meu maior sonho sempre foi subir nos palcos do mundo inteiro e me tornar o Rei do Pop!'
+    text: 'Olá! Sou Micael Jaquison. Meu sonho é me tornar o Rei do Pop!'
   },
   {
     speaker: 'MICAEL JAQUISON',
@@ -120,7 +125,7 @@ export function getDavidDialogue(stage: 'first' | 'hasBurrito' | 'active', cast:
       {
         speaker: 'DAVID — ARRIBA SR CARLOS',
         char: 'david',
-        text: 'Toma aqui por conta da casa o nosso lendário SUPER BURRITO CALIFORNIANO! Você pode comer quando quiser pelo botão [🌯 COMER] lá em cima — ele te dá 1,1x de velocidade por tempo ilimitado!'
+        text: 'Toma um Super Burrito Californiano! Ele aumenta sua velocidade em 10%.'
       }
     ];
   }
@@ -129,7 +134,7 @@ export function getDavidDialogue(stage: 'first' | 'hasBurrito' | 'active', cast:
       {
         speaker: 'DAVID — ARRIBA SR CARLOS',
         char: 'david',
-        text: 'O Super Burrito Californiano já está com você! Clique no botão [🌯 COMER] no topo da tela para ativar seus 1,1x de velocidade ilimitados!'
+        text: 'Seu burrito está pronto! Ele aumenta sua velocidade em 10%.'
       }
     ];
   }
@@ -137,7 +142,7 @@ export function getDavidDialogue(stage: 'first' | 'hasBurrito' | 'active', cast:
     {
       speaker: 'DAVID — ARRIBA SR CARLOS',
       char: 'david',
-      text: 'Dá pra ver que o Super Burrito Californiano já bateu! Você está voando baixo com 1,1x de velocidade!'
+      text: 'O burrito já fez efeito! Você está mais veloz.'
     }
   ];
 }
@@ -148,7 +153,7 @@ export function getBurritoDialogue(alreadyActive: boolean, cast: CastInfo): Dial
       {
         speaker: 'SUPER BURRITO CALIFORNIANO',
         char: cast.heroKey,
-        text: 'O poder do Super Burrito Californiano do Arriba Sr Carlos já está ativo! Sua velocidade está em 1,1x ilimitada!'
+        text: 'O Super Burrito está ativo! Sua velocidade aumentou em 10%.'
       }
     ];
   }
@@ -156,7 +161,7 @@ export function getBurritoDialogue(alreadyActive: boolean, cast: CastInfo): Dial
     {
       speaker: cast.heroUpper,
       char: cast.heroKey,
-      text: 'Nham! Esse Super Burrito Californiano do David é bom demais! Sinto minha velocidade aumentar em 1,1x permanentemente!'
+      text: 'Que burrito delicioso! Sinto minha velocidade aumentar em 10%.'
     }
   ];
 }
@@ -177,7 +182,7 @@ export function getSofaDialogue(isDamaged: boolean, cast: CastInfo): DialogueLin
       {
         speaker: 'SOFÁ DA ADMINISTRAÇÃO',
         char: cast.heroKey,
-        text: 'Você se acomoda no macio e elegante sofá de couro vermelho da Administração. O descanso revitalizou suas forças!'
+        text: 'O sofá da Administração é macio. Um bom descanso restaurou suas forças!'
       },
       {
         speaker: 'SISTEMA',
@@ -190,7 +195,7 @@ export function getSofaDialogue(isDamaged: boolean, cast: CastInfo): DialogueLin
     {
       speaker: 'SOFÁ DA ADMINISTRAÇÃO',
       char: cast.heroKey,
-      text: 'Um clássico e aconchegante sofá de couro vermelho com manta listrada e capitonê. Um lugar perfeito para reuniões e descanso na Gestão!'
+      text: 'Um sofá vermelho aconchegante, perfeito para reuniões e descanso.'
     }
   ];
 }
@@ -214,7 +219,7 @@ export function getGuidePhoneDialogue(cast: CastInfo): DialogueLine[] {
     {
       speaker: cast.guideUpper,
       char: cast.guideKey,
-      text: `Ligação rápida pelo celular: "Oi, ${cast.heroName}! Estou te esperando no Pátio Central da EEEP Jaime Alencar de Oliveira. Siga pela rua até o portão da escola!"`
+      text: `${cast.heroName}, estou no pátio da EEEP. Siga pela rua até o portão!`
     }
   ];
 }
@@ -229,22 +234,22 @@ export function getGuideContractDialogue(cast: CastInfo): DialogueLine[] {
     {
       speaker: cast.heroUpper,
       char: cast.heroKey,
-      text: `${cast.guideName}, quero muito te agradecer! Sem a sua orientação e suas dicas em cada área, eu não teria conseguido vencer todos os chefes.`
+      text: `${cast.guideName}, obrigado pelas dicas! Sem você, eu não venceria os chefes.`
     },
     {
       speaker: cast.heroUpper,
       char: cast.heroKey,
-      text: 'Vim conhecer a escola hoje, e agora tenho certeza absoluta de que quero fazer Desenvolvimento de Sistemas aqui!'
+      text: 'Quero estudar Desenvolvimento de Sistemas aqui!'
     },
     {
       speaker: cast.guideUpper,
       char: cast.guideKey,
-      text: `Que alegria ver você mandar tão bem, ${cast.heroName}! Falcão, Alysson, Igor, Leôncio, Maryanne, Wendila, Dudu e Alisson já aprovaram sua entrada.`
+      text: `A equipe aprovou sua matrícula, ${cast.heroName}!`
     },
     {
       speaker: cast.guideUpper,
       char: cast.guideKey,
-      text: 'Aqui está o Contrato Oficial de Matrícula do curso. Basta assinar para oficializar seu lugar na Jaime Alencar!'
+      text: 'A assina; A de novo confirma. B limpa a assinatura para refazer.'
     }
   ];
 }
@@ -254,7 +259,7 @@ export function getGuideSignedDialogue(cast: CastInfo): DialogueLine[] {
     {
       speaker: cast.guideUpper,
       char: cast.guideKey,
-      text: `${cast.welcomeWord} oficialmente ao curso de Desenvolvimento de Sistemas, ${cast.heroName}! Sua energia está 100% restaurada.`
+      text: `${cast.welcomeWord} ao curso, ${cast.heroName}! Energia restaurada.`
     }
   ];
 }
@@ -264,7 +269,7 @@ export function getGuideStatusDialogue(cast: CastInfo, earned: number, names: st
     {
       speaker: cast.guideUpper,
       char: cast.guideKey,
-      text: `Oi, ${cast.heroName}! Restaurei seu HP para 100% (tipo um Centro Pokémon!).`
+      text: `Oi, ${cast.heroName}! HP restaurado, como num Centro Pokémon.`
     },
     {
       speaker: cast.guideUpper,
@@ -274,7 +279,7 @@ export function getGuideStatusDialogue(cast: CastInfo, earned: number, names: st
     {
       speaker: cast.guideUpper,
       char: cast.guideKey,
-      text: 'No corredor do térreo ficam Manutenção e Administração; subindo a escada para o 2º andar ficam Desenvolvimento e Redes!'
+      text: 'Térreo: Manutenção e Administração. 2º andar: Desenvolvimento e Redes.'
     }
   ];
 }
@@ -299,24 +304,24 @@ export function getMissionIntroDialogue(area: string, mNum: number, cast: CastIn
         {
           speaker: 'MONITOR DE CÓDIGO',
           char: 'npc',
-          text: `E aí, ${cast.heroName}! Nosso script em JavaScript quebrou e está dando tela vermelha de erro no console!`
+          text: `Desenvolvimento cria e testa programas. O script da escola falhou, ${cast.heroName}!`
         },
         {
           speaker: 'MONITOR DE CÓDIGO',
           char: 'npc',
-          text: 'Preciso da sua atenção: analise as 3 instruções com defeito e aponte a correção certa para o código compilar!'
+          text: 'Complete três lacunas com a lógica certa para compilar o código.'
         }
       ],
       2: [
         {
           speaker: 'MONITORA DE ALGORITMOS',
           char: 'npc',
-          text: `${isHelena ? 'Bem-vinda' : 'Bem-vindo'} ao Terminal de Lógica, ${cast.heroName}! Um bom desenvolvedor pensa na sequência antes de sair digitando.`
+          text: `${isHelena ? 'Bem-vinda' : 'Bem-vindo'}, ${cast.heroName}! Aqui organizamos ideias em algoritmos.`
         },
         {
           speaker: 'MONITORA DE ALGORITMOS',
           char: 'npc',
-          text: 'Coloque as 5 etapas do algoritmo na ordem correta para calcular a média e emitir o resultado da aprovação!'
+          text: 'Ordene quatro passos para calcular a média e mostrar o resultado.'
         }
       ]
     },
@@ -325,24 +330,24 @@ export function getMissionIntroDialogue(area: string, mNum: number, cast: CastIn
         {
           speaker: 'MONITOR DA BANCADA',
           char: 'npc',
-          text: `Cuidado onde pisa, ${cast.heroName}! Tem parafuso, cabo e componente espalhado por toda a bancada.`
+          text: `Manutenção diagnostica e conserta computadores, ${cast.heroName}.`
         },
         {
           speaker: 'MONITOR DA BANCADA',
           char: 'npc',
-          text: 'O Leôncio pediu para montar este PC: clique no Componente à esquerda e depois no Slot correspondente na Placa-Mãe!'
+          text: 'Leia cada defeito e escolha RAM, Cooler ou SSD para resolvê-lo.'
         }
       ],
       2: [
         {
           speaker: 'MONITORA TÉRMICA',
           char: 'npc',
-          text: 'Alerta vermelho! Esse processador está fervendo a 95°C porque a poeira entupiu as aletas do cooler!'
+          text: 'Agora encaixe três peças na placa-mãe.'
         },
         {
           speaker: 'MONITORA TÉRMICA',
           char: 'npc',
-          text: 'Clique rápido nos focos de poeira e calor antes que o tempo esgote para baixar a temperatura abaixo de 45°C!'
+          text: 'Aperte A quando o marcador cruzar a faixa verde.'
         }
       ]
     },
@@ -351,24 +356,24 @@ export function getMissionIntroDialogue(area: string, mNum: number, cast: CastIn
         {
           speaker: 'MONITOR FINANCEIRO',
           char: 'npc',
-          text: `Planilhas a postos, ${cast.heroName}! A Maryanne não admite furos nas contas nem decisões sem planejamento financeiro.`
+          text: `Administração planeja recursos e acompanha resultados, ${cast.heroName}.`
         },
         {
           speaker: 'MONITOR FINANCEIRO',
           char: 'npc',
-          text: 'Analise cada cenário de receita e despesa e mantenha nosso saldo final de caixa acima de R$ 1.200!'
+          text: 'No Excel, escolha a fórmula certa para cada meta da planilha.'
         }
       ],
       2: [
         {
           speaker: 'MONITORA DE GESTÃO',
           char: 'npc',
-          text: 'O caos corporativo ameaça a sala! Demandas e tarefas estão chegando de todos os lados sem prioridade.'
+          text: 'Também auditamos planilhas para encontrar erros nas contas.'
         },
         {
           speaker: 'MONITORA DE GESTÃO',
           char: 'npc',
-          text: 'Classifique cada tarefa com agilidade na coluna certa do Kanban: Urgente (fazer agora), Planejar (backlog) ou Concluído!'
+          text: 'No Excel, localize e corrija a célula errada em cada rodada.'
         }
       ]
     },
@@ -377,24 +382,24 @@ export function getMissionIntroDialogue(area: string, mNum: number, cast: CastIn
         {
           speaker: 'MONITOR DE REDES',
           char: 'npc',
-          text: `Fala, ${cast.heroName}! Sem cabeamento estruturado e conector bem feito, não existe internet no campus!`
+          text: `Redes conectam computadores e mantêm os dados em trânsito, ${cast.heroName}.`
         },
         {
           speaker: 'MONITOR DE REDES',
           char: 'npc',
-          text: 'Conecte os 4 pares de fios na ordem correta da norma técnica: Verde, Laranja, Azul e Marrom!'
+          text: 'Repita com as Setas os quatro sinais enviados pelo servidor.'
         }
       ],
       2: [
         {
           speaker: 'MONITORA DE FIREWALL',
           char: 'npc',
-          text: 'Atenção imediata! Nosso gateway está sob bombardeio de pacotes maliciosos tentando invadir o servidor da escola!'
+          text: 'O firewall protege a rede e filtra conexões suspeitas.'
         },
         {
           speaker: 'MONITORA DE FIREWALL',
           char: 'npc',
-          text: 'Clique com precisão nos pacotes vermelhos (Malware) para bloqueá-los, mas deixe o tráfego verde (HTTP seguro) passar!'
+          text: 'A libera conexões seguras; B bloqueia ameaças. Avalie quatro conexões.'
         }
       ]
     }
@@ -414,8 +419,8 @@ export function getMissionCompleteDialogue(
       speaker: cast.guideUpper,
       char: cast.guideKey,
       text: bothDone
-        ? `Mandou muito bem, ${cast.heroName}! Você concluiu as 2 missões de ${areaName}! Agora os Chefes ${bosses} estão prontos para a batalha no fundo da sala!`
-        : `Missão ${mNum} concluída com sucesso, ${cast.heroName}! Agora faça a outra missão desta sala para desafiar os Chefes!`
+        ? `${cast.heroName}, as duas missões de ${areaName} estão feitas! Encare ${bosses} no fundo da sala!`
+        : `Missão ${mNum} concluída, ${cast.heroName}! Faça a outra para desafiar os chefes.`
     }
   ];
 }
@@ -430,69 +435,69 @@ export function getBossPreMissionDialogue(area: string, cast: CastInfo): Dialogu
       {
         speaker: 'FALCÃO',
         char: 'falcao',
-        text: 'Alysson, quem subiu commit direto na branch principal numa sexta-feira às 18h sem rodar os testes?!'
+        text: 'Alysson, commit na sexta sem testes?!'
       },
       {
         speaker: 'ALYSSON',
         char: 'alysson',
-        text: `Não olha pra mim, na minha máquina funcionava! Opa... e aí, ${cast.heroName}! Veio pro desafio de Dev?`
+        text: `Na minha máquina passava! Oi, ${cast.heroName}, veio encarar Dev?`
       },
       {
         speaker: 'FALCÃO',
         char: 'falcao',
-        text: 'Antes de enfrentar os chefes da programação, vá até os monitores caçar os 3 bugs e montar a sequência lógica do algoritmo!'
+        text: 'Faça as missões de código e ordene o algoritmo antes do duelo!'
       }
     ],
     manut: [
       {
         speaker: 'LEÔNCIO',
         char: 'leoncio',
-        text: 'CARALHO, DALISON! ONDE TU ENFIOU A PORRA DA PASTA TÉRMICA?! Eu precisava dessa pasta pra ontem, o processador vai torrar!!'
+        text: 'Dalison! Sumiu a pasta térmica? O processador vai derreter!'
       },
       {
         speaker: 'IGOR',
         char: 'igor',
-        text: `Calma, Leôncio, respira fundo... Olha ali, a visitante ${cast.heroName} acabou de entrar na Oficina.`
+        text: `Calma, Leôncio! ${cast.heroName} chegou para salvar a bancada.`
       },
       {
         speaker: 'LEÔNCIO',
         char: 'leoncio',
-        text: 'Argh... foi mal pelo estresse! Mas se você quer a Insígnia do Hardware, primeiro monte o PC e faça a limpeza térmica com os monitores da bancada!'
+        text: 'Diagnostique os defeitos e encaixe as peças para ganhar a insígnia!'
       }
     ],
     adm: [
       {
         speaker: 'MARYANNE',
         char: 'maryanne',
-        text: 'Olha só a harmonia dessas células perfeitamente alinhadas! São quadrados com propósito, Wendila! Pura arte administrativa!'
+        text: 'Células alinhadas são pura arte, Wendila!'
       },
       {
         speaker: 'WENDILA',
         char: 'wendila',
-        text: `Maryanne, controla a empolgação com o Excel! A nova aluna ${cast.heroName} está nos observando.`
+        text: `Maryanne, sem planilhar demais: ${cast.heroName} chegou!`
       },
       {
         speaker: 'MARYANNE',
         char: 'maryanne',
-        text: 'Uma futura administradora! Adorei! Mas antes de desafiar nosso orçamento, mostre que domina o Fluxo de Caixa e o Kanban com nossos monitores!'
+        text: 'Use fórmulas e encontre erros no Excel antes do nosso duelo!'
       }
     ],
     redes: [
       {
         speaker: 'ALISSON',
         char: 'alisson',
-        text: 'Dudu, a latência do gateway explodiu pra 400ms! Certeza que alguém conectou um cabo em loop no switch do rack!'
+        text: 'Dudu, latência em 400 ms! Tem loop no switch?'
       },
       {
         speaker: 'DUDU',
         char: 'dudu',
-        text: `Loop nada, é broadcast storm! Mas espera aí... olá, ${cast.heroName}! Chegou bem na hora do tráfego pesado.`
+        text: `É broadcast storm! Oi, ${cast.heroName}, chegou na hora do caos.`
       },
       {
         speaker: 'DUDU & ALISSON',
         char: 'dudu',
         char2: 'alisson',
-        text: 'Quer disputar a Insígnia da Conexão? Primeiro ajude nossa equipe a crimpar os cabos no padrão e blindar o servidor Firewall!'
+        text: 'Sincronize sinais e filtre conexões para ganhar a insígnia!'
       }
     ]
   };
@@ -503,7 +508,7 @@ export function getBossDefeatedDialogue(bossName: string, heroName: string): Dia
   return [
     {
       speaker: bossName,
-      text: `Você já venceu nosso desafio e conquistou nossa Insígnia! Parabéns, ${heroName}!`
+      text: `Você venceu, ${heroName}! A insígnia é sua!`
     }
   ];
 }
@@ -531,7 +536,7 @@ export function getBattleVictoryDialogue(
     lines.push({
       speaker: cast.guideUpper,
       char: cast.guideKey,
-      text: `${cast.heroName}, você conquistou TODAS as 4 Insígnias! Volte ao Pátio Central e venha falar comigo para assinar o seu contrato!`
+      text: `${cast.heroName}, você tem as quatro insígnias! Volte ao pátio para assinar o contrato.`
     });
   }
   return lines;
@@ -542,7 +547,7 @@ export function getBattleDefeatDialogue(cast: CastInfo): DialogueLine[] {
     {
       speaker: cast.guideUpper,
       char: cast.guideKey,
-      text: `Quase lá, ${cast.heroName}! Eu restaurei suas energias. Respire fundo, use a mecânica especial da sala a seu favor e tente novamente!`
+      text: `Quase, ${cast.heroName}! Recuperei suas energias. Use a mecânica da sala e tente outra vez.`
     }
   ];
 }
@@ -578,31 +583,31 @@ export function getDialogueById(
       return [{
         speaker: 'ALUNA BEATRIZ',
         char: 'npc',
-        text: 'BEATRIZ: Bem-vindo ao pátio central da EEEP! Pelo corredor lá ao fundo você chega nas salas do térreo e na escada para o 2º andar!'
+        text: 'Bem-vindo ao pátio! Siga pelo corredor ao térreo ou suba ao 2º andar.'
       }];
     case 'student-pedro':
       return [{
         speaker: 'ALUNO PEDRO',
         char: 'npc',
-        text: 'PEDRO: Aqui no térreo ficam a Oficina de Manutenção (esquerda) e a Sala de Administração (direita). Subindo a escada vermelha você chega nos labs de Desenvolvimento e Redes!'
+        text: 'No térreo: Manutenção à esquerda e Administração à direita. Suba para Dev e Redes.'
       }];
     case 'student-camila':
       return [{
         speaker: 'ALUNA CAMILA',
         char: 'npc',
-        text: 'CAMILA: Aqui do 2º andar dá para ver o pátio inteiro lá embaixo pelos corrimãos vermelhos! À esquerda fica o Lab de Desenvolvimento e à direita a Central de Redes.'
+        text: 'No 2º andar, Dev fica à esquerda e Redes à direita. O pátio está lá embaixo!'
       }];
     case 'student-rafael':
       return [{
         speaker: 'ALUNO RAFAEL',
         char: 'npc',
-        text: 'RAFAEL: O refeitório da EEEP é enorme! Tem paredes de cobogó para ventilar e a merenda daqui sempre recupera as energias antes das aulas práticas.'
+        text: 'A merenda do refeitório recupera suas energias antes das aulas práticas!'
       }];
     case 'student-clara':
       return [{
         speaker: 'BIBLIOTECÁRIA CLARA',
         char: 'npc',
-        text: 'CLARA: Bem-vindo à Biblioteca! Aqui temos livros de Algoritmos, Arquitetura de Computadores, Administração e Redes para ajudar nos desafios dos Chefes!'
+        text: 'A Biblioteca tem livros de Algoritmos, Computadores, Administração e Redes.'
       }];
     case 'mission-intro':
       if (!context.area || !context.missionNumber) {

@@ -1,44 +1,33 @@
+import type { GbaCommand } from '../types/game';
 import type { MinigameCleanup } from './types';
 
-type ClickHandler = (event: MouseEvent) => void;
-
-interface RegisteredClickListener {
-  element: HTMLElement;
-  handler: ClickHandler;
-}
-
 export interface MinigameLifecycle {
-  addClickListener(element: HTMLElement, handler: ClickHandler): () => void;
-  clearListeners(): void;
+  onCommand(listener: (command: GbaCommand) => void): () => void;
   clearTimeouts(): void;
   schedule(callback: () => void, delayMs: number): void;
-  scheduleInterval(callback: () => void, intervalMs: number): number;
-  clearInterval(intervalId: number): void;
+  scheduleInterval(callback: () => void, intervalMs: number): number | null;
+  clearInterval(intervalId: number | null): void;
   cleanup: MinigameCleanup;
 }
 
-export function createMinigameLifecycle(): MinigameLifecycle {
+export function createMinigameLifecycle(
+  subscribe: (listener: (command: GbaCommand) => void) => () => void
+): MinigameLifecycle {
   const timeoutIds = new Set<number>();
   const intervalIds = new Set<number>();
-  const clickListeners = new Set<RegisteredClickListener>();
+  const commandUnsubscribers = new Set<() => void>();
   let isActive = true;
 
-  function addClickListener(element: HTMLElement, handler: ClickHandler): () => void {
+  function onCommand(listener: (command: GbaCommand) => void): () => void {
     if (!isActive) return () => undefined;
-    element.addEventListener('click', handler);
-    const listener = { element, handler };
-    clickListeners.add(listener);
-    return () => {
-      if (!clickListeners.delete(listener)) return;
-      element.removeEventListener('click', handler);
-    };
-  }
-
-  function clearListeners(): void {
-    clickListeners.forEach(({ element, handler }) => {
-      element.removeEventListener('click', handler);
+    const unsubscribe = subscribe(command => {
+      if (isActive) listener(command);
     });
-    clickListeners.clear();
+    commandUnsubscribers.add(unsubscribe);
+    return () => {
+      if (!commandUnsubscribers.delete(unsubscribe)) return;
+      unsubscribe();
+    };
   }
 
   function clearTimeouts(): void {
@@ -56,15 +45,17 @@ export function createMinigameLifecycle(): MinigameLifecycle {
     timeoutIds.add(timeoutId);
   }
 
-  function scheduleInterval(callback: () => void, intervalMs: number): number {
-    if (!isActive) return 0;
-    const intervalId = window.setInterval(callback, intervalMs);
+  function scheduleInterval(callback: () => void, intervalMs: number): number | null {
+    if (!isActive) return null;
+    const intervalId = window.setInterval(() => {
+      if (isActive) callback();
+    }, intervalMs);
     intervalIds.add(intervalId);
     return intervalId;
   }
 
-  function clearInterval(intervalId: number): void {
-    if (!intervalIds.delete(intervalId)) return;
+  function clearInterval(intervalId: number | null): void {
+    if (intervalId === null || !intervalIds.delete(intervalId)) return;
     window.clearInterval(intervalId);
   }
 
@@ -74,12 +65,12 @@ export function createMinigameLifecycle(): MinigameLifecycle {
     clearTimeouts();
     intervalIds.forEach(intervalId => window.clearInterval(intervalId));
     intervalIds.clear();
-    clearListeners();
+    commandUnsubscribers.forEach(unsubscribe => unsubscribe());
+    commandUnsubscribers.clear();
   }
 
   return {
-    addClickListener,
-    clearListeners,
+    onCommand,
     clearTimeouts,
     schedule,
     scheduleInterval,

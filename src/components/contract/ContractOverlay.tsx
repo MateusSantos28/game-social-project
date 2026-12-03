@@ -24,7 +24,7 @@ export function ContractOverlay() {
         </div>
         <div className="signature-box">
           <label id="contractSignLabel">
-            ASSINE ABAIXO COM O MOUSE OU DEDO (BRYAN):
+            BOTÃO A ASSINA • A NOVAMENTE CONFIRMA • B LIMPA:
           </label>
           <canvas id="signatureCanvas" width={460} height={82} />
         </div>
@@ -39,14 +39,14 @@ export function ContractOverlay() {
             id="btnClearSign"
             style={{ padding: '8px 12px', fontSize: 9 }}
           >
-            LIMPAR
+            B LIMPAR / REFAZER
           </button>
           <button
             className="btn-pixel green"
             id="btnConfirmSign"
             style={{ padding: '8px 14px', fontSize: 9 }}
           >
-            ✍ ASSINAR E CONFIRMAR
+            A ASSINAR / CONFIRMAR
           </button>
         </div>
       </div>

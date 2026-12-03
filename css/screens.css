@@ -7,6 +7,8 @@
   z-index: 30;
   display: none;
   flex-direction: column;
+  pointer-events: none;
+  user-select: none;
 }
 .overlay-screen.active { display: flex; }
 
@@ -86,6 +88,11 @@
 }
 .btn-pixel:hover { filter: brightness(1.06); }
 .btn-pixel:active { transform: translateY(3px); box-shadow: 0 1px 0 #854d0e; }
+.btn-pixel.selected {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+  transform: translateY(-2px);
+}
 
 .btn-pixel.blue {
   background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
@@ -149,6 +156,9 @@
   gap: 4px;
   cursor: pointer;
   border: 2px solid transparent;
+}
+.char-select-card.selected {
+  box-shadow: 0 0 12px rgba(250, 204, 21, 0.8);
 }
 
 .char-select-card span {
@@ -256,8 +266,6 @@ canvas#signatureCanvas {
   background: #fff;
   border: 2px dashed #64748b;
   border-radius: 6px;
-  cursor: crosshair;
-  touch-action: none;
 }
 
 .contract-actions {

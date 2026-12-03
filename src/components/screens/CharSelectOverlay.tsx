@@ -24,7 +24,7 @@ export function CharSelectOverlay() {
         ▶ CONFIRMAR ESCOLHA
       </button>
       <div className="blink-text char-select-instructions">
-        TOQUE NO CARD OU USE ◀ ▶ + BOTÃO A
+        USE ◀ ▶ PARA ESCOLHER • A CONFIRMA • B VOLTA
       </div>
     </div>
   );

@@ -1,147 +1,103 @@
 export const DEV_M1_QUESTIONS = [
   {
-    code: 'let nota = 8;\nif (nota = 10) {\n  console.log("Nota máxima!");\n}',
-    q: 'Qual correção resolve o bug na condição do IF?',
-    opts: [
-      { t: 'Trocar (nota = 10) por (nota === 10)', ok: true },
-      { t: 'Apagar a palavra let', ok: false },
-      { t: 'Trocar console.log por print()', ok: false }
-    ]
+    code: 'if (nota ___ 10) { ... }',
+    options: ['=', '===', '!=='],
+    answer: 1
   },
   {
-    code: 'function somar(a, b) {\n  let total = a + b;\n  // Faltou devolver o resultado!\n}',
-    q: 'O que falta para a função retornar a soma?',
-    opts: [
-      { t: 'Adicionar: break total;', ok: false },
-      { t: 'Adicionar: return total;', ok: true },
-      { t: 'Trocar a + b por a - b', ok: false }
-    ]
+    code: 'total = ___ + preco;',
+    options: ['quantidade', 'console', 'return'],
+    answer: 0
   },
   {
-    code: 'let alunos = ["Bryan", "Helena"];\nconsole.log(alunos[2]); // undefined!',
-    q: 'Por que deu undefined? Como acessar "Helena"?',
-    opts: [
-      { t: 'Arrays começam no índice 0, então usar alunos[1]', ok: true },
-      { t: 'Usar alunos[3] para pegar o último', ok: false },
-      { t: 'Colocar aspas no número 2', ok: false }
-    ]
+    code: 'alunos[___] // "Helena"',
+    options: ['0', '1', '2'],
+    answer: 1
   }
 ];
 
 export function getDevM2Steps(hero: string): string[] {
   return [
-    `1. Ler as notas de ${hero}`,
-    '2. Calcular a média: (n1 + n2) / 2',
-    '3. Verificar SE média >= 7',
-    '4. Exibir "Aprovado em DS!"',
-    '5. Fim do algoritmo'
+    `Ler as notas de ${hero}`,
+    'Calcular a média das notas',
+    'Verificar se a média é maior ou igual a 7',
+    'Exibir o resultado da aprovação'
   ];
 }
 
-export const DEV_M2_SHUFFLE_ORDER = [2, 0, 4, 1, 3];
+export const DEV_M2_SHUFFLE_ORDER = [2, 0, 3, 1];
 
-export const MANUT_M1_PARTS = [
-  { id: 'cpu', label: '🧠 Processador (CPU)', slot: 'Soquete LGA da Placa-Mãe' },
-  { id: 'ram', label: '📏 Memória RAM DDR4', slot: 'Slot DIMM com travas' },
-  { id: 'ssd', label: '💾 SSD NVMe M.2', slot: 'Conector M.2 de Armazenamento' },
-  { id: 'psu', label: '⚡ Fonte ATX 500W', slot: 'Conector de Energia 24 Pinos' }
+export const MANUT_M1_DIAGNOSTICS = [
+  { defect: 'Liga sem vídeo', answer: 'Memória RAM' },
+  { defect: 'Desligando por calor', answer: 'Cooler' },
+  { defect: 'Sistema muito lento', answer: 'SSD' }
 ];
 
-export const MANUT_M1_SLOT_ORDER = [2, 0, 3, 1];
+export const MANUT_M1_OPTIONS = ['Memória RAM', 'Cooler', 'SSD'];
+
+export const MANUT_M2_PARTS = ['Memória RAM', 'SSD', 'Cooler'];
 
 export const MANUT_M2_CONFIG = {
-  initialTemp: 95,
-  initialTimeLeft: 18,
-  goal: 10,
-  minimumTemp: 38,
-  successTemp: 44,
-  tempDropPerSpot: 6,
-  spotLeftMin: 8,
-  spotLeftRange: 80,
-  spotTopMin: 8,
-  spotTopRange: 72,
-  spotSpawnInterval: 850,
-  spotLifetime: 2200,
-  timerInterval: 1000,
-  retryDelay: 1100
+  greenStart: 42,
+  greenEnd: 58,
+  markerStep: 1.4,
+  frameInterval: 18
 };
 
-export const ADM_M1_CONFIG = {
-  initialBalance: 1000,
-  minimumFinalBalance: 1200,
-  choiceDelay: 700,
-  retryDelay: 1300
-};
+export const ADM_M1_FORMULAS = [
+  '=SOMA(B1:B3)',
+  '=MÉDIA(B1:B3)',
+  '=MÁXIMO(B1:B3)'
+];
 
-export const ADM_M2_CONFIG = {
-  requiredHits: 5
-};
+export const ADM_M1_ROUNDS = [
+  { goal: 'Somar vendas', values: [120, 80, 50], answer: 0 },
+  { goal: 'Média das notas', values: [8, 6, 10], answer: 1 },
+  { goal: 'Maior valor do caixa', values: [450, 900, 650], answer: 2 }
+];
 
-export const ADM_M1_SCENARIOS = [
+export const ADM_M2_ROUNDS = [
   {
-    q: 'Um cliente pediu um site escolar. Como definir o orçamento inicial?',
-    opts: [
-      { t: 'Cobrar R$ 600 com escopo claro (+R$ 400 lucro)', delta: 400, msg: 'Ótima precificação!' },
-      { t: 'Fazer de graça sem contrato (-R$ 300 custo)', delta: -300, msg: 'Prejuízo no caixa!' },
-      { t: 'Gastar tudo em brindes antes de vender (-R$ 400)', delta: -400, msg: 'Faltou planejamento!' }
+    targetRow: 1,
+    fix: '=SOMA(B1:B3)',
+    rows: [
+      { cell: 'B1', formula: '120', result: '120' },
+      { cell: 'B2', formula: 'SOMA(B1:B3)', result: '#ERRO!' },
+      { cell: 'B3', formula: '80', result: '80' },
+      { cell: 'B4', formula: '=B1+B3', result: '200' }
     ]
   },
   {
-    q: 'O laboratório precisa de licenças de software. Qual a melhor gestão?',
-    opts: [
-      { t: 'Comprar 20 licenças caras sem usar (-R$ 500)', delta: -500, msg: 'Desperdício de verba!' },
-      { t: 'Usar ferramentas Open Source confiáveis (+R$ 200 economia)', delta: 200, msg: 'Decisão inteligente e sustentável!' },
-      { t: 'Ignorar o orçamento (-R$ 250)', delta: -250, msg: 'Furo no fluxo de caixa!' }
+    targetRow: 2,
+    fix: '=SOMA(B1:B3)',
+    rows: [
+      { cell: 'B1', formula: '120', result: '120' },
+      { cell: 'B2', formula: '80', result: '80' },
+      { cell: 'B3', formula: '=TOTAL(B1:B3)', result: '#ERRO!' },
+      { cell: 'B4', formula: '=B1+B2+B3', result: '200' }
     ]
   },
   {
-    q: 'Sobrou caixa no projeto de TI. O que fazer para crescer?',
-    opts: [
-      { t: 'Criar reserva de emergência e investir em marketing (+R$ 300)', delta: 300, msg: 'Gestão exemplar!' },
-      { t: 'Gastar tudo em festa sem controle (-R$ 600)', delta: -600, msg: 'O caixa zerou!' },
-      { t: 'Deixar contas atrasarem com multa (-R$ 350)', delta: -350, msg: 'Juros corroeram o lucro!' }
+    targetRow: 3,
+    fix: '=B2/B1',
+    rows: [
+      { cell: 'B1', formula: '10', result: '10' },
+      { cell: 'B2', formula: '20', result: '20' },
+      { cell: 'B3', formula: '0', result: '0' },
+      { cell: 'B4', formula: '=B2/B3', result: '#DIV/0!' }
     ]
   }
 ];
 
-export const ADM_M2_TASKS = [
-  { t: '🔥 Servidor caiu na hora da apresentação!', col: 'urgente' },
-  { t: '📅 Definir metas do próximo semestre', col: 'planejar' },
-  { t: '✅ Relatório de notas já assinado e entregue', col: 'concluido' },
-  { t: '🚨 Corrigir bug de login antes da prova', col: 'urgente' },
-  { t: '🗺️ Pesquisar novas tecnologias para o curso', col: 'planejar' },
-  { t: '🏁 Backup semanal finalizado com sucesso', col: 'concluido' }
-];
+export const REDES_M1_SEQUENCES = [
+  ['up', 'right', 'down', 'left'],
+  ['left', 'up', 'right', 'down'],
+  ['down', 'left', 'up', 'right']
+] as const;
 
-export const REDES_M1_ORDER = [
-  { id: 'verde', label: '🟢 Par Verde (Pino 1)', color: '#22c55e' },
-  { id: 'laranja', label: '🟠 Par Laranja (Pino 2)', color: '#f97316' },
-  { id: 'azul', label: '🔵 Par Azul (Pino 3)', color: '#3b82f6' },
-  { id: 'marrom', label: '🟤 Par Marrom (Pino 4)', color: '#92400e' }
-];
-
-export const REDES_M1_SHUFFLE_ORDER = [2, 0, 3, 1];
-
-export const REDES_M2_CONFIG = {
-  goal: 6,
-  virusProbability: 0.62,
-  minimumY: 12,
-  yRange: 125,
-  initialX: -10,
-  baseSpeed: 1.8,
-  speedRange: 1.4,
-  serverInset: 36,
-  spawnInterval: 950,
-  moveInterval: 30,
-  maxLeaks: 3,
-  retryDelay: 1100
-};
-
-export const MINIGAME_DELAYS = {
-  devM1Feedback: 650,
-  devM2Complete: 500,
-  manutM1Complete: 500,
-  redesM1Complete: 500,
-  admM2Choice: 550,
-  admM2Retry: 1200
-};
+export const REDES_M2_CONNECTIONS = [
+  { label: 'Portal Escolar HTTPS', action: 'a', legitimate: true },
+  { label: 'premio_gratis.exe', action: 'b', legitimate: false },
+  { label: 'Backup da Secretaria', action: 'a', legitimate: true },
+  { label: 'Pacote DDoS', action: 'b', legitimate: false }
+] as const;

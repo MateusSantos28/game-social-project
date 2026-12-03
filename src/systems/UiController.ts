@@ -1,5 +1,5 @@
 import { getMorningIntroDialogue } from '../data/dialogues';
-import type { AreaInfo, CourseAreaKey, CastInfo, GameState, DialogueLine } from '../types/game';
+import type { AreaInfo, CourseAreaKey, CastInfo, Direction, GameState, DialogueLine } from '../types/game';
 
 interface UiSound {
   enabled: boolean;
@@ -82,7 +82,7 @@ export class UiController {
     }
     const signLabel = document.getElementById('contractSignLabel');
     if (signLabel) {
-      signLabel.textContent = `ASSINE ABAIXO COM O MOUSE OU DEDO (${cast.heroUpper}):`;
+      signLabel.textContent = `BOTÃO A ASSINA • A NOVAMENTE CONFIRMA • B LIMPA (${cast.heroUpper}):`;
     }
 
     const hofTitle = document.getElementById('hofTitle');
@@ -153,9 +153,41 @@ export class UiController {
     const cardBryan = document.getElementById('cardSelectBryan');
     const cardHelena = document.getElementById('cardSelectHelena');
     if (cardBryan && cardHelena) {
+      cardBryan.classList.toggle('selected', charKey === 'bryan');
+      cardHelena.classList.toggle('selected', charKey === 'helena');
       cardBryan.style.border = charKey === 'bryan' ? '2px solid #facc15' : '2px solid transparent';
       cardHelena.style.border = charKey === 'helena' ? '2px solid #facc15' : '2px solid transparent';
     }
+  }
+
+  public moveTitleSelection(direction: Direction): void {
+    const buttons = this.getTitleButtons();
+    if (buttons.length < 2) {
+      this.updateTitleSelection();
+      return;
+    }
+
+    const increment = direction === 'left' || direction === 'up' ? -1 : 1;
+    const currentIndex = buttons.findIndex(button => button.classList.contains('selected'));
+    const index = currentIndex < 0 ? 0 : currentIndex;
+    const nextIndex = (index + increment + buttons.length) % buttons.length;
+    this.applyTitleSelection(buttons, nextIndex);
+  }
+
+  public getSelectedTitleButtonId(): string {
+    const buttons = this.getTitleButtons();
+    if (buttons.length === 0) return 'btnStartGame';
+    const selectedIndex = buttons.findIndex(button => button.classList.contains('selected'));
+    const index = selectedIndex < 0 ? 0 : selectedIndex;
+    this.applyTitleSelection(buttons, index);
+    return buttons[index].id;
+  }
+
+  public updateTitleSelection(): void {
+    const buttons = this.getTitleButtons();
+    if (buttons.length === 0) return;
+    const selectedIndex = buttons.findIndex(button => button.classList.contains('selected'));
+    this.applyTitleSelection(buttons, selectedIndex < 0 ? 0 : selectedIndex);
   }
 
   public openCharSelectFromTitle(): void {
@@ -201,6 +233,18 @@ export class UiController {
     document.getElementById('charSelectScreen')?.classList.remove('active');
     document.getElementById('titleScreen')?.classList.add('active');
     this.dependencies.state.mode = 'title';
+    this.updateTitleSelection();
+  }
+
+  private getTitleButtons(): HTMLButtonElement[] {
+    return Array.from(document.querySelectorAll<HTMLButtonElement>('#titleScreen .title-action'))
+      .filter(button => button.style.display !== 'none' && getComputedStyle(button).display !== 'none');
+  }
+
+  private applyTitleSelection(buttons: HTMLButtonElement[], selectedIndex: number): void {
+    buttons.forEach((button, index) => {
+      button.classList.toggle('selected', index === selectedIndex);
+    });
   }
 
   private isAreaKey(mapKey: string): mapKey is CourseAreaKey {
