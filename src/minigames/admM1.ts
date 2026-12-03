@@ -6,6 +6,7 @@ export function runAdmM1({ body, feedback, title, status, sound, completeMission
   const lifecycle = createMinigameLifecycle(onCommand);
   let round = 0;
   let selected = 0;
+  body.classList.add('adm-m1');
 
   function render(): void {
     const item = ADM_M1_ROUNDS[round];
@@ -55,5 +56,8 @@ export function runAdmM1({ body, feedback, title, status, sound, completeMission
 
   title.textContent = 'ADM M1: FÓRMULA CERTA NO EXCEL';
   render();
-  return lifecycle.cleanup;
+  return () => {
+    body.classList.remove('adm-m1');
+    lifecycle.cleanup();
+  };
 }

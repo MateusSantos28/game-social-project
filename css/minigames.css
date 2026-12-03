@@ -324,6 +324,45 @@
 .mg-firewall-card.safe { border-color: #22c55e; }
 .mg-firewall-card.unsafe { border-color: #ef4444; }
 
+.mg-body.adm-m1 {
+  justify-content: flex-start;
+  gap: 3px;
+}
+
+.mg-body.adm-m1 > * {
+  flex: 0 0 auto;
+}
+
+.mg-body.adm-m1 .mg-instruction {
+  padding: 3px 6px;
+  font-size: 12px;
+  line-height: 1.05;
+}
+
+.mg-body.adm-m1 .mg-spreadsheet {
+  font-size: 11px;
+}
+
+.mg-body.adm-m1 .mg-spreadsheet td {
+  padding: 1px 5px;
+  line-height: 1;
+}
+
+.mg-body.adm-m1 .mg-formula-bar {
+  min-height: 20px;
+  padding: 2px 6px;
+}
+
+.mg-body.adm-m1 .mg-options {
+  gap: 2px;
+}
+
+.mg-body.adm-m1 .mg-formula-choice {
+  padding: 2px 5px;
+  font-size: 10px;
+  line-height: 1;
+}
+
 @media (max-width: 420px) {
   .mg-body { justify-content: flex-start; }
   .mg-formula-choice { padding: 4px 2px; }
