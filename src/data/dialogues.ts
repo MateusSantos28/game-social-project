@@ -107,19 +107,6 @@ export const GTA_DIALOGUE: DialogueLine[] = [
   }
 ];
 
-export const MICAEL_DIALOGUE: DialogueLine[] = [
-  {
-    speaker: 'MICAEL JAQUISON',
-    char: 'micael',
-    text: 'Olá! Sou Micael Jaquison. Meu sonho é me tornar o Rei do Pop!'
-  },
-  {
-    speaker: 'MICAEL JAQUISON',
-    char: 'micael',
-    text: 'Enquanto treino meu Moonwalk aqui na calçada, te desejo boa sorte lá na escola! Shamone!'
-  }
-];
-
 export function getDavidDialogue(stage: 'first' | 'hasBurrito' | 'active', cast: CastInfo): DialogueLine[] {
   if (stage === 'first') {
     return [
@@ -641,8 +628,6 @@ export function getDialogueById(
   switch (dialogueId) {
     case 'gta':
       return GTA_DIALOGUE;
-    case 'micael':
-      return MICAEL_DIALOGUE;
     case 'david':
       if (!context.stage) throw new Error('David dialogue requires a stage.');
       return getDavidDialogue(context.stage, cast);

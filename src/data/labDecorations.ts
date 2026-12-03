@@ -36,7 +36,7 @@ export const LAB_DECORATIONS: LabDecorationItem[] = [
   { id: 'manut_open_test_bench', mapId: 'manut', kind: 'interactive-prop', layer: 'floor', x: 9, y: 3, solid: true, propId: 'manut-test-bench', dialogueId: 'workplace-manut-test-bench' },
   { id: 'manut_open_test_bench', mapId: 'manut', kind: 'interactive-prop', layer: 'floor', x: 9, y: 5, solid: true, propId: 'manut-test-bench', dialogueId: 'workplace-manut-test-bench' },
   { id: 'manut_open_test_bench', mapId: 'manut', kind: 'interactive-prop', layer: 'floor', x: 9, y: 7, solid: true, propId: 'manut-test-bench', dialogueId: 'workplace-manut-test-bench' },
-
+                                                                                                                                                                                                                                                                    
   { id: 'manut-island-right', mapId: 'manut', kind: 'workshop-island', layer: 'floor', x: 2, y: 3, w: 3, h: 1, solid: true, variant: 'anti-static' },
   { id: 'manut-island-right', mapId: 'manut', kind: 'workshop-island', layer: 'floor', x: 2, y: 5, w: 3, h: 1, solid: true, variant: 'anti-static' },
   { id: 'manut-island-right', mapId: 'manut', kind: 'workshop-island', layer: 'floor', x: 2, y: 7, w: 3, h: 1, solid: true, variant: 'anti-static' },
