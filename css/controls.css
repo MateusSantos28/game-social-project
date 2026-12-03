@@ -24,7 +24,7 @@
 }
 
 .dpad-btn {
-  background: linear-gradient(180deg, #374151, #1f2937);
+  background: #1f2937;
   border: 2px solid #111827;
   color: #9ca3af;
   font-size: 16px;
@@ -118,11 +118,11 @@
 .round-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #030712; }
 
 .btn-b {
-  background: linear-gradient(145deg, #4b5563, #1f2937);
+  background: #1f2937;
   margin-top: 18px;
 }
 .btn-a {
-  background: linear-gradient(145deg, #22c55e, #15803d);
+  background: #15803d;
   margin-bottom: 18px;
 }
 

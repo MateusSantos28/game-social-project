@@ -1,4 +1,51 @@
-import { COLS, TILE } from '../constants/game';
+import { COLS, ROWS, TILE } from '../constants/game';
+
+export type DoorOrientation = 'front' | 'bottom' | 'left' | 'right';
+
+const WALL_COLORS: Record<string, string> = {
+  courtyard: '#e6e9e7',
+  corridor: '#e6e9e7',
+  corridor2f: '#e6e9e7',
+  cafeteria: '#e6e9e7',
+  library: '#e6e9e7',
+  dev: '#d9e7e9',
+  manut: '#989fa0',
+  adm: '#eadcc5',
+  redes: '#344956'
+};
+
+const TRIM_COLORS: Record<string, string> = {
+  courtyard: '#C82333',
+  corridor: '#C82333',
+  corridor2f: '#C82333',
+  cafeteria: '#C82333',
+  library: '#C82333',
+  dev: '#468a9a',
+  manut: '#e5a928',
+  adm: '#327b73',
+  redes: '#23a5b2'
+};
+
+interface PixelMatPalette {
+  fill: string;
+  trim: string;
+}
+
+const STAIR_MAT_PALETTE: PixelMatPalette = { fill: '#C82333', trim: '#ffffff' };
+
+const MAT_COLORS: Record<string, PixelMatPalette> = {
+  house: { fill: '#9a3412', trim: '#fbbf24' },
+  restaurant: { fill: '#b45309', trim: '#fde68a' },
+  courtyard: { fill: '#C82333', trim: '#f8f8eb' },
+  corridor: { fill: '#C82333', trim: '#f8f8eb' },
+  corridor2f: { fill: '#C82333', trim: '#f8f8eb' },
+  cafeteria: { fill: '#0f766e', trim: '#99f6e4' },
+  library: { fill: '#78350f', trim: '#fef3c7' },
+  dev: { fill: '#25617a', trim: '#7dd3fc' },
+  manut: { fill: '#854d0e', trim: '#facc15' },
+  adm: { fill: '#327b73', trim: '#fef3c7' },
+  redes: { fill: '#155e75', trim: '#67e8f9' }
+};
 
 function drawPixelBox(
   ctx: CanvasRenderingContext2D,
@@ -54,6 +101,28 @@ function drawPixelOutline(
   ctx.fillRect(right - 2, top + 2, 2, Math.max(0, bottom - top - 4));
 }
 
+function drawPixelMat(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  palette: PixelMatPalette = STAIR_MAT_PALETTE,
+  inset = 4
+): void {
+  drawPixelBox(ctx, x, y, width, height, palette.fill, '#181824');
+  if (width > inset * 2 + 4 && height > inset * 2 + 4) {
+    drawPixelOutline(
+      ctx,
+      x + inset,
+      y + inset,
+      width - inset * 2,
+      height - inset * 2,
+      palette.trim
+    );
+  }
+}
+
 function drawPixelEllipse(
   ctx: CanvasRenderingContext2D,
   centerX: number,
@@ -89,11 +158,25 @@ export class TileRenderer {
     this.ctx = ctx;
   }
 
-  drawTile(c: number, r: number, tile: number, theme: string, animTick: number): void {
+  drawTile(
+    c: number,
+    r: number,
+    tile: number,
+    theme: string,
+    animTick: number,
+    doorOrientation: DoorOrientation = 'front'
+  ): void {
     const x = c * TILE;
     const y = r * TILE;
     this.ctx.save();
     this.ctx.imageSmoothingEnabled = false;
+
+    if (r === ROWS - 1 && theme !== 'street') {
+      this.ctx.fillStyle = '#0f131d';
+      this.ctx.fillRect(x, y, TILE, TILE);
+      this.ctx.restore();
+      return;
+    }
 
     if (theme === 'house') {
       // Quarto Indie — Piso de madeira tábua a tábua com veios orgânicos
@@ -250,42 +333,20 @@ export class TileRenderer {
         'dev', 'manut', 'adm', 'redes'
       ].includes(theme)) {
         // Paredes brancas da EEEP
-        const wallColors: Record<string, string> = {
-          courtyard: '#e6e9e7',
-          corridor: '#e6e9e7',
-          corridor2f: '#e6e9e7',
-          cafeteria: '#e6e9e7',
-          library: '#e6e9e7',
-          dev: '#d9e7e9',
-          manut: '#989fa0',
-          adm: '#eadcc5',
-          redes: '#344956'
-        };
-        const trimColors: Record<string, string> = {
-          courtyard: '#C82333',
-          corridor: '#C82333',
-          corridor2f: '#C82333',
-          cafeteria: '#C82333',
-          library: '#C82333',
-          dev: '#468a9a',
-          manut: '#e5a928',
-          adm: '#327b73',
-          redes: '#23a5b2'
-        };
-        this.ctx.fillStyle = wallColors[theme] ?? '#e6e9e7';
+        this.ctx.fillStyle = WALL_COLORS[theme] ?? '#e6e9e7';
         this.ctx.fillRect(x, y, TILE, TILE);
 
         if (c === 0) {
           // Parede lateral esquerda (vertical)
           this.ctx.fillStyle = theme === 'redes' ? '#1e303b' : '#c3cbca';
           this.ctx.fillRect(x + TILE - 6, y, 6, TILE);
-          this.ctx.fillStyle = trimColors[theme] ?? '#C82333';
+          this.ctx.fillStyle = TRIM_COLORS[theme] ?? '#C82333';
           this.ctx.fillRect(x + 12, y, 4, TILE);
         } else if (c === COLS - 1) {
           // Parede lateral direita (vertical)
           this.ctx.fillStyle = theme === 'redes' ? '#1e303b' : '#c3cbca';
           this.ctx.fillRect(x, y, 6, TILE);
-          this.ctx.fillStyle = trimColors[theme] ?? '#C82333';
+          this.ctx.fillStyle = TRIM_COLORS[theme] ?? '#C82333';
           this.ctx.fillRect(x + 16, y, 4, TILE);
         } else {
           // Paredes superior e inferior (horizontal)
@@ -293,7 +354,7 @@ export class TileRenderer {
           this.ctx.fillRect(x, y + TILE - 7, TILE, 2);
           this.ctx.fillStyle = theme === 'redes' ? '#1e303b' : '#c3cbca';
           this.ctx.fillRect(x, y + TILE - 6, TILE, 6);
-          this.ctx.fillStyle = trimColors[theme] ?? '#C82333';
+          this.ctx.fillStyle = TRIM_COLORS[theme] ?? '#C82333';
           this.ctx.fillRect(x, y + 14, TILE, 4);
         }
       } else {
@@ -376,18 +437,17 @@ export class TileRenderer {
         this.ctx.fillRect(x + 18, y + 10, 4, 4);
       }
     } else if (tile === 4) {
-      drawPixelBox(this.ctx, x + 2, y + 2, TILE - 4, TILE - 2, '#78350f', '#451a03');
-      this.ctx.fillStyle = '#92400e';
-      this.ctx.fillRect(x + 6, y + 6, TILE - 12, TILE - 8);
-      drawPixelBox(this.ctx, x + TILE - 10, y + TILE / 2 - 2, 4, 4, '#fbbf24', '#854d0e');
-      this.ctx.fillStyle = '#ffffff';
-      this.ctx.fillRect(x + 6, y + 6, TILE - 12, 2);
+      if (doorOrientation === 'front') {
+        drawPixelBox(this.ctx, x + 2, y + 2, TILE - 4, TILE - 2, '#78350f', '#451a03');
+        this.ctx.fillStyle = '#92400e';
+        this.ctx.fillRect(x + 6, y + 6, TILE - 12, TILE - 8);
+        drawPixelBox(this.ctx, x + TILE - 10, y + TILE / 2 - 2, 4, 4, '#fbbf24', '#854d0e');
+        this.ctx.fillStyle = '#ffffff';
+        this.ctx.fillRect(x + 6, y + 6, TILE - 12, 2);
+      }
     } else if (tile === 6) {
       if (['courtyard', 'corridor', 'corridor2f'].includes(theme)) {
-        // Faixa lateral de piso vermelho sob as marquises (do JSON)
-        this.ctx.fillStyle = '#C82333';
-        this.ctx.fillRect(x, y, TILE, TILE);
-        drawPixelOutline(this.ctx, x, y, TILE, TILE, '#ffffff');
+        drawPixelMat(this.ctx, x, y, TILE, TILE);
       } else {
         drawPixelBox(this.ctx, x + 2, y + 2, TILE - 4, TILE - 4, '#22a854', '#14532d');
         this.ctx.fillStyle = '#16a34a';
@@ -416,6 +476,94 @@ export class TileRenderer {
         this.ctx.fillRect(x + 24, y + 28, 2, 2);
       }
     }
+    this.ctx.restore();
+  }
+
+  drawSideOpening(
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    side: 'left' | 'right',
+    theme: string
+  ): void {
+    this.ctx.save();
+    this.ctx.imageSmoothingEnabled = false;
+
+    const wallColor = WALL_COLORS[theme] ?? '#e6e9e7';
+    const trimColor = TRIM_COLORS[theme] ?? '#C82333';
+    this.ctx.fillStyle = '#181824';
+    this.ctx.fillRect(x, y, width, 6);
+    this.ctx.fillStyle = wallColor;
+    this.ctx.fillRect(x + 2, y + 2, width - 4, 2);
+    this.ctx.fillStyle = trimColor;
+    this.ctx.fillRect(x + 4, y + 6, width - 8, 2);
+
+    for (let step = 0; step < 3; step++) {
+      this.ctx.fillStyle = step === 0 ? '#0f131d' : '#1e293b';
+      const shadeX = side === 'left' ? x + step * 2 : x + width - 2 - step * 2;
+      const shadeY = y + 10 + step * 2;
+      this.ctx.fillRect(shadeX, shadeY, 2, height - 20 - step * 4);
+    }
+
+    const jambX = side === 'left' ? x + width - 8 : x + 2;
+    drawPixelBox(this.ctx, jambX, y + 8, 6, height - 16, wallColor, '#181824');
+    this.ctx.fillStyle = trimColor;
+    this.ctx.fillRect(jambX + 2, y + 10, 2, height - 20);
+
+    this.ctx.fillStyle = '#181824';
+    this.ctx.fillRect(x + 2, y + height - 6, width - 4, 6);
+    this.ctx.fillStyle = trimColor;
+    this.ctx.fillRect(x + 4, y + height - 4, width - 8, 2);
+    this.ctx.restore();
+  }
+
+  drawPartitionOpening(x: number, y: number, width: number, height: number, theme: string): void {
+    this.ctx.save();
+    this.ctx.imageSmoothingEnabled = false;
+    this.ctx.fillStyle = '#181824';
+    this.ctx.fillRect(x + 2, y + 2, width - 4, 2);
+    this.ctx.fillRect(x + 2, y + height - 4, width - 4, 2);
+    drawPixelBox(
+      this.ctx,
+      x + width - 8,
+      y + 4,
+      6,
+      height - 8,
+      WALL_COLORS[theme] ?? '#e6e9e7',
+      '#181824'
+    );
+    this.ctx.fillStyle = TRIM_COLORS[theme] ?? '#C82333';
+    this.ctx.fillRect(x + width - 4, y + 6, 2, height - 12);
+    this.ctx.restore();
+  }
+
+  drawTransitionMat(
+    c: number,
+    r: number,
+    orientation: 'bottom' | 'left' | 'right',
+    theme: string
+  ): void {
+    const x = c * TILE;
+    const y = r * TILE;
+    const colors = MAT_COLORS[theme] ?? { fill: '#9a3412', trim: '#f8f8f0' };
+    this.ctx.save();
+    this.ctx.imageSmoothingEnabled = false;
+
+    if (orientation === 'bottom') {
+      drawPixelMat(this.ctx, x + 4, y + 2, 24, 30, colors);
+    } else {
+      const matX = orientation === 'left' ? x + 2 : x + TILE - 14;
+      drawPixelMat(this.ctx, matX, y + 2, 12, 28, colors, 2);
+    }
+
+    this.ctx.restore();
+  }
+
+  drawInteriorBottomEdge(): void {
+    this.ctx.save();
+    this.ctx.fillStyle = '#181824';
+    this.ctx.fillRect(0, (ROWS - 1) * TILE, COLS * TILE, 2);
     this.ctx.restore();
   }
 

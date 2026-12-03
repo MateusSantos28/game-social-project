@@ -8,7 +8,7 @@ import {
 } from '../data/dialogues';
 import { getBossData } from '../data/bosses';
 import { getCharactersForMap, type CharacterDefinition } from '../data/characters';
-import { getLabDecorationsForMap } from '../data/labDecorations';
+import { getMapDecorationsForMap } from '../data/labDecorations';
 import type {
   CastInfo,
   CourseAreaKey,
@@ -30,25 +30,19 @@ interface ExplorationEntity {
   y: number;
   w?: number;
   h?: number;
-  area?: string;
-  mNum?: number;
   title?: string;
   text?: string;
-  name?: string;
   propId?: WorkplacePropId;
   dialogueId?: CharacterDialogueId;
-  solid?: boolean;
-  char?: string;
-  requiresShower?: boolean;
   labKind?: LabDecorationKind;
   character?: CharacterDefinition;
 }
 
 interface ExplorationMap {
   theme: string;
+  areaLabel: string;
   grid: number[][];
   portals: ExplorationPortal[];
-  entities: ExplorationEntity[];
 }
 
 interface ExplorationPortal {
@@ -77,6 +71,7 @@ interface RuntimeCharacter extends RenderedCharacter {
 interface ExplorationSound {
   door: () => void;
   error: () => void;
+  playEncounterAlert: () => void;
   shower: () => void;
   select: () => void;
   success: () => void;
@@ -104,6 +99,7 @@ interface ExplorationDependencies {
   ) => void;
   startBattle: (area: CourseAreaKey) => void;
   startDoom: () => void;
+  showAreaBanner: (areaLabel: string) => void;
   updateHUD: () => void;
   syncCharacterUI: () => void;
   save: () => boolean;
@@ -115,6 +111,9 @@ const ROWS = 10;
 
 export class ExplorationSystem {
   private transitioning = false;
+  private encounterAlerting = false;
+  private encounterAlertTimeout: number | null = null;
+  private encounterAlertContinuation: (() => void) | null = null;
   private showerPromptCooldown = 0;
   private readonly timeouts = new Set<number>();
   private readonly runtimeCharacters = new Map<string, RuntimeCharacter>();
@@ -125,6 +124,7 @@ export class ExplorationSystem {
   }
 
   public destroy(): void {
+    this.cancelEncounterAlert();
     this.timeouts.forEach(timeout => window.clearTimeout(timeout));
     this.timeouts.clear();
     this.transitioning = false;
@@ -140,12 +140,6 @@ export class ExplorationSystem {
       top: py + 6,
       bottom: py + state.player.h
     };
-    const overlaps = (box: { left: number; right: number; top: number; bottom: number }): boolean =>
-      playerBox.left < box.right
-      && playerBox.right > box.left
-      && playerBox.top < box.bottom
-      && playerBox.bottom > box.top;
-
     if (
       playerBox.left < 0
       || playerBox.top < 0
@@ -153,7 +147,6 @@ export class ExplorationSystem {
       || playerBox.bottom > ROWS * TILE
     ) return true;
 
-    const entities = this.getEntities(state.currentMap, map);
     const firstColumn = Math.floor(playerBox.left / TILE);
     const lastColumn = Math.ceil(playerBox.right / TILE) - 1;
     const firstRow = Math.floor(playerBox.top / TILE);
@@ -162,38 +155,15 @@ export class ExplorationSystem {
     for (let row = firstRow; row <= lastRow; row++) {
       for (let column = firstColumn; column <= lastColumn; column++) {
         const tile = map.grid[row][column];
-        if (
-          tile === 1 || tile === 3 || tile === 5 || tile === 7
-          || tile === 8 || tile === 10 || tile === 11
-          || (map.theme === 'corridor2f' && tile === 6)
-        ) return true;
+        if (tile === 1) return true;
       }
     }
 
-    if (this.isLabDecorationBlocking(state.currentMap, playerBox)) return true;
-
-    for (const entity of entities) {
-      if (entity.type === 'character' || entity.labKind) continue;
-      if (entity.type === 'prop' && !entity.solid) continue;
-      const ex = entity.x * TILE;
-      const ey = entity.y * TILE;
-      const width = (entity.w || (entity.type === 'sofa' ? 2 : 1)) * TILE;
-      const height = (entity.h || 1) * TILE;
-      const insetX = entity.type === 'sofa' ? 0 : 4;
-      const insetBottom = entity.type === 'sofa' ? -2 : 2;
-      if (overlaps({
-        left: ex + insetX,
-        right: ex + width - insetX,
-        top: ey + 6,
-        bottom: ey + height - insetBottom
-      })) {
-        return true;
-      }
-    }
+    if (this.isMapDecorationBlocking(state.currentMap, playerBox)) return true;
 
     for (const character of this.getRuntimeCharacters(state.currentMap)) {
       for (const box of this.getCharacterCollisionBoxes(character)) {
-        if (overlaps(box)) return true;
+        if (this.boxesOverlap(playerBox, box)) return true;
       }
     }
 
@@ -201,6 +171,7 @@ export class ExplorationSystem {
   }
 
   public resetCharacterRuntime(mapId: string): void {
+    this.cancelEncounterAlert();
     this.runtimeMapId = mapId;
     this.runtimeCharacters.clear();
     const characters = getCharactersForMap(mapId);
@@ -282,6 +253,7 @@ export class ExplorationSystem {
       state.player.y = ty * TILE + 5;
       state.player.dir = dir;
       this.resetCharacterRuntime(toMap);
+      this.dependencies.showAreaBanner(this.dependencies.maps[toMap].areaLabel);
       this.dependencies.updateHUD();
       this.schedule(() => {
         fade?.classList.remove('active');
@@ -299,6 +271,7 @@ export class ExplorationSystem {
 
   public interact(): void {
     const { state } = this.dependencies;
+    if (this.encounterAlerting) return;
     if (state.mode === 'dialogue') {
       this.dependencies.nextDialogueLine();
       return;
@@ -325,7 +298,7 @@ export class ExplorationSystem {
 
     let target: ExplorationEntity | null = null;
     let bestDist = 44;
-    for (const entity of this.getEntities(state.currentMap, map)) {
+    for (const entity of this.getEntities(state.currentMap)) {
       if (entity.type === 'sofa') {
         const sx = entity.x * TILE;
         const sy = entity.y * TILE;
@@ -369,7 +342,11 @@ export class ExplorationSystem {
 
     if (target.character) {
       this.turnCharacterToPlayer(target.character);
-      this.interactWithCharacter(target.character, cast);
+      if (this.shouldPlayEncounterAlert(target.character)) {
+        this.startEncounterAlert(target.character, cast);
+      } else {
+        this.interactWithCharacter(target.character, cast);
+      }
     } else if (target.labKind === 'doom-pc') {
       this.dependencies.startDialogue(getDoomPcDialogue(cast), () => this.dependencies.startDoom());
     } else if (target.type === 'prop') {
@@ -408,19 +385,36 @@ export class ExplorationSystem {
     }
   }
 
-  private getEntities(mapId: string, map: ExplorationMap): ExplorationEntity[] {
+  private getEntities(mapId: string): ExplorationEntity[] {
     const characters = getCharactersForMap(mapId).map(character => ({
       id: character.id,
       type: 'character',
       x: character.x,
       y: character.y,
-      name: character.name,
-      char: character.spriteKey,
       character
     }));
-    const labInteractives = getLabDecorationsForMap(mapId)
-      .filter(item => item.dialogueId || item.kind === 'doom-pc')
-      .map(item => ({
+    const decorations = getMapDecorationsForMap(mapId);
+    const interactives: ExplorationEntity[] = [];
+    decorations.forEach(item => {
+      if (item.kind === 'interaction' && item.interactionType) {
+        interactives.push({
+          id: item.id,
+          type: item.interactionType,
+          x: item.x,
+          y: item.y,
+          w: item.w,
+          h: item.h,
+          title: item.title,
+          text: item.text,
+          dialogueId: item.dialogueId
+        });
+        return;
+      }
+      if (!item.dialogueId && item.kind !== 'doom-pc') return;
+      const labKind = item.kind === 'tile' || item.kind === 'scenery' || item.kind === 'interaction'
+        ? undefined
+        : item.kind;
+      interactives.push({
         id: item.id,
         type: item.kind === 'doom-pc' ? 'doom_pc' : 'prop',
         x: item.x,
@@ -428,18 +422,19 @@ export class ExplorationSystem {
         w: item.w,
         h: item.h,
         dialogueId: item.dialogueId,
-        solid: false,
-        labKind: item.kind
-      }));
-    return [...characters, ...map.entities, ...labInteractives];
+        propId: item.propId,
+        labKind
+      });
+    });
+    return [...characters, ...interactives];
   }
 
-  private isLabDecorationBlocking(
+  private isMapDecorationBlocking(
     mapId: string,
     box: { left: number; right: number; top: number; bottom: number }
   ): boolean {
-    return getLabDecorationsForMap(mapId).some(item => {
-      if (!item.solid) return false;
+    return getMapDecorationsForMap(mapId).some(item => {
+      if (item.solid !== true) return false;
       const bounds = {
         left: item.x * TILE,
         right: (item.x + (item.w ?? 1)) * TILE,
@@ -450,8 +445,8 @@ export class ExplorationSystem {
     });
   }
 
-  private isLabDecorationTileBlocked(mapId: string, x: number, y: number): boolean {
-    return getLabDecorationsForMap(mapId).some(item =>
+  private isMapDecorationTileBlocked(mapId: string, x: number, y: number): boolean {
+    return getMapDecorationsForMap(mapId).some(item =>
       item.solid === true
       && x >= item.x
       && x < item.x + (item.w ?? 1)
@@ -532,34 +527,11 @@ export class ExplorationSystem {
     for (let row = firstRow; row <= lastRow; row++) {
       for (let column = firstColumn; column <= lastColumn; column++) {
         const tile = map.grid[row]?.[column];
-        if (
-          tile === undefined
-          || tile === 1 || tile === 3 || tile === 4 || tile === 5 || tile === 7
-          || tile === 8 || tile === 10 || tile === 11
-          || (map.theme === 'corridor2f' && tile === 6)
-        ) return true;
+        if (tile === undefined || tile === 1 || tile === 4) return true;
       }
     }
 
-    if (this.isLabDecorationBlocking(state.currentMap, candidate)) return true;
-
-    const entities = this.getEntities(state.currentMap, map);
-    for (const entity of entities) {
-      if (entity.type === 'character' || entity.labKind) continue;
-      if (entity.type === 'prop' && !entity.solid) continue;
-      const ex = entity.x * TILE;
-      const ey = entity.y * TILE;
-      const width = (entity.w || (entity.type === 'sofa' ? 2 : 1)) * TILE;
-      const height = (entity.h || 1) * TILE;
-      const insetX = entity.type === 'sofa' ? 0 : 4;
-      const insetBottom = entity.type === 'sofa' ? -2 : 2;
-      if (this.boxesOverlap(candidate, {
-        left: ex + insetX,
-        right: ex + width - insetX,
-        top: ey + 6,
-        bottom: ey + height - insetBottom
-      })) return true;
-    }
+    if (this.isMapDecorationBlocking(state.currentMap, candidate)) return true;
 
     for (const other of this.getRuntimeCharacters(state.currentMap)) {
       if (other.id === character.id) continue;
@@ -619,10 +591,8 @@ export class ExplorationSystem {
   private isWalkableTile(map: ExplorationMap, x: number, y: number): boolean {
     const tile = map.grid[y]?.[x];
     return tile !== undefined
-      && tile !== 1 && tile !== 3 && tile !== 4 && tile !== 5 && tile !== 7
-      && tile !== 8 && tile !== 10 && tile !== 11
-      && !(map.theme === 'corridor2f' && tile === 6)
-      && !this.isLabDecorationTileBlocked(map.theme, x, y)
+      && tile !== 1 && tile !== 4
+      && !this.isMapDecorationTileBlocked(map.theme, x, y)
       && !map.portals.some(portal => portal.x === x && portal.y === y);
   }
 
@@ -799,11 +769,63 @@ export class ExplorationSystem {
     }
   }
 
+  private shouldPlayEncounterAlert(character: CharacterDefinition): boolean {
+    const interaction = character.interaction;
+    if (interaction?.type === 'minigame') {
+      const progress = this.dependencies.state.progress[interaction.area];
+      return !progress[interaction.missionNumber === 1 ? 'm1' : 'm2'];
+    }
+    if (interaction?.type === 'boss') {
+      const progress = this.dependencies.state.progress[interaction.area];
+      return progress.m1 && progress.m2 && !progress.boss;
+    }
+    return false;
+  }
+
+  private startEncounterAlert(character: CharacterDefinition, cast: CastInfo): void {
+    const runtime = this.runtimeCharacters.get(character.id);
+    if (!runtime) throw new Error(`Missing runtime character "${character.id}" for encounter alert.`);
+
+    const { state } = this.dependencies;
+    const durationMs = 550;
+    this.encounterAlerting = true;
+    this.encounterAlertContinuation = () => this.interactWithCharacter(character, cast);
+    state.exclamationEmote = {
+      x: runtime.px + TILE / 2,
+      y: runtime.py + TILE,
+      elapsedMs: 0,
+      durationMs
+    };
+    this.dependencies.sound.playEncounterAlert();
+    this.encounterAlertTimeout = window.setTimeout(() => {
+      this.encounterAlertTimeout = null;
+      const continuation = this.encounterAlertContinuation;
+      const shouldContinue = state.mode === 'explore';
+      this.cancelEncounterAlert();
+      if (shouldContinue) continuation?.();
+    }, durationMs);
+  }
+
+  public cancelEncounterAlert(): void {
+    if (this.encounterAlertTimeout !== null) {
+      window.clearTimeout(this.encounterAlertTimeout);
+      this.encounterAlertTimeout = null;
+    }
+    this.encounterAlerting = false;
+    this.encounterAlertContinuation = null;
+    this.dependencies.state.exclamationEmote = null;
+  }
+
   public updatePlayer(baseSpeed: number): void {
     const { state, keys } = this.dependencies;
     if (this.showerPromptCooldown > 0) this.showerPromptCooldown--;
-    if (state.mode !== 'explore' || this.transitioning) return;
+    if (state.mode !== 'explore') {
+      this.cancelEncounterAlert();
+      return;
+    }
+    if (this.transitioning) return;
     this.updateWanderingCharacters();
+    if (this.encounterAlerting) return;
 
     const currentSpeed = state.burritoActive ? baseSpeed * 1.1 : baseSpeed;
     let dx = 0, dy = 0;
@@ -811,6 +833,21 @@ export class ExplorationSystem {
     else if (keys.down) { dy = currentSpeed; state.player.dir = 'down'; }
     else if (keys.left) { dx = -currentSpeed; state.player.dir = 'left'; }
     else if (keys.right) { dx = currentSpeed; state.player.dir = 'right'; }
+
+    if (dy > 0) {
+      const map = this.dependencies.maps[state.currentMap];
+      const playerColumn = Math.floor((state.player.x + state.player.w / 2) / TILE);
+      const playerRow = Math.floor((state.player.y + state.player.h / 2) / TILE);
+      const bottomPortal = map?.portals.find(portal =>
+        portal.y === ROWS - 1
+        && portal.x === playerColumn
+        && playerRow === ROWS - 2
+      );
+      if (bottomPortal) {
+        this.activatePortal(bottomPortal);
+        return;
+      }
+    }
 
     if (dx !== 0 || dy !== 0) {
       const previousX = state.player.x;
@@ -831,6 +868,14 @@ export class ExplorationSystem {
         } else {
           state.player.stepTimer++;
         }
+        if (state.currentMap === 'house') {
+          const previousArea = this.getHouseAreaLabel(previousX, state.player.w);
+          const currentArea = this.getHouseAreaLabel(state.player.x, state.player.w);
+          const playerRow = Math.floor((state.player.y + state.player.h / 2) / TILE);
+          if (previousArea !== currentArea && playerRow === 5) {
+            this.dependencies.showAreaBanner(currentArea);
+          }
+        }
       } else {
         state.player.frame = state.player.frame === 1 ? 2 : 0;
         state.player.stepTimer = 0;
@@ -842,16 +887,7 @@ export class ExplorationSystem {
       const playerRow = Math.floor((state.player.y + state.player.h / 2) / TILE);
       for (const portal of map.portals) {
         if (portal.x === playerColumn && portal.y === playerRow) {
-          if (portal.requiresShower && !state.showered) {
-            if (this.showerPromptCooldown === 0) {
-              this.showerPromptCooldown = 60;
-              this.dependencies.sound.error();
-              keys.down = false;
-              this.dependencies.startDialogue(getShowerPromptDialogue(this.dependencies.getCast()));
-            }
-            break;
-          }
-          this.changeMap(portal.to, portal.tx, portal.ty, portal.dir as Direction);
+          this.activatePortal(portal);
           break;
         }
       }
@@ -861,6 +897,20 @@ export class ExplorationSystem {
     }
   }
 
+  private activatePortal(portal: ExplorationPortal): void {
+    const { state, keys } = this.dependencies;
+    if (portal.requiresShower && !state.showered) {
+      if (this.showerPromptCooldown === 0) {
+        this.showerPromptCooldown = 60;
+        this.dependencies.sound.error();
+        keys.down = false;
+        this.dependencies.startDialogue(getShowerPromptDialogue(this.dependencies.getCast()));
+      }
+      return;
+    }
+    this.changeMap(portal.to, portal.tx, portal.ty, portal.dir as Direction);
+  }
+
   private schedule(callback: () => void, delay: number): void {
     let timeout = 0;
     timeout = window.setTimeout(() => {
@@ -868,5 +918,10 @@ export class ExplorationSystem {
       callback();
     }, delay);
     this.timeouts.add(timeout);
+  }
+
+  private getHouseAreaLabel(playerX: number, playerWidth: number): 'QUARTO' | 'BANHEIRO' {
+    const centerColumn = Math.floor((playerX + playerWidth / 2) / TILE);
+    return centerColumn >= 9 ? 'BANHEIRO' : 'QUARTO';
   }
 }

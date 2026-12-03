@@ -9,6 +9,7 @@ import { TitleScreen } from './components/screens/TitleScreen';
 import { CharSelectOverlay } from './components/screens/CharSelectOverlay';
 import { HallOfFameOverlay } from './components/hall/HallOfFameOverlay';
 import { GameControls } from './components/controls/GameControls';
+import { AreaBanner } from './components/hud/AreaBanner';
 
 function DoomOverlay() {
   return (
@@ -93,6 +94,7 @@ export default function App() {
       <div className="screen-bezel">
         <div className="screen-viewport">
           <GameCanvas />
+          <AreaBanner />
           <div className="fade-overlay" id="fadeOverlay" />
           <TitleScreen />
           <CharSelectOverlay />

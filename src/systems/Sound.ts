@@ -77,6 +77,11 @@ class SoundSystem {
     this.tone(880, 0.07, 'square', 0.05);
   }
 
+  public playEncounterAlert(): void {
+    this.tone(620, 0.07, 'square', 0.06);
+    this.tone(880, 0.07, 'square', 0.06, 0.07);
+  }
+
   public door(): void {
     this.tone(320, 0.07, 'triangle', 0.07, 0);
     this.tone(480, 0.09, 'triangle', 0.07, 0.07);

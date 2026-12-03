@@ -81,6 +81,38 @@ export interface LabDecorationItem {
   dialogueId?: WorkplacePropDialogueId;
 }
 
+export type MapDecorationKind = LabDecorationKind | 'tile' | 'scenery' | 'interaction';
+export type MapSceneryId =
+  | 'house'
+  | 'street-facade'
+  | 'street-decor'
+  | 'restaurant-menu'
+  | 'courtyard'
+  | 'corridor'
+  | 'corridor2f'
+  | 'cafeteria';
+export type MapInteractionType = 'sign' | 'poster' | 'shower' | 'sofa' | 'prop' | 'doom_pc';
+
+export interface MapDecorationItem {
+  id: string;
+  mapId: MapId;
+  kind: MapDecorationKind;
+  layer: LabDecorationLayer;
+  x: number;
+  y: number;
+  w?: number;
+  h?: number;
+  solid?: boolean;
+  variant?: string;
+  tileCode?: number;
+  sceneId?: MapSceneryId;
+  interactionType?: MapInteractionType;
+  title?: string;
+  text?: string;
+  propId?: WorkplacePropId;
+  dialogueId?: CharacterDialogueId;
+}
+
 export type CharacterDialogueId =
   | 'gta'
   | 'micael'
@@ -122,6 +154,13 @@ export interface PlayerState {
   maxHp: number;
 }
 
+export interface ExclamationEmote {
+  x: number;
+  y: number;
+  elapsedMs: number;
+  durationMs: number;
+}
+
 export interface GameState {
   mode: GameMode;
   playerChar: 'bryan' | 'helena';
@@ -134,6 +173,7 @@ export interface GameState {
   contractSigned: boolean;
   player: PlayerState;
   progress: ProgressState;
+  exclamationEmote: ExclamationEmote | null;
 }
 
 export interface KeysState {
@@ -150,13 +190,6 @@ export interface Portal {
   tx: number;
   ty: number;
   dir: Direction;
-}
-
-export interface MapLabel {
-  text: string;
-  x: number;
-  y: number;
-  color: string;
 }
 
 export type EntityType = 'guide' | 'sign' | 'swing' | 'mission' | 'boss' | 'sofa' | 'prop';
@@ -219,8 +252,8 @@ export type GameEntity =
 export interface MapData {
   theme: AreaKey;
   areaKey?: AreaKey;
+  areaLabel: string;
   grid: number[][];
-  labels?: MapLabel[];
   portals: Portal[];
   entities: GameEntity[];
 }
