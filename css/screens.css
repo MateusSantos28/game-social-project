@@ -13,7 +13,7 @@
 .overlay-screen.active { display: flex; }
 
 #titleScreen {
-  background: linear-gradient(180deg, #005b20 0 24%, #98ae00 24% 48%, #ffffff 48% 72%, #ff3012  72% 100%);
+  background: linear-gradient(360deg, #005b20 0 52%, #091f0d 76% 100%);
   align-items: center;
   justify-content: space-between;
   padding: 20px 16px;
