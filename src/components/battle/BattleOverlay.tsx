@@ -49,7 +49,7 @@ export function BattleOverlay() {
             <div className="qte-cursor" id="qteCursor" />
           </div>
           <button className="btn-pixel green" id="btnQteStop">
-            COMPILAR AGORA! (ESPAÇO)
+            COMPILAR AGORA! (BOTÃO A)
           </button>
         </div>
       </div>

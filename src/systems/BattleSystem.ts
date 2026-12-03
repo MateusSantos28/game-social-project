@@ -1,4 +1,4 @@
-import type { BattleMove, BossData, CastInfo, DialogueLine, GameMode, ProgressState } from '../types/game';
+import type { BattleMove, BossData, CastInfo, DialogueLine, GameMode, GbaCommand, ProgressState } from '../types/game';
 
 type BattleArea = keyof ProgressState;
 
@@ -42,6 +42,7 @@ interface BattleSystemDependencies {
 
 export class BattleSystem {
   public area: BattleArea | null = null;
+  public selectedMoveIndex = 0;
   public bossHp = 140;
   public bossMaxHp = 140;
   public busy = false;
@@ -105,6 +106,7 @@ export class BattleSystem {
     const cast = this.dependencies.getCast();
     const data = this.dependencies.getBossData(area, cast);
     this.area = area;
+    this.selectedMoveIndex = 0;
     this.bossHp = data.maxHp;
     this.bossMaxHp = data.maxHp;
     this.dependencies.state.player.hp = this.dependencies.state.player.maxHp;
@@ -216,20 +218,53 @@ export class BattleSystem {
     moves.forEach((m, idx) => {
       const btn = document.createElement('button');
       const isBugged = this.area === 'dev' && this.buggedMoveIdx === idx;
-      btn.className = 'move-btn' + (isBugged ? ' corrupted' : '');
+      btn.className = 'move-btn'
+        + (isBugged ? ' corrupted' : '')
+        + (idx === this.selectedMoveIndex ? ' selected' : '');
       btn.disabled = this.busy;
+      btn.setAttribute('aria-pressed', String(idx === this.selectedMoveIndex));
       btn.innerHTML = `<div class="move-name">${isBugged ? '🐛 BUGADO' : m.name}</div><div class="move-meta">${isBugged ? 'Use DEBUGAR!' : m.meta}</div>`;
-      btn.addEventListener('click', () => {
-        if (this.busy) return;
-        if (isBugged) {
-          this.dependencies.sound.error();
-          this.setLog('Este golpe está corrompido por um Bug! Use DEBUGAR para corrigir!');
-          return;
-        }
-        m.fn();
-      });
       grid.appendChild(btn);
     });
+  }
+
+  public handleCommand(command: GbaCommand): void {
+    if (this.dependencies.state.mode !== 'battle') return;
+    if (command === 'a') {
+      if (this.qteResolve) {
+        this.qteResolve();
+        return;
+      }
+      this.executeSelectedMove();
+      return;
+    }
+
+    if (command === 'up' || command === 'down' || command === 'left' || command === 'right') {
+      this.moveSelection(command);
+    }
+  }
+
+  private moveSelection(direction: 'up' | 'down' | 'left' | 'right'): void {
+    if (this.busy) return;
+    const column = this.selectedMoveIndex % 2;
+    const row = Math.floor(this.selectedMoveIndex / 2);
+    if (direction === 'left' && column > 0) this.selectedMoveIndex--;
+    else if (direction === 'right' && column < 1) this.selectedMoveIndex++;
+    else if (direction === 'up' && row > 0) this.selectedMoveIndex -= 2;
+    else if (direction === 'down' && row < 1) this.selectedMoveIndex += 2;
+    this.renderMoves();
+  }
+
+  private executeSelectedMove(): void {
+    if (this.busy) return;
+    const move = this.getMoves()[this.selectedMoveIndex];
+    if (!move) return;
+    if (this.area === 'dev' && this.buggedMoveIdx === this.selectedMoveIndex) {
+      this.dependencies.sound.error();
+      this.setLog('Este golpe está corrompido por um Bug! Use DEBUGAR para corrigir!');
+      return;
+    }
+    move.fn();
   }
   shake(canvasId: string): void {
     const el = document.getElementById(canvasId);

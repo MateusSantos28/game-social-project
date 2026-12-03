@@ -216,7 +216,7 @@
   border: 3px solid #475569;
   border-radius: 8px;
   padding: 5px 6px;
-  cursor: pointer;
+  cursor: default;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -224,10 +224,14 @@
   text-align: left;
   transition: all 0.1s;
 }
-.move-btn:hover:not(:disabled) {
-  background: #fef9c3;
+.move-btn.selected:not(:disabled) {
   border-color: #ca8a04;
-  transform: translateY(-1px);
+  outline: 2px solid #facc15;
+  outline-offset: 1px;
+  background: #fef9c3;
+}
+.move-btn:hover:not(:disabled) {
+  background: #f8f8f0;
 }
 .move-btn:disabled {
   opacity: 0.45;

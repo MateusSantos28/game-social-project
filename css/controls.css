@@ -12,6 +12,7 @@
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  pointer-events: none;
 }
 
 .dpad {
@@ -36,6 +37,7 @@
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  pointer-events: auto;
 }
 .dpad-btn:active, .dpad-btn.pressed {
   transform: translateY(2px);
@@ -86,6 +88,7 @@
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  pointer-events: none;
 }
 .pill-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #030712; }
 
@@ -110,6 +113,7 @@
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  pointer-events: auto;
 }
 .round-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #030712; }
 

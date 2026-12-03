@@ -1,60 +1,54 @@
-import { DEV_M1_QUESTIONS, MINIGAME_DELAYS } from '../data/minigames';
+import { DEV_M1_QUESTIONS } from '../data/minigames';
 import { createMinigameLifecycle } from './lifecycle';
 import type { MinigameContext, MinigameCleanup } from './types';
 
-const TOTAL_QUESTIONS = 3;
-const MISSION_NUMBER = 1;
-
-export function runDevM1({
-  body,
-  feedback,
-  title,
-  status,
-  sound,
-  completeMission
-}: MinigameContext): MinigameCleanup {
-  title.textContent = 'DEV M1: CAÇA AOS BUGS';
-  const questions = DEV_M1_QUESTIONS;
-  const lifecycle = createMinigameLifecycle();
-  let idx = 0;
+export function runDevM1({ body, feedback, title, status, sound, completeMission, exit, onCommand }: MinigameContext): MinigameCleanup {
+  const lifecycle = createMinigameLifecycle(onCommand);
+  let round = 0;
+  let selected = 0;
 
   function render(): void {
-    lifecycle.clearListeners();
-    status.textContent = `Bug ${idx + 1}/${TOTAL_QUESTIONS}`;
-    const item = questions[idx];
-    body.innerHTML = `
-        <div class="mg-instruction">${item.q}</div>
-        <div class="mg-code-box">${item.code}</div>
-        <div class="mg-options" id="bugOpts"></div>
-      `;
-    const optsEl = body.querySelector('#bugOpts');
-    if (!optsEl) return;
-
-    item.opts.forEach(option => {
-      const button = document.createElement('button');
-      button.className = 'mg-option-btn';
-      button.textContent = option.t;
-      lifecycle.addClickListener(button, () => {
-        if (option.ok) {
-          sound.select();
-          button.classList.add('correct');
-          feedback.textContent = '✓ Bug corrigido! Código compilou!';
-          idx++;
-          lifecycle.schedule(() => {
-            feedback.textContent = '';
-            if (idx >= questions.length) completeMission(MISSION_NUMBER);
-            else render();
-          }, MINIGAME_DELAYS.devM1Feedback);
-        } else {
-          sound.error();
-          button.classList.add('wrong');
-          feedback.textContent = '✗ Ainda há erro de compilação! Tente outra correção.';
-        }
-      });
-      optsEl.appendChild(button);
+    const question = DEV_M1_QUESTIONS[round];
+    selected = 0;
+    status.textContent = `QUESTÃO ${round + 1}/3`;
+    body.innerHTML = `<div class="mg-instruction">Complete a lacuna:</div><pre class="mg-code-box">${question.code}</pre><div class="mg-options" id="bugOpts"></div>`;
+    const list = body.querySelector<HTMLElement>('#bugOpts');
+    if (!list) return;
+    question.options.forEach((option, index) => {
+      const cell = document.createElement('div');
+      cell.className = `mg-option-btn${index === selected ? ' selected' : ''}`;
+      cell.textContent = option;
+      list.appendChild(cell);
     });
   }
 
+  function selectOption(step: number): void {
+    const length = DEV_M1_QUESTIONS[round].options.length;
+    selected = (selected + step + length) % length;
+    body.querySelectorAll<HTMLElement>('.mg-option-btn').forEach((item, index) => {
+      item.classList.toggle('selected', index === selected);
+    });
+  }
+
+  lifecycle.onCommand(command => {
+    if (command === 'b') return exit();
+    if (command === 'up') selectOption(-1);
+    else if (command === 'down') selectOption(1);
+    else if (command === 'a') {
+      if (selected !== DEV_M1_QUESTIONS[round].answer) {
+        sound.beep();
+        feedback.textContent = 'Ainda não. Revise a lacuna e tente outra resposta.';
+        return;
+      }
+      sound.select();
+      feedback.textContent = '✓ Código correto!';
+      round++;
+      if (round === DEV_M1_QUESTIONS.length) completeMission(1);
+      else render();
+    }
+  });
+
+  title.textContent = 'DEV M1: QUIZ DE CÓDIGO';
   render();
   return lifecycle.cleanup;
 }

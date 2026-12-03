@@ -68,7 +68,7 @@ function DoomOverlay() {
           borderTop: '1px solid #3f3f46'
         }}
       >
-        PC: SETAS MOVER • CTRL ATIRAR • ESPAÇO ABRIR PORTAS • ESC SAIR | CELULAR: D-PAD + A (TIRO)
+        USE AS SETAS PARA MOVER • A ATIRA / ABRE PORTAS • B SAI
       </div>
     </div>
   );

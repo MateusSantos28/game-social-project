@@ -10,6 +10,7 @@ export type GameMode =
   | 'doom';
 
 export type Direction = 'up' | 'down' | 'left' | 'right';
+export type GbaCommand = Direction | 'a' | 'b';
 
 export interface RenderedCharacter {
   id: string;

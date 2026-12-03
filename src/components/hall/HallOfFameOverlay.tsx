@@ -23,6 +23,7 @@ export function HallOfFameOverlay() {
         Você conquistou as 4 Insígnias, venceu todos os chefes e assinou seu
         contrato! Bem-vindo ao curso de Desenvolvimento de Sistemas!
       </div>
+      <div className="blink-text">PRESSIONE A PARA JOGAR NOVAMENTE</div>
       <div
         style={{
           display: 'flex',

@@ -22,17 +22,17 @@ export function TitleScreen() {
         }}
       >
         <button
-          className="btn-pixel blue"
+          className="btn-pixel blue title-action"
           id="btnContinueGame"
           style={{ display: 'none' }}
         >
           ▶ CONTINUAR JORNADA
         </button>
-        <button className="btn-pixel" id="btnStartGame">
+        <button className="btn-pixel title-action" id="btnStartGame">
           ▶ INICIAR JORNADA
         </button>
       </div>
-      <div className="blink-text">PRESSIONE ENTER OU CLIQUE PARA COMEÇAR</div>
+      <div className="blink-text">USE AS SETAS E O BOTÃO A PARA ESCOLHER</div>
     </div>
   );
 }

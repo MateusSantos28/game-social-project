@@ -15,7 +15,8 @@ import type {
   CastInfo,
   CourseAreaKey,
   AreaInfo,
-  Direction
+  Direction,
+  GbaCommand
 } from './types/game';
 
 import {
@@ -365,6 +366,8 @@ export function initializeGame(): void {
       title,
       status,
       sound: Sound,
+      onCommand: (listener: (command: GbaCommand) => void) => Input.onCommand(listener),
+      exit: closeMinigame,
       completeMission: (missionNumber: 1 | 2) => completeMission('dev', missionNumber)
     };
     const manutContext = {
@@ -555,21 +558,13 @@ export function initializeGame(): void {
     uiController.showTitleScreen();
     const btnCont = getElement('btnContinueGame');
     if (btnCont) btnCont.style.display = Storage.hasSave() ? 'inline-block' : 'none';
+    uiController.updateTitleSelection();
     updateHUD();
   }
 
   const Input = new InputSystem({
     getMode: () => state.mode,
-    startCharacterSelection: openCharSelectFromTitle,
-    selectCharacter: selectCharCard,
-    confirmCharacter: confirmCharacterAndStart,
-    cancelCharacterSelection: () => uiController.cancelCharacterSelection(),
-    interact,
-    closeMinigame,
-    stopDoom: () => DoomGame.stop(),
-    shootDoom: () => DoomGame.shoot(),
-    sendDoomKey: (keyCode, pressed) => DoomGame.sendKey(keyCode, pressed),
-    playBeep: () => Sound.beep()
+    sendDoomKey: (keyCode, pressed) => DoomGame.sendKey(keyCode, pressed)
   });
 
   const DoomGame = new DoomSystem({
@@ -596,60 +591,7 @@ export function initializeGame(): void {
     save: () => Storage.save()
   });
 
-  const eventCleanups: (() => void)[] = [];
-  const addClick = (id: string, handler: () => void): void => {
-    const element = getElement(id);
-    const listener: EventListener = () => handler();
-    element.addEventListener('click', listener);
-    eventCleanups.push(() => element.removeEventListener('click', listener));
-  };
-
-  // Botões GBA e UI
-  addClick('btnStartGame', openCharSelectFromTitle);
-  addClick('cardSelectBryan', () => selectCharCard('bryan'));
-  addClick('cardSelectHelena', () => selectCharCard('helena'));
-  addClick('btnConfirmChar', confirmCharacterAndStart);
-  addClick('dialogueOverlay', () => Dialogue.nextLine());
-  addClick('mgExitBtn', closeMinigame);
-  addClick('btnExitDoom', () => { void DoomGame.stop(); });
-  addClick('btnQteStop', () => { if (Battle.qteResolve) Battle.qteResolve(); });
-  addClick('btnBurrito', () => { if (state.mode === 'explore') consumeBurrito(); });
-
-  addClick('btnA', () => {
-    if (state.mode === 'title') openCharSelectFromTitle();
-    else if (state.mode === 'charSelect') confirmCharacterAndStart();
-    else if (state.mode === 'doom') DoomGame.shoot();
-    else interact();
-  });
-  addClick('btnB', () => {
-    if (state.mode === 'doom') void DoomGame.stop();
-    else if (state.mode === 'charSelect') {
-      uiController.cancelCharacterSelection();
-    } else if (state.mode === 'minigame') closeMinigame();
-    else if (state.mode === 'dialogue') Dialogue.nextLine();
-  });
-  addClick('btnGuide', () => {
-    if (state.mode === 'explore') talkToGuide();
-  });
-
-  addClick('btnAudio', () => {
-    Sound.enabled = !Sound.enabled;
-    getElement('btnAudio').textContent = Sound.enabled ? '🔊 SOM' : '🔇 MUDO';
-    if (Sound.enabled) {
-      Sound.beep();
-      if (state.mode === 'explore') Sound.setBgm('explore');
-      else if (state.mode === 'battle') Sound.setBgm('battle');
-    } else {
-      Sound.stopBgm();
-    }
-  });
-
-  addClick('btnSaveGame', () => {
-    Sound.select();
-    Storage.save();
-  });
-
-  addClick('btnContinueGame', () => {
+  function continueGame(): void {
     if (Storage.load()) {
       const cast = getCast();
       Sound.success();
@@ -659,14 +601,63 @@ export function initializeGame(): void {
       if (Sound.enabled) Sound.setBgm('explore');
       Dialogue.start(getContinueGameDialogue(cast));
     }
-  });
+  }
 
-  addClick('btnContinueExplore', () => {
-    Sound.beep();
-    getElement('hallOfFameOverlay').classList.remove('active');
-    state.mode = 'explore';
+  Input.onCommand(command => {
+    if (state.mode === 'title') {
+      if (command === 'a') {
+        if (uiController.getSelectedTitleButtonId() === 'btnContinueGame') continueGame();
+        else openCharSelectFromTitle();
+      } else if (command !== 'b') {
+        uiController.moveTitleSelection(command);
+      }
+      return;
+    }
+
+    if (state.mode === 'charSelect') {
+      if (command === 'left') selectCharCard('bryan');
+      else if (command === 'right') selectCharCard('helena');
+      else if (command === 'a') confirmCharacterAndStart();
+      else if (command === 'b') uiController.cancelCharacterSelection();
+      return;
+    }
+
+    if (state.mode === 'dialogue') {
+      if (command === 'a') Dialogue.nextLine();
+      else if (command === 'b') Dialogue.skipTyping();
+      return;
+    }
+
+    if (state.mode === 'battle') {
+      Battle.handleCommand(command);
+      return;
+    }
+
+    if (state.mode === 'contract') {
+      Contract.handleCommand(command);
+      return;
+    }
+
+    if (state.mode === 'doom') {
+      if (command === 'a') DoomGame.shoot();
+      else if (command === 'b') void DoomGame.stop();
+      return;
+    }
+
+    if (state.mode === 'hof') {
+      if (command === 'a') resetGame();
+      return;
+    }
+
+    if (state.mode === 'minigame') {
+      return;
+    }
+
+    if (state.mode === 'explore') {
+      if (command === 'a') interact();
+      else if (command === 'b' && state.hasBurrito) consumeBurrito();
+    }
   });
-  addClick('btnRestartGame', resetGame);
 
   /* ==========================================================================
      14. INICIALIZAÇÃO
@@ -681,6 +672,7 @@ export function initializeGame(): void {
       const btnCont = getElement('btnContinueGame');
       if (btnCont) btnCont.style.display = 'inline-block';
     }
+    uiController.updateTitleSelection();
     updateHUD();
     gameLoop();
   }
@@ -695,8 +687,6 @@ export function initializeGame(): void {
       clearTimeout(saveNoticeTimer);
       saveNoticeTimer = null;
     }
-    eventCleanups.forEach(cleanup => cleanup());
-    eventCleanups.length = 0;
     Input.destroy();
     Dialogue.destroy();
     Battle.destroy();
