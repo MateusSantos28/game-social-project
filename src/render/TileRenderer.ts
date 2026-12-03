@@ -166,36 +166,35 @@ export class TileRenderer {
       this.ctx.fillStyle = '#694c32';
       this.ctx.fillRect(x + 4, y + Math.floor(((r * 7 + c * 5) % 18) / 2) * 2, TILE - 8, 2);
     } else if (theme === 'dev') {
-      // Lab de Desenvolvimento — Piso técnico azul com grade de circuito
-      this.ctx.fillStyle = (c + r) % 2 === 0 ? '#d0dce1' : '#c4d2d8';
+      this.ctx.fillStyle = (c + r) % 2 === 0 ? '#d9e3e5' : '#dfe8e9';
       this.ctx.fillRect(x, y, TILE, TILE);
-      this.ctx.fillStyle = '#355e6f';
-      this.ctx.fillRect(x, y + 8, TILE, 2);
-      this.ctx.fillRect(x + 8, y, 2, TILE);
-      this.ctx.fillStyle = '#527e8c';
-      this.ctx.fillRect(x + 6, y + 6, 4, 4);
+      this.ctx.fillStyle = '#c9d6d9';
+      this.ctx.fillRect(x, y + TILE - 2, TILE, 2);
     } else if (theme === 'manut') {
-      // Oficina — Piso industrial de borracha antiderrapante com tachas
-      this.ctx.fillStyle = (c + r) % 2 === 0 ? '#dfc9ad' : '#d6bea0';
+      this.ctx.fillStyle = (c + r) % 2 === 0 ? '#777f82' : '#7d8587';
       this.ctx.fillRect(x, y, TILE, TILE);
-      this.ctx.fillStyle = '#c2410c';
-      this.ctx.fillRect(x + 4, y + 4, 4, 4);
-      this.ctx.fillRect(x + TILE - 8, y + TILE - 8, 4, 4);
-    } else if (theme === 'adm') {
-      // Administração — Carpete corporativo claro com trama fina
-      this.ctx.fillStyle = (c + r) % 2 === 0 ? '#e7dba8' : '#ded19b';
-      this.ctx.fillRect(x, y, TILE, TILE);
-      this.ctx.fillStyle = '#ca8a04';
-      for (let i = 4; i < TILE; i += 6) {
-        this.ctx.fillRect(x + i, y + 4, 2, TILE - 8);
+      if (c % 4 === 0) {
+        this.ctx.fillStyle = '#687174';
+        this.ctx.fillRect(x, y + TILE - 2, TILE, 2);
       }
-    } else {
-      // Central de Redes — Piso elevado datacenter com grade de ventilação
-      this.ctx.fillStyle = (c + r) % 2 === 0 ? '#d5d1dc' : '#c9c5d1';
+    } else if (theme === 'adm') {
+      const planks = ['#cda77a', '#d8b589', '#c79f73'];
+      this.ctx.fillStyle = planks[c % planks.length];
       this.ctx.fillRect(x, y, TILE, TILE);
-      this.ctx.fillStyle = '#4e4367';
-      for (let i = 6; i < TILE - 4; i += 6) {
-        this.ctx.fillRect(x + 5, y + i, TILE - 10, 2);
+      if (r % 2 === 1) {
+        this.ctx.fillStyle = '#a87d5c';
+        this.ctx.fillRect(x, y + TILE - 2, TILE, 2);
+      }
+    } else if (theme === 'redes') {
+      this.ctx.fillStyle = (c + r) % 2 === 0 ? '#293b45' : '#2d404a';
+      this.ctx.fillRect(x, y, TILE, TILE);
+      if (c % 4 === 0 && r % 3 === 0) {
+        this.ctx.fillStyle = '#40545d';
+        this.ctx.fillRect(x + 6, y + 8, 20, 2);
+        this.ctx.fillStyle = '#1c2a32';
+        this.ctx.fillRect(x + 8, y + 14, 2, 10);
+        this.ctx.fillRect(x + 14, y + 14, 2, 10);
+        this.ctx.fillRect(x + 20, y + 14, 2, 10);
       }
     }
 
@@ -246,30 +245,55 @@ export class TileRenderer {
       this.ctx.fillRect(x + 18, y + 16, 4, 6);
       this.ctx.fillRect(x + 10, y + 12, 6, 4);
     } else if (tile === 1) {
-      if (['courtyard', 'corridor', 'corridor2f', 'cafeteria', 'library'].includes(theme)) {
+      if ([
+        'courtyard', 'corridor', 'corridor2f', 'cafeteria', 'library',
+        'dev', 'manut', 'adm', 'redes'
+      ].includes(theme)) {
         // Paredes brancas da EEEP
-        this.ctx.fillStyle = '#e6e9e7';
+        const wallColors: Record<string, string> = {
+          courtyard: '#e6e9e7',
+          corridor: '#e6e9e7',
+          corridor2f: '#e6e9e7',
+          cafeteria: '#e6e9e7',
+          library: '#e6e9e7',
+          dev: '#d9e7e9',
+          manut: '#989fa0',
+          adm: '#eadcc5',
+          redes: '#344956'
+        };
+        const trimColors: Record<string, string> = {
+          courtyard: '#C82333',
+          corridor: '#C82333',
+          corridor2f: '#C82333',
+          cafeteria: '#C82333',
+          library: '#C82333',
+          dev: '#468a9a',
+          manut: '#e5a928',
+          adm: '#327b73',
+          redes: '#23a5b2'
+        };
+        this.ctx.fillStyle = wallColors[theme] ?? '#e6e9e7';
         this.ctx.fillRect(x, y, TILE, TILE);
 
         if (c === 0) {
           // Parede lateral esquerda (vertical)
-          this.ctx.fillStyle = '#c3cbca';
+          this.ctx.fillStyle = theme === 'redes' ? '#1e303b' : '#c3cbca';
           this.ctx.fillRect(x + TILE - 6, y, 6, TILE);
-          this.ctx.fillStyle = '#C82333';
+          this.ctx.fillStyle = trimColors[theme] ?? '#C82333';
           this.ctx.fillRect(x + 12, y, 4, TILE);
         } else if (c === COLS - 1) {
           // Parede lateral direita (vertical)
-          this.ctx.fillStyle = '#c3cbca';
+          this.ctx.fillStyle = theme === 'redes' ? '#1e303b' : '#c3cbca';
           this.ctx.fillRect(x, y, 6, TILE);
-          this.ctx.fillStyle = '#C82333';
+          this.ctx.fillStyle = trimColors[theme] ?? '#C82333';
           this.ctx.fillRect(x + 16, y, 4, TILE);
         } else {
           // Paredes superior e inferior (horizontal)
           this.ctx.fillStyle = '#181824';
           this.ctx.fillRect(x, y + TILE - 7, TILE, 2);
-          this.ctx.fillStyle = '#c3cbca';
+          this.ctx.fillStyle = theme === 'redes' ? '#1e303b' : '#c3cbca';
           this.ctx.fillRect(x, y + TILE - 6, TILE, 6);
-          this.ctx.fillStyle = '#C82333';
+          this.ctx.fillStyle = trimColors[theme] ?? '#C82333';
           this.ctx.fillRect(x, y + 14, TILE, 4);
         }
       } else {
@@ -282,6 +306,8 @@ export class TileRenderer {
         this.ctx.fillStyle = '#475569';
         this.ctx.fillRect(x + 2, y + 2, TILE - 4, 4);
       }
+    } else if (tile === 3 && ['dev', 'manut', 'adm', 'redes'].includes(theme)) {
+      // Os móveis sólidos das salas técnicas são desenhados pelo WorkplaceRenderer.
     } else if (tile === 3) {
       drawPixelBox(this.ctx, x + 2, y + 4, TILE - 4, TILE - 6, '#475569', '#263344');
       if (theme === 'restaurant') {
