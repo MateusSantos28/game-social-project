@@ -55,17 +55,17 @@ export function getSchoolIntroDialogue(cast: CastInfo): DialogueLine[] {
     {
       speaker: cast.heroUpper,
       char: cast.heroKey,
-      text: `Oi, ${cast.guideName}! Acabei de chegar pela rua para conhecer o curso de Desenvolvimento de Sistemas.`
+      text: `Oi, ${cast.guideName}! gostaria de conhecer o curso de Desenvolvimento de Sistemas da Jaime Alencar, pode me ajudar?.`
     },
     {
       speaker: cast.guideUpper,
       char: cast.guideKey,
-      text: 'Sou seu guia! Há quatro áreas: Dev, Manutenção, Administração e Redes.'
+      text: `Claro ${cast.heroName} ! Há quatro áreas: Dev, Manutenção, Administração e Redes.`
     },
     {
       speaker: cast.guideUpper,
       char: cast.guideKey,
-      text: 'Setas movem; A avança e confirma. B acelera a escrita.'
+      text: 'Setas movem; Spaço/A avança e confirma. B acelera a escrita.'
     },
     {
       speaker: cast.guideUpper,
@@ -322,7 +322,7 @@ export function getGuideStatusDialogue(cast: CastInfo, earned: number, names: st
     {
       speaker: cast.guideUpper,
       char: cast.guideKey,
-      text: `Oi, ${cast.heroName}! HP restaurado, como num Centro Pokémon.`
+      text: `Oi, ${cast.heroName}! HP restaurado.`
     },
     {
       speaker: cast.guideUpper,
@@ -400,7 +400,7 @@ export function getMissionIntroDialogue(area: string, mNum: number, cast: CastIn
         {
           speaker: 'MONITORA TÉRMICA',
           char: 'npc',
-          text: 'Aperte A quando o marcador cruzar a faixa verde.'
+          text: 'Aperte Espaço/botão "A" quando o marcador cruzar a faixa verde.'
         }
       ]
     },
@@ -421,7 +421,7 @@ export function getMissionIntroDialogue(area: string, mNum: number, cast: CastIn
         {
           speaker: 'MONITORA DE GESTÃO',
           char: 'npc',
-          text: 'Também auditamos planilhas para encontrar erros nas contas.'
+          text: `Nós verificamos as planilhas para encontrar erros nas contas, mas não conseguimos. Vc consegue corrigi-las por nós, ${cast.heroName}?`
         },
         {
           speaker: 'MONITORA DE GESTÃO',
@@ -656,13 +656,13 @@ export function getDialogueById(
       return [{
         speaker: 'ALUNO RAFAEL',
         char: 'npc',
-        text: 'A merenda do refeitório recupera suas energias antes das aulas práticas!'
+        text: 'A merenda da tia é a mais cruel mofi!'
       }];
     case 'student-clara':
       return [{
         speaker: 'BIBLIOTECÁRIA CLARA',
         char: 'npc',
-        text: 'A Biblioteca tem livros de Algoritmos, Computadores, Administração e Redes.'
+        text: `Olá ${cast.heroName}, bem vindo! aqui na Biblioteca temos livros de Algoritmos, Computadores, Administração e redes, fique a vontade.`
       }];
     case 'arriba-menu':
       return [{
