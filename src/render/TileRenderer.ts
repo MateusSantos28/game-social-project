@@ -493,13 +493,9 @@ export class TileRenderer {
     this.ctx.imageSmoothingEnabled = false;
 
     const wallColor = WALL_COLORS[theme] ?? '#e6e9e7';
-    const trimColor = TRIM_COLORS[theme] ?? '#C82333';
     this.ctx.fillStyle = '#181824';
-    this.ctx.fillRect(x, y, width, 6);
-    this.ctx.fillStyle = wallColor;
-    this.ctx.fillRect(x + 2, y + 2, width - 4, 2);
-    this.ctx.fillStyle = trimColor;
-    this.ctx.fillRect(x + 4, y + 6, width - 8, 2);
+    this.ctx.fillRect(x, y, width, 2);
+    this.ctx.fillRect(x, y + height - 2, width, 2);
 
     for (let step = 0; step < 3; step++) {
       this.ctx.fillStyle = step === 0 ? '#0f131d' : '#1e293b';
@@ -510,13 +506,6 @@ export class TileRenderer {
 
     const jambX = side === 'left' ? x + width - 8 : x + 2;
     drawPixelBox(this.ctx, jambX, y + 8, 6, height - 16, wallColor, '#181824');
-    this.ctx.fillStyle = trimColor;
-    this.ctx.fillRect(jambX + 2, y + 10, 2, height - 20);
-
-    this.ctx.fillStyle = '#181824';
-    this.ctx.fillRect(x + 2, y + height - 6, width - 4, 6);
-    this.ctx.fillStyle = trimColor;
-    this.ctx.fillRect(x + 4, y + height - 4, width - 8, 2);
     this.ctx.restore();
   }
 
@@ -543,7 +532,6 @@ export class TileRenderer {
   drawTransitionMat(
     c: number,
     r: number,
-    orientation: 'bottom' | 'left' | 'right',
     theme: string
   ): void {
     const x = c * TILE;
@@ -552,12 +540,7 @@ export class TileRenderer {
     this.ctx.save();
     this.ctx.imageSmoothingEnabled = false;
 
-    if (orientation === 'bottom') {
-      drawPixelMat(this.ctx, x + 4, y + 2, 24, 30, colors);
-    } else {
-      const matX = orientation === 'left' ? x + 2 : x + TILE - 14;
-      drawPixelMat(this.ctx, matX, y + 2, 12, 28, colors, 2);
-    }
+    drawPixelMat(this.ctx, x, y, TILE, TILE, colors);
 
     this.ctx.restore();
   }

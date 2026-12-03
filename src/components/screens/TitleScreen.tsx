@@ -2,7 +2,7 @@ export function TitleScreen() {
   return (
     <div className="overlay-screen active" id="titleScreen">
       <div className="title-badge">
-        DESENVOLVIMENTO DE SISTEMAS
+        DESENVOLVIMENTO DE SISTEMAS 2026
       </div>
       <div className="title-logo">
         <h1>

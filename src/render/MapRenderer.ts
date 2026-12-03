@@ -172,11 +172,11 @@ export class MapRenderer {
     if (map.theme !== 'street') {
       map.portals.forEach(portal => {
         if (portal.y === ROWS - 1) {
-          this.tileRenderer.drawTransitionMat(portal.x, ROWS - 2, 'bottom', map.theme);
+          this.tileRenderer.drawTransitionMat(portal.x, ROWS - 2, map.theme);
         } else if (portal.x === 0) {
-          this.tileRenderer.drawTransitionMat(1, portal.y, 'left', map.theme);
+          this.tileRenderer.drawTransitionMat(1, portal.y, map.theme);
         } else if (portal.x === COLS - 1) {
-          this.tileRenderer.drawTransitionMat(COLS - 2, portal.y, 'right', map.theme);
+          this.tileRenderer.drawTransitionMat(COLS - 2, portal.y, map.theme);
         }
       });
       this.tileRenderer.drawInteriorBottomEdge();
