@@ -237,12 +237,14 @@ export class TileRenderer {
         drawPixelEllipse(this.ctx, x + TILE / 2, y + 6, 3, '#facc15', '#854d0e');
       }
     } else if (tile === 2) {
-      this.ctx.fillStyle = '#4ade80';
-      this.ctx.fillRect(x, y, TILE, TILE);
       this.ctx.fillStyle = '#16a34a';
-      this.ctx.fillRect(x + 4, y + 8, 4, 6);
-      this.ctx.fillRect(x + 18, y + 18, 4, 6);
-      this.ctx.fillRect(x + 12, y + 4, 4, 6);
+      this.ctx.fillRect(x, y, TILE, TILE);
+      this.ctx.fillStyle = '#22c55e';
+      this.ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
+      this.ctx.fillStyle = '#4ade80';
+      this.ctx.fillRect(x + 4, y + 6, 4, 6);
+      this.ctx.fillRect(x + 18, y + 16, 4, 6);
+      this.ctx.fillRect(x + 10, y + 12, 6, 4);
     } else if (tile === 1) {
       if (['courtyard', 'corridor', 'corridor2f', 'cafeteria', 'library'].includes(theme)) {
         // Paredes brancas da EEEP
