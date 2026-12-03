@@ -1,4 +1,5 @@
 import { TILE } from '../constants/game';
+import type { MapSceneryId } from '../types/game';
 
 function drawPixelBox(
   ctx: CanvasRenderingContext2D,
@@ -170,6 +171,49 @@ export class SceneryRenderer {
 
   constructor(ctx: CanvasRenderingContext2D) {
     this.ctx = ctx;
+  }
+
+  drawSceneDecoration(sceneId: MapSceneryId, x: number, y: number): void {
+    this.ctx.save();
+    this.ctx.translate(x * TILE, y * TILE);
+    switch (sceneId) {
+      case 'house':
+        this.drawHouseDecorations();
+        break;
+      case 'street-facade':
+        this.drawStreetFacade();
+        break;
+      case 'street-decor':
+        this.drawStreetDecor();
+        break;
+      case 'restaurant-menu':
+        this.drawRestaurantMenu();
+        break;
+      case 'courtyard':
+        this.drawSchoolInteriorProps('courtyard');
+        break;
+      case 'corridor':
+        this.drawSchoolInteriorProps('corridor');
+        break;
+      case 'corridor2f':
+        this.drawSchoolInteriorProps('corridor2f');
+        break;
+      case 'cafeteria':
+        this.drawSchoolInteriorProps('cafeteria');
+        break;
+    }
+    this.ctx.restore();
+  }
+
+  private drawRestaurantMenu(): void {
+    const x = 4;
+    drawPixelBox(this.ctx, x, 4, 56, 22, '#78350f', '#181824');
+    this.ctx.fillStyle = '#fef3c7';
+    this.ctx.fillRect(x + 4, 8, 48, 14);
+    this.ctx.fillStyle = '#92400e';
+    this.ctx.font = '700 7px "Pixelify Sans"';
+    this.ctx.textAlign = 'center';
+    this.ctx.fillText('MENU', x + 28, 18);
   }
 
   drawHouseDecorations(): void {
@@ -984,399 +1028,6 @@ export class SceneryRenderer {
         this.ctx.fillRect(13 * TILE + 17, cy, 5, 3);
       }
     }
-    this.ctx.restore();
-  }
-
-  drawRoomDecorations(theme: string, animTick: number): void {
-    const x = 5 * TILE;
-    const y = 2;
-
-    this.ctx.save();
-
-    if (theme === 'dev') {
-      // Laboratório de Desenvolvimento — Estação Hacker / Cyberpunk estilizada com monitores e código animado
-      drawPixelBox(this.ctx, x + 2, y + 2, 156, 26, '#0f172a');
-      drawPixelBox(this.ctx, x + 4, y + 4, 152, 4, '#1e3a8a');
-      drawPixelBox(this.ctx, x + 6, y + 10, 148, 16, '#020617');
-      this.ctx.font = '700 8px "Pixelify Sans"';
-      this.ctx.fillStyle = '#38bdf8';
-      this.ctx.fillText('dev@eeep:~# npm run dev', x + 10, y + 21);
-      // LED indicador de compilação piscando
-      drawPixelEllipse(
-        this.ctx,
-        x + 144,
-        y + 18,
-        3,
-        3,
-        (animTick % 30 < 15) ? '#4ade80' : '#facc15',
-        '#14532d'
-      );
-    } else if (theme === 'manut') {
-      // Oficina de Manutenção — Painel de ferramentas estilizado com suporte metálico e chave de fenda
-      drawPixelBox(this.ctx, x + 2, y + 2, 156, 26, '#292524');
-      drawPixelBox(this.ctx, x + 5, y + 5, 150, 20, '#57534e');
-      this.ctx.fillStyle = '#f97316';
-      this.ctx.fillRect(x + 8, y + 7, 144, 3);
-      // Ferramentas detalhadas no painel
-      this.ctx.fillStyle = '#ef4444'; // Alicate
-      this.ctx.fillRect(x + 20, y + 12, 6, 10);
-      this.ctx.fillStyle = '#38bdf8'; // Chave de fenda
-      this.ctx.fillRect(x + 55, y + 11, 4, 12);
-      this.ctx.fillStyle = '#facc15'; // Chave inglesa
-      this.ctx.fillRect(x + 95, y + 12, 12, 10);
-      this.ctx.fillStyle = '#22c55e'; // Multímetro
-      this.ctx.fillRect(x + 130, y + 11, 14, 11);
-    } else if (theme === 'adm') {
-      // Administração — Quadro Kanban Executivo estilizado com post-its coloridos e sombras
-      drawPixelBox(this.ctx, x + 2, y + 2, 156, 26, '#78350f');
-      drawPixelBox(this.ctx, x + 5, y + 5, 150, 20, '#fef3c7', '#92400e');
-      this.ctx.font = '700 7px "Pixelify Sans"';
-      this.ctx.fillStyle = '#78350f';
-      this.ctx.fillText('QUADRO KANBAN — GESTÃO', x + 9, y + 12);
-      const cardColors = ['#60a5fa', '#facc15', '#4ade80'];
-      cardColors.forEach((color, index) => {
-        const cardX = x + 9 + index * 48;
-        this.ctx.fillStyle = '#334155'; // Sombra do cartão
-        this.ctx.fillRect(cardX + 1, y + 16, 38, 8);
-        this.ctx.fillStyle = color; // Cartão post-it
-        this.ctx.fillRect(cardX, y + 15, 38, 8);
-        this.ctx.fillStyle = '#0f172a';
-        this.ctx.fillRect(cardX + 4, y + 17, 22, 2);
-        this.ctx.fillRect(cardX + 4, y + 20, 28, 1);
-      });
-    } else if (theme === 'redes') {
-      // Central de Redes — Racks de servidores com LEDs de atividade piscando dinamicamente
-      drawPixelBox(this.ctx, x + 2, y + 2, 156, 26, '#1e1b4b');
-      drawPixelBox(this.ctx, x + 5, y + 5, 150, 20, '#312e81');
-      for (let rack = 0; rack < 3; rack++) {
-        const rackX = x + 10 + rack * 49;
-        drawPixelBox(this.ctx, rackX, y + 7, 42, 16, '#0f172a', '#181824');
-        this.ctx.fillStyle = '#475569';
-        this.ctx.fillRect(rackX + 3, y + 9, 36, 2);
-        this.ctx.fillRect(rackX + 3, y + 13, 36, 2);
-        this.ctx.fillRect(rackX + 3, y + 17, 36, 2);
-        // LEDs de atividade de rede animados
-        this.ctx.fillStyle = ((animTick + rack * 7) % 20 < 10) ? '#4ade80' : '#1e293b';
-        this.ctx.fillRect(rackX + 6, y + 10, 3, 1);
-        this.ctx.fillStyle = ((animTick + rack * 11) % 15 < 8) ? '#38bdf8' : '#1e293b';
-        this.ctx.fillRect(rackX + 6, y + 14, 3, 1);
-        this.ctx.fillStyle = ((animTick + rack * 5) % 25 < 12) ? '#facc15' : '#1e293b';
-        this.ctx.fillRect(rackX + 6, y + 18, 3, 1);
-      }
-    }
-
-    this.ctx.restore();
-  }
-
-  // ==========================================================================
-  // DECORAÇÃO COMPLETA DAS SALAS (cada curso com objetos temáticos no mesmo
-  // estilo pixel art do resto do jogo — sem blocos chapados, tudo estilizado).
-  // ==========================================================================
-  drawCourseRoomFurniture(theme: string, animTick: number): void {
-    this.ctx.save();
-
-    if (theme === 'dev') {
-      // ===== LAB. DESENVOLVIMENTO — programação / software =====
-      // 3 estações de trabalho com monitores de código em barras (linhas 2, 5)
-      const devDesks = [
-        { c: 3, r: 2 }, { c: 7, r: 2 }, { c: 11, r: 2 },
-        { c: 3, r: 5 }, { c: 11, r: 5 }
-      ];
-      devDesks.forEach((d, i) => {
-        const dx = d.c * TILE;
-        const dy = d.r * TILE;
-        // Mesa
-        drawPixelBox(this.ctx, dx - 2, dy + 10, TILE + 4, 16, '#1e293b');
-        // Monitor
-        drawPixelBox(this.ctx, dx + 3, dy - 6, 26, 18, '#0f172a', '#181824');
-        this.ctx.fillStyle = '#020617';
-        this.ctx.fillRect(dx + 5, dy - 4, 22, 14);
-        // Linhas de código coloridas piscando
-        const codeColors = ['#4ade80', '#38bdf8', '#facc15', '#c084fc'];
-        for (let line = 0; line < 4; line++) {
-          this.ctx.fillStyle = (animTick + i * 3 + line) % 20 < 14 ? codeColors[(line + i) % 4] : '#1e293b';
-          this.ctx.fillRect(dx + 7, dy - 2 + line * 3, 6 + ((line * 5 + i * 3) % 14), 1);
-        }
-        // Teclado
-        this.ctx.fillStyle = '#334155';
-        this.ctx.fillRect(dx + 6, dy + 14, 20, 4);
-        this.ctx.fillStyle = '#64748b';
-        for (let k = 0; k < 5; k++) this.ctx.fillRect(dx + 8 + k * 4, dy + 15, 2, 2);
-        // Cadeira
-        drawPixelBox(this.ctx, dx + 8, dy + 20, 16, 10, '#1d4ed8', '#172554');
-      });
-      // Quadro branco com diagrama de fluxo na parede
-      this.ctx.fillStyle = '#f8fafc';
-      this.ctx.fillRect(6 * TILE, 6, 3 * TILE, 18);
-      drawPixelOutline(this.ctx, 6 * TILE + 2, 8, 3 * TILE - 4, 14, '#2563eb');
-      this.ctx.fillStyle = '#38bdf8';
-      this.ctx.fillRect(6 * TILE + 8, 11, 14, 8);
-      this.ctx.fillStyle = '#4ade80';
-      this.ctx.fillRect(7 * TILE, 11, 14, 8);
-      drawPixelLine(this.ctx, 6 * TILE + 22, 15, 7 * TILE, 15, '#64748b');
-
-    } else if (theme === 'manut') {
-      // ===== OFICINA DE MANUTENÇÃO — hardware / eletrônica =====
-      // Bancadas de reparo com placas-mãe, ferro de solda e multímetros
-      const manutBenches = [{ c: 3, r: 2 }, { c: 11, r: 2 }, { c: 7, r: 5 }];
-      manutBenches.forEach(b => {
-        const bx = b.c * TILE;
-        const by = b.r * TILE;
-        // Bancada metálica
-        drawPixelBox(this.ctx, bx - 3, by + 8, TILE + 6, 18, '#57534e', '#292524');
-        this.ctx.fillStyle = '#78716c';
-        this.ctx.fillRect(bx - 1, by + 10, TILE + 2, 3);
-        // Placa-mãe verde com trilhas e chips
-        this.ctx.fillStyle = '#15803d';
-        this.ctx.fillRect(bx + 3, by + 12, 18, 12);
-        this.ctx.fillStyle = '#fbbf24';
-        this.ctx.fillRect(bx + 6, by + 14, 3, 3);
-        this.ctx.fillRect(bx + 14, by + 18, 3, 3);
-        this.ctx.fillStyle = '#0f172a';
-        this.ctx.fillRect(bx + 11, by + 14, 5, 5);
-        // Ferro de solda fumegando
-        this.ctx.fillStyle = '#f97316';
-        this.ctx.fillRect(bx + 24, by + 2, 3, 10);
-        this.ctx.fillStyle = '#94a3b8';
-        this.ctx.fillRect(bx + 24, by, 3, 3);
-        if (animTick % 20 < 10) {
-          this.ctx.fillStyle = '#cbd5e1';
-          this.ctx.fillRect(bx + 25, by - 4, 2, 3);
-        }
-        // Multímetro amarelo
-        drawPixelBox(this.ctx, bx + 24, by + 14, 6, 10, '#facc15', '#854d0e');
-        this.ctx.fillStyle = '#0f172a';
-        this.ctx.fillRect(bx + 25, by + 16, 4, 3);
-      });
-      // Painel de ferramentas na parede (chaves penduradas)
-      this.ctx.fillStyle = '#292524';
-      this.ctx.fillRect(6 * TILE, 6, 3 * TILE, 16);
-      const toolColors = ['#ef4444', '#38bdf8', '#facc15', '#22c55e', '#f97316'];
-      for (let t = 0; t < 5; t++) {
-        this.ctx.fillStyle = toolColors[t];
-        this.ctx.fillRect(6 * TILE + 8 + t * 16, 9, 4, 10);
-        this.ctx.fillStyle = '#d6d3d1';
-        this.ctx.fillRect(6 * TILE + 8 + t * 16, 8, 4, 3);
-      }
-
-    } else if (theme === 'adm') {
-      // ===== ADMINISTRAÇÃO — sala de gestão acolhedora e decorada =====
-      // Tapete central estilizado sob a área de reunião
-      this.ctx.fillStyle = '#ca8a04';
-      this.ctx.fillRect(5 * TILE, 4 * TILE, 5 * TILE, 3 * TILE);
-      drawPixelOutline(this.ctx, 5 * TILE + 6, 4 * TILE + 6, 5 * TILE - 12, 3 * TILE - 12, '#a16207');
-
-      // Mesas executivas com computador, telefone e documentos
-      const admDesks = [{ c: 3, r: 2 }, { c: 11, r: 2 }];
-      admDesks.forEach(d => {
-        const dx = d.c * TILE;
-        const dy = d.r * TILE;
-        // Mesa de madeira
-        drawPixelBox(this.ctx, dx - 3, dy + 9, TILE + 6, 17, '#92400e', '#451a03');
-        this.ctx.fillStyle = '#b45309';
-        this.ctx.fillRect(dx - 1, dy + 11, TILE + 2, 4);
-        // Monitor slim
-        drawPixelBox(this.ctx, dx + 4, dy - 4, 22, 14, '#1e293b');
-        this.ctx.fillStyle = '#38bdf8';
-        this.ctx.fillRect(dx + 6, dy - 2, 18, 10);
-        this.ctx.fillStyle = '#f8fafc';
-        this.ctx.fillRect(dx + 8, dy, 10, 2);
-        this.ctx.fillRect(dx + 8, dy + 4, 14, 2);
-        // Telefone
-        this.ctx.fillStyle = '#0f172a';
-        this.ctx.fillRect(dx + 24, dy + 13, 6, 5);
-        // Papel empilhado
-        this.ctx.fillStyle = '#fef3c7';
-        this.ctx.fillRect(dx + 1, dy + 14, 8, 6);
-        this.ctx.fillStyle = '#d97706';
-        this.ctx.fillRect(dx + 2, dy + 16, 6, 1);
-        // Cadeira executiva
-        drawPixelBox(this.ctx, dx + 8, dy + 20, 16, 11, '#1f2937');
-      });
-
-      // Sofá de espera estilizado (centro-esquerda) — reutiliza drawPixelSofa
-      this.drawPixelSofa(5.4 * TILE, 5 * TILE);
-
-      // Mesa de centro redonda de madeira com revista e xícara
-      const ctx2x = 8 * TILE;
-      const ctx2y = 5 * TILE + 6;
-      drawPixelEllipse(this.ctx, ctx2x + 16, ctx2y + 20, 18, 5, '#2b2b35');
-      drawPixelEllipse(this.ctx, ctx2x + 16, ctx2y + 14, 17, 9, '#92400e', '#451a03');
-      drawPixelEllipse(this.ctx, ctx2x + 16, ctx2y + 12, 15, 7, '#b45309', '#451a03');
-      // Revista e xícara
-      this.ctx.fillStyle = '#f472b6';
-      this.ctx.fillRect(ctx2x + 8, ctx2y + 9, 8, 6);
-      drawPixelEllipse(this.ctx, ctx2x + 23, ctx2y + 11, 3, 3, '#f8fafc', '#475569');
-
-      // Quadro de metas / gráfico de barras na parede
-      drawPixelBox(this.ctx, 6 * TILE, 5, 3 * TILE, 18, '#fef9c3', '#854d0e');
-      const barHeights = [6, 10, 8, 12];
-      barHeights.forEach((h, bi) => {
-        this.ctx.fillStyle = ['#60a5fa', '#4ade80', '#facc15', '#f97316'][bi];
-        this.ctx.fillRect(6 * TILE + 8 + bi * 20, 21 - h, 12, h);
-      });
-
-      // Estante decorativa com livros e um troféu (canto inferior direito)
-      drawPixelBox(this.ctx, 12 * TILE, 6 * TILE, 2 * TILE, 2 * TILE, '#78350f', '#451a03');
-      this.ctx.fillStyle = '#5b2b11';
-      this.ctx.fillRect(12 * TILE + 3, 6 * TILE + 3, 2 * TILE - 6, 2);
-      const shelfBooks = ['#ef4444', '#3b82f6', '#22c55e', '#facc15'];
-      shelfBooks.forEach((col, si) => {
-        this.ctx.fillStyle = col;
-        this.ctx.fillRect(12 * TILE + 5 + si * 7, 6 * TILE + 6, 5, 12);
-      });
-      // Troféu dourado
-      drawPixelEllipse(this.ctx, 13 * TILE + 8, 6 * TILE + 14, 5, 5, '#facc15', '#854d0e');
-      this.ctx.fillStyle = '#ca8a04';
-      this.ctx.fillRect(13 * TILE + 6, 6 * TILE + 18, 4, 4);
-
-      // Vaso de planta ornamental (canto inferior direito)
-      const admPlant = { x: 13 * TILE + 8, y: 7 * TILE };
-      drawPixelBox(this.ctx, admPlant.x, admPlant.y + 8, 16, 14, '#b45309', '#451a03');
-      drawPixelEllipse(this.ctx, admPlant.x + 8, admPlant.y + 2, 13, 13, '#16a34a', '#14532d');
-      drawPixelEllipse(this.ctx, admPlant.x + 8, admPlant.y - 2, 9, 9, '#22c55e', '#166534');
-      drawPixelEllipse(this.ctx, admPlant.x + 5, admPlant.y - 4, 5, 5, '#4ade80', '#166534');
-
-    } else if (theme === 'redes') {
-      // ===== CENTRAL DE REDES — infraestrutura / conectividade =====
-      // Racks de servidores altos, patch panels e switch com cabos
-      const racks = [{ c: 3, r: 2 }, { c: 7, r: 2 }, { c: 11, r: 2 }];
-      racks.forEach((rk, i) => {
-        const rx = rk.c * TILE;
-        const ry = rk.r * TILE;
-        // Rack/torre de servidor
-        drawPixelBox(this.ctx, rx, ry - 8, TILE, 34, '#0f172a');
-        this.ctx.fillStyle = '#1e293b';
-        this.ctx.fillRect(rx + 2, ry - 6, TILE - 4, 30);
-        // 4 unidades de servidor com LEDs
-        for (let u = 0; u < 4; u++) {
-          this.ctx.fillStyle = '#0f172a';
-          this.ctx.fillRect(rx + 4, ry - 4 + u * 7, TILE - 8, 5);
-          this.ctx.fillStyle = (animTick + i * 5 + u * 3) % 16 < 8 ? '#4ade80' : '#1e293b';
-          this.ctx.fillRect(rx + 6, ry - 3 + u * 7, 2, 2);
-          this.ctx.fillStyle = (animTick + i * 7 + u) % 20 < 10 ? '#38bdf8' : '#1e293b';
-          this.ctx.fillRect(rx + 10, ry - 3 + u * 7, 2, 2);
-        }
-      });
-      // Patch panel com cabos coloridos na parede
-      this.ctx.fillStyle = '#312e81';
-      this.ctx.fillRect(6 * TILE, 5, 3 * TILE, 16);
-      const cableColors = ['#ef4444', '#22c55e', '#38bdf8', '#facc15', '#a855f7', '#f97316'];
-      for (let cb = 0; cb < 6; cb++) {
-        this.ctx.fillStyle = cableColors[cb];
-        this.ctx.fillRect(6 * TILE + 6 + cb * 14, 8, 3, 10);
-        this.ctx.fillStyle = '#cbd5e1';
-        this.ctx.fillRect(6 * TILE + 5 + cb * 14, 7, 5, 2);
-      }
-      // Roteador Wi-Fi com ondas de sinal animadas
-      const rwx = 7 * TILE + 6;
-      const rwy = 6 * TILE;
-      drawPixelBox(this.ctx, rwx, rwy, 20, 8, '#1e293b');
-      this.ctx.fillStyle = '#4ade80';
-      this.ctx.fillRect(rwx + 3, rwy + 2, 2, 2);
-      if (animTick % 30 < 20) {
-        drawPixelLine(this.ctx, rwx + 6, rwy - 2, rwx + 10, rwy - 6, '#4ade80');
-        drawPixelLine(this.ctx, rwx + 10, rwy - 6, rwx + 14, rwy - 2, '#4ade80');
-        if (animTick % 10 >= 5) {
-          drawPixelLine(this.ctx, rwx + 2, rwy - 2, rwx + 10, rwy - 10, '#22c55e');
-          drawPixelLine(this.ctx, rwx + 10, rwy - 10, rwx + 18, rwy - 2, '#22c55e');
-        }
-      }
-    }
-
-    this.ctx.restore();
-  }
-
-  drawPixelSofa(x: number, y: number): void {
-    this.ctx.save();
-    this.ctx.translate(x, y);
-
-    this.ctx.fillStyle = '#181824';
-    this.ctx.fillRect(4, 28, 56, 4);
-    this.ctx.fillRect(8, 31, 48, 2);
-
-    this.ctx.fillStyle = '#3b1d11';
-    this.ctx.fillRect(4, 27, 4, 3);
-    this.ctx.fillRect(30, 27, 4, 3);
-    this.ctx.fillRect(56, 27, 4, 3);
-
-    this.ctx.fillStyle = '#2b0b12';
-    this.ctx.fillRect(2, 4, 60, 24);
-
-    this.ctx.fillStyle = '#7f1d1d';
-    this.ctx.fillRect(4, 5, 56, 12);
-
-    this.ctx.fillStyle = '#b91c1c';
-    this.ctx.fillRect(5, 6, 26, 10);
-    this.ctx.fillStyle = '#ef4444';
-    this.ctx.fillRect(6, 6, 24, 2);
-    this.ctx.fillStyle = '#fca5a5';
-    this.ctx.fillRect(8, 6, 10, 1);
-    this.ctx.fillStyle = '#450a0a';
-    this.ctx.fillRect(11, 10, 3, 3);
-    this.ctx.fillRect(21, 10, 3, 3);
-    this.ctx.fillStyle = '#fee2e2';
-    this.ctx.fillRect(12, 10, 1, 1);
-    this.ctx.fillRect(22, 10, 1, 1);
-
-    this.ctx.fillStyle = '#b91c1c';
-    this.ctx.fillRect(33, 6, 26, 10);
-    this.ctx.fillStyle = '#ef4444';
-    this.ctx.fillRect(34, 6, 24, 2);
-    this.ctx.fillStyle = '#fca5a5';
-    this.ctx.fillRect(36, 6, 10, 1);
-    this.ctx.fillStyle = '#450a0a';
-    this.ctx.fillRect(39, 10, 3, 3);
-    this.ctx.fillRect(49, 10, 3, 3);
-    this.ctx.fillStyle = '#fee2e2';
-    this.ctx.fillRect(40, 10, 1, 1);
-    this.ctx.fillRect(50, 10, 1, 1);
-
-    this.ctx.fillStyle = '#2b0b12';
-    this.ctx.fillRect(31, 5, 2, 12);
-
-    this.ctx.fillStyle = '#450a0a';
-    this.ctx.fillRect(4, 16, 56, 2);
-
-    this.ctx.fillStyle = '#dc2626';
-    this.ctx.fillRect(5, 18, 26, 9);
-    this.ctx.fillStyle = '#f87171';
-    this.ctx.fillRect(7, 18, 22, 1);
-    this.ctx.fillStyle = '#991b1b';
-    this.ctx.fillRect(5, 25, 26, 2);
-
-    this.ctx.fillStyle = '#dc2626';
-    this.ctx.fillRect(33, 18, 26, 9);
-    this.ctx.fillStyle = '#f87171';
-    this.ctx.fillRect(35, 18, 22, 1);
-    this.ctx.fillStyle = '#991b1b';
-    this.ctx.fillRect(33, 25, 26, 2);
-
-    this.ctx.fillStyle = '#2b0b12';
-    this.ctx.fillRect(31, 16, 2, 11);
-
-    this.ctx.fillStyle = '#2b0b12';
-    this.ctx.fillRect(1, 8, 5, 19);
-    this.ctx.fillStyle = '#991b1b';
-    this.ctx.fillRect(2, 9, 3, 17);
-    this.ctx.fillStyle = '#ef4444';
-    this.ctx.fillRect(2, 9, 3, 2);
-    this.ctx.fillStyle = '#fca5a5';
-    this.ctx.fillRect(3, 9, 1, 1);
-
-    this.ctx.fillStyle = '#2b0b12';
-    this.ctx.fillRect(58, 8, 5, 19);
-    this.ctx.fillStyle = '#991b1b';
-    this.ctx.fillRect(59, 9, 3, 17);
-
-    this.ctx.fillStyle = '#fef9c3';
-    this.ctx.fillRect(58, 10, 4, 11);
-    this.ctx.fillStyle = '#991b1b';
-    this.ctx.fillRect(58, 13, 4, 1);
-    this.ctx.fillRect(58, 17, 4, 1);
-    this.ctx.fillStyle = '#fef08a';
-    this.ctx.fillRect(59, 21, 2, 2);
-
     this.ctx.restore();
   }
 }

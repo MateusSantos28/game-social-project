@@ -37,7 +37,41 @@ const AREA_KEYS: CourseAreaKey[] = ['dev', 'manut', 'adm', 'redes'];
 const SCHOOL_MAPS = ['courtyard', 'corridor_1f', 'corridor_2f', 'cafeteria', 'library'];
 
 export class UiController {
+  private areaBannerTimeout: number | null = null;
+
   constructor(private readonly dependencies: UiControllerDependencies) {}
+
+  public showAreaBanner(areaLabel: string): void {
+    if (this.dependencies.state.mode !== 'explore') {
+      this.hideAreaBanner();
+      return;
+    }
+
+    const banner = document.getElementById('areaBanner');
+    const text = document.getElementById('areaBannerText');
+    const area = this.dependencies.areaInfo[this.dependencies.state.currentMap];
+    if (!banner || !text) throw new Error('Required area banner elements not found.');
+    if (!area) throw new Error(`Missing area information for map "${this.dependencies.state.currentMap}".`);
+
+    if (this.areaBannerTimeout !== null) window.clearTimeout(this.areaBannerTimeout);
+    text.textContent = areaLabel;
+    banner.style.setProperty('--area-banner-accent', area.color);
+    banner.setAttribute('aria-hidden', 'false');
+    banner.classList.add('is-visible');
+    this.areaBannerTimeout = window.setTimeout(() => {
+      this.hideAreaBanner();
+    }, 2200);
+  }
+
+  public syncAreaBannerMode(): void {
+    if (this.dependencies.state.mode !== 'explore' && this.areaBannerTimeout !== null) {
+      this.hideAreaBanner();
+    }
+  }
+
+  public destroy(): void {
+    this.hideAreaBanner();
+  }
 
   public countBadges(): number {
     return AREA_KEYS.filter(area => this.dependencies.state.progress[area].boss).length;
@@ -249,5 +283,17 @@ export class UiController {
 
   private isAreaKey(mapKey: string): mapKey is CourseAreaKey {
     return AREA_KEYS.some(area => area === mapKey);
+  }
+
+  private hideAreaBanner(): void {
+    if (this.areaBannerTimeout !== null) {
+      window.clearTimeout(this.areaBannerTimeout);
+      this.areaBannerTimeout = null;
+    }
+
+    const banner = document.getElementById('areaBanner');
+    if (!banner) return;
+    banner.classList.remove('is-visible');
+    banner.setAttribute('aria-hidden', 'true');
   }
 }

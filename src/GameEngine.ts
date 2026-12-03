@@ -111,6 +111,7 @@ export function initializeGame(): void {
     hasBurrito: false,
     burritoActive: false,
     contractSigned: false,
+    exclamationEmote: null,
     player: {
       x: 3 * TILE + 5,
       y: 3 * TILE + 5,
@@ -539,12 +540,9 @@ export function initializeGame(): void {
       map: MAPS_BY_NAME[state.currentMap],
       player: state.player,
       cast: getCast(),
-      progress: state.progress,
-      contractSigned: state.contractSigned,
-      hasBurrito: state.hasBurrito,
       animTick,
-      countBadges,
-      renderedCharacters: exploration.getRenderedCharacters(state.currentMap)
+      renderedCharacters: exploration.getRenderedCharacters(state.currentMap),
+      exclamationEmote: state.exclamationEmote
     });
   }
 
@@ -560,10 +558,20 @@ export function initializeGame(): void {
 
   let gameRunning = true;
 
-  function gameLoop(): void {
+  let lastFrameTime: number | null = null;
+  function gameLoop(timestamp = performance.now()): void {
     if (!gameRunning) return;
+    const elapsedMs = lastFrameTime === null ? 0 : Math.max(0, timestamp - lastFrameTime);
+    lastFrameTime = timestamp;
+    if (state.exclamationEmote) {
+      state.exclamationEmote.elapsedMs = Math.min(
+        state.exclamationEmote.durationMs,
+        state.exclamationEmote.elapsedMs + elapsedMs
+      );
+    }
     animTick++;
     updatePlayer();
+    uiController.syncAreaBannerMode();
     renderGame();
     gameLoopRafId = requestAnimationFrame(gameLoop);
   }
@@ -584,6 +592,7 @@ export function initializeGame(): void {
   }
 
   function resetGame(): void {
+    exploration.cancelEncounterAlert();
     Sound.beep();
     Sound.stopBgm();
     state.currentMap = 'house';
@@ -634,6 +643,7 @@ export function initializeGame(): void {
     startMinigame,
     startBattle: transitionToBattle,
     startDoom: () => { void DoomGame.start(); },
+    showAreaBanner: areaLabel => uiController.showAreaBanner(areaLabel),
     updateHUD,
     syncCharacterUI,
     save: () => Storage.save()
@@ -652,6 +662,8 @@ export function initializeGame(): void {
   }
 
   Input.onCommand(command => {
+    if (command === 'a' && state.exclamationEmote) return;
+
     if (state.mode === 'title') {
       if (command === 'a') {
         if (uiController.getSelectedTitleButtonId() === 'btnContinueGame') continueGame();
@@ -741,6 +753,7 @@ export function initializeGame(): void {
     Battle.destroy();
     Contract.destroy();
     exploration.destroy();
+    uiController.destroy();
     if (DoomGame.active) void DoomGame.stop();
     if (activeMinigameCleanup) {
       activeMinigameCleanup();

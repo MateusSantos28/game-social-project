@@ -1,40 +1,16 @@
-import { CANVAS_HEIGHT, CANVAS_RENDER_SCALE, CANVAS_WIDTH, COLS, ROWS, TILE } from '../constants/game';
-import type { Direction, ProgressState, RenderedCharacter } from '../types/game';
+import { CANVAS_HEIGHT, CANVAS_RENDER_SCALE, CANVAS_WIDTH, COLS, MAP_SPRITE_SIZE, ROWS, TILE } from '../constants/game';
+import type { Direction, ExclamationEmote, RenderedCharacter } from '../types/game';
 import { getCharactersForMap } from '../data/characters';
-import { getLabDecorationsForMap } from '../data/labDecorations';
-import type { WorkplacePropId } from '../types/game';
+import { getMapDecorationsForMap } from '../data/labDecorations';
 import { drawMapCharacter } from './CharacterRenderer';
 import { SceneryRenderer } from './SceneryRenderer';
-import { TileRenderer } from './TileRenderer';
+import { TileRenderer, type DoorOrientation } from './TileRenderer';
 import { WorkplaceRenderer } from './WorkplaceRenderer';
-
-interface MapRenderEntity {
-  id?: string;
-  type: string;
-  x: number;
-  y: number;
-  area?: string;
-  char?: string;
-  char2?: string;
-  mNum?: number;
-  propId?: WorkplacePropId;
-  w?: number;
-  h?: number;
-}
-
-interface MapRenderLabel {
-  text: string;
-  x: number;
-  y: number;
-  color?: string;
-  bg?: string;
-}
 
 interface MapRenderMap {
   theme: string;
   grid: number[][];
-  entities: MapRenderEntity[];
-  labels?: MapRenderLabel[];
+  portals: Array<{ x: number; y: number }>;
 }
 
 interface DoorGroup {
@@ -78,6 +54,16 @@ function getDoorGroups(grid: number[][]): DoorGroup[] {
   return groups;
 }
 
+function getDoorOrientation(map: MapRenderMap, x: number, y: number): DoorOrientation {
+  if (map.theme === 'street') return 'front';
+  const portal = map.portals.find(candidate => candidate.x === x && candidate.y === y);
+  if (!portal) return 'front';
+  if (portal.y === ROWS - 1) return 'bottom';
+  if (portal.x === 0) return 'left';
+  if (portal.x === COLS - 1) return 'right';
+  return 'front';
+}
+
 interface MapRenderPlayer {
   x: number;
   y: number;
@@ -87,30 +73,14 @@ interface MapRenderPlayer {
   frame: number;
 }
 
-interface MapRenderProgress {
-  m1: boolean;
-  m2: boolean;
-  boss: boolean;
-}
-
 interface MapRenderInput {
   mapId: string;
   map: MapRenderMap;
   player: MapRenderPlayer;
-  cast: { heroKey: string; guideKey: string; guideUpper: string };
-  progress: ProgressState;
-  contractSigned: boolean;
-  hasBurrito: boolean;
+  cast: { heroKey: string; guideKey: string };
   animTick: number;
-  countBadges: () => number;
   renderedCharacters: RenderedCharacter[];
-}
-
-function getCourseAreaProgress(progress: ProgressState, area?: string): MapRenderProgress | undefined {
-  if (area === 'dev' || area === 'manut' || area === 'adm' || area === 'redes') {
-    return progress[area];
-  }
-  return undefined;
+  exclamationEmote: ExclamationEmote | null;
 }
 
 export class MapRenderer {
@@ -132,116 +102,112 @@ export class MapRenderer {
       map,
       player,
       cast,
-      progress,
-      contractSigned,
-      hasBurrito,
       animTick,
-      countBadges,
-      renderedCharacters
+      renderedCharacters,
+      exclamationEmote
     } = input;
     this.ctx.setTransform(CANVAS_RENDER_SCALE, 0, 0, CANVAS_RENDER_SCALE, 0, 0);
     this.ctx.imageSmoothingEnabled = false;
     this.ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+    const decorations = getMapDecorationsForMap(mapId);
 
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
-        this.tileRenderer.drawTile(c, r, map.grid[r][c], map.theme, animTick);
+        this.tileRenderer.drawTile(
+          c,
+          r,
+          map.grid[r][c],
+          map.theme,
+          animTick,
+          getDoorOrientation(map, c, r)
+        );
       }
     }
 
-    getDoorGroups(map.grid)
-      .filter(group => group.columns > 1 || group.rows > 1)
-      .forEach(group => this.tileRenderer.drawWideDoor(
-        group.x * TILE,
-        group.y * TILE,
-        group.columns * TILE,
-        group.rows * TILE
-      ));
+    decorations.forEach(item => {
+      if (item.kind !== 'tile' || item.tileCode === undefined) return;
+      const width = item.w ?? 1;
+      const height = item.h ?? 1;
+      for (let row = 0; row < height; row++) {
+        for (let column = 0; column < width; column++) {
+          this.tileRenderer.drawTile(
+            item.x + column,
+            item.y + row,
+            item.tileCode,
+            map.theme,
+            animTick
+          );
+        }
+      }
+    });
+
+    getDoorGroups(map.grid).forEach(group => {
+      const orientation = getDoorOrientation(map, group.x, group.y);
+      if (orientation === 'left' || orientation === 'right') {
+        this.tileRenderer.drawSideOpening(
+          group.x * TILE,
+          group.y * TILE,
+          group.columns * TILE,
+          group.rows * TILE,
+          orientation,
+          map.theme
+        );
+      } else if (
+        orientation === 'front'
+        && (group.columns > 1 || group.rows > 1)
+      ) {
+        this.tileRenderer.drawWideDoor(
+          group.x * TILE,
+          group.y * TILE,
+          group.columns * TILE,
+          group.rows * TILE
+        );
+      }
+    });
 
     if (map.theme === 'house') {
-      this.sceneryRenderer.drawHouseDecorations();
-    } else if (map.theme === 'street') {
-      this.sceneryRenderer.drawStreetFacade();
-      this.sceneryRenderer.drawStreetDecor();
-    } else if (['courtyard', 'corridor', 'corridor2f', 'cafeteria'].includes(map.theme)) {
-      this.sceneryRenderer.drawSchoolInteriorProps(map.theme);
-    } else if (['dev', 'manut', 'adm', 'redes'].includes(map.theme)) {
-      this.workplaceRenderer.drawWallDecorations(mapId, animTick);
+      this.tileRenderer.drawPartitionOpening(8 * TILE, 5 * TILE, TILE, 2 * TILE, map.theme);
     }
+
+    if (map.theme !== 'street') {
+      map.portals.forEach(portal => {
+        if (portal.y === ROWS - 1) {
+          this.tileRenderer.drawTransitionMat(portal.x, ROWS - 2, 'bottom', map.theme);
+        } else if (portal.x === 0) {
+          this.tileRenderer.drawTransitionMat(1, portal.y, 'left', map.theme);
+        } else if (portal.x === COLS - 1) {
+          this.tileRenderer.drawTransitionMat(COLS - 2, portal.y, 'right', map.theme);
+        }
+      });
+      this.tileRenderer.drawInteriorBottomEdge();
+    }
+
+    decorations.forEach(item => {
+      if (item.kind === 'scenery' && item.sceneId) {
+        this.sceneryRenderer.drawSceneDecoration(item.sceneId, item.x, item.y);
+      }
+    });
+    this.workplaceRenderer.drawWallDecorations(mapId, animTick);
 
     const renderList: Array<{ y: number; draw: () => void }> =
       this.workplaceRenderer.getDepthItems(mapId, animTick);
-    getLabDecorationsForMap(mapId)
-      .filter(item => item.kind === 'doom-pc')
-      .forEach(item => renderList.push({
-        y: (item.y + 1) * TILE,
-        draw: () => this.drawFloatingTag(
-          item.x * TILE + 16,
-          item.y * TILE - 4,
-          '🖥️ DOOM.EXE',
-          '#991b1b',
-          '#fde047'
-        )
-      }));
     const renderedCharactersById = new Map(
       renderedCharacters.map(character => [character.id, character])
     );
-
-    map.entities.forEach(ent => {
-      if (ent.type === 'sign' || ent.type === 'poster' || ent.type === 'shower') return;
-      if (ent.type === 'prop') {
-        const propId = ent.propId;
-        if (!propId) throw new Error(`Map prop "${ent.id ?? 'unknown'}" is missing its prop ID.`);
-        const width = (ent.w ?? 1) * TILE;
-        const height = (ent.h ?? 1) * TILE;
-        renderList.push({
-          y: (ent.y + (ent.h ?? 1)) * TILE,
-          draw: () => this.workplaceRenderer.drawProp(
-            propId,
-            ent.x * TILE,
-            ent.y * TILE,
-            width,
-            height,
-            animTick
-          )
-        });
-        return;
-      }
-      if (ent.type === 'doom_pc') {
-        renderList.push({
-          y: ent.y * TILE + TILE,
-          draw: () => {
-            this.workplaceRenderer.drawDoomComputer(ent.x * TILE, ent.y * TILE, animTick);
-            this.drawFloatingTag(ent.x * TILE + 16, ent.y * TILE - 4, '🖥️ DOOM.EXE', '#991b1b', '#fde047');
-          }
-        });
-        return;
-      }
-      if (ent.type === 'sofa') {
-        renderList.push({
-          y: ent.y * TILE + 28,
-          draw: () => this.sceneryRenderer.drawPixelSofa(ent.x * TILE, ent.y * TILE)
-        });
-      }
-    });
 
     getCharactersForMap(mapId).forEach(character => {
       const rendered = renderedCharactersById.get(character.id);
       const px = rendered?.px ?? character.x * TILE;
       const py = rendered?.py ?? character.y * TILE;
-      const ex = character.x * TILE;
-      const ey = character.y * TILE;
       const interaction = character.interaction;
       if (interaction?.type === 'boss') {
         renderList.push({
           y: py + TILE,
           draw: () => {
-            drawMapCharacter(this.ctx, ex - 16, ey + TILE, character.spriteKey, 'down', 0);
-            drawMapCharacter(this.ctx, ex + 48, ey + TILE, character.spriteKey2 ?? 'npc', 'down', 0);
-            const prog = getCourseAreaProgress(progress, interaction.area);
-            if (!prog) return;
-            const tag = prog.boss ? '★ VENCIDOS' : (prog.m1 && prog.m2) ? '⚔️ DESAFIAR!' : '🔒 FAÇA 2 MISSÕES';
-            this.drawFloatingTag(ex + 16, ey - 32, tag, prog.boss ? '#16a34a' : (prog.m1 && prog.m2) ? '#dc2626' : '#475569');
+            const direction = rendered?.dir ?? 'down';
+            const frame = rendered?.frame ?? 0;
+            drawMapCharacter(this.ctx, px - 16, py + TILE, character.spriteKey, direction, frame);
+            drawMapCharacter(this.ctx, px + 48, py + TILE, character.spriteKey2 ?? 'npc', direction, frame);
           }
         });
         return;
@@ -259,25 +225,6 @@ export class MapRenderer {
             rendered?.dir ?? character.initialDir ?? 'down',
             rendered?.frame ?? 0
           );
-          if (interaction?.type === 'contract') {
-            const allDone = countBadges() === 4 && !contractSigned;
-            this.drawFloatingTag(px + 16, py - 30, allDone ? '★ CONTRATO!' : cast.guideUpper, allDone ? '#ca8a04' : '#2563eb');
-          } else if (interaction?.type === 'minigame') {
-            const areaProgress = getCourseAreaProgress(progress, interaction.area);
-            const done = interaction.missionNumber === 1
-              ? areaProgress?.m1 ?? false
-              : areaProgress?.m2 ?? false;
-            this.drawFloatingTag(
-              px + 16,
-              py - 30,
-              done ? `✓ M${interaction.missionNumber}` : `! MISSÃO ${interaction.missionNumber}`,
-              done ? '#15803d' : '#2563eb'
-            );
-          } else if (interaction?.type === 'burrito') {
-            this.drawFloatingTag(px + 16, py - 30, hasBurrito ? '🌯 DAVID' : '🌯 BURRITO GRÁTIS!', '#ea580c');
-          } else if (interaction?.type === 'healing') {
-            this.drawFloatingTag(px + 16, py - 30, '🍲 MERENDA', '#16a34a');
-          }
         }
       });
     });
@@ -297,39 +244,39 @@ export class MapRenderer {
 
     renderList.sort((a, b) => a.y - b.y);
     renderList.forEach(item => item.draw());
-
-    if (map.labels) {
-      map.labels.forEach(lbl => {
-        this.drawFloatingTag(lbl.x * TILE + 16, lbl.y * TILE, lbl.text, lbl.bg || '#0f172a', lbl.color);
-      });
-    }
+    if (exclamationEmote) this.drawExclamationEmote(exclamationEmote);
   }
 
-  drawFloatingTag(cx: number, cy: number, text: string, bg = '#0f172a', color = '#fff'): void {
-    this.ctx.save();
-    this.ctx.font = '6px "Press Start 2P"';
-    const width = Math.ceil((this.ctx.measureText(text).width + 12) / 2) * 2;
-    const height = 12;
-    const left = Math.floor((cx - width / 2) / 2) * 2;
-    const top = Math.floor((cy - 8) / 2) * 2;
+  private drawExclamationEmote(emote: ExclamationEmote): void {
+    const pop = emote.elapsedMs < 120
+      ? Math.round((Math.sin((emote.elapsedMs / 120) * Math.PI) * 6) / 2) * 2
+      : 0;
+    const spriteTop = emote.y - MAP_SPRITE_SIZE;
+    const left = Math.round((emote.x - 12) / 2) * 2;
+    const top = Math.max(4, Math.floor((spriteTop - 22 - pop) / 2) * 2);
 
-    this.fillSteppedTag(left + 2, top + 2, width, height, '#0f101a');
-    this.fillSteppedTag(left, top, width, height, '#181824');
-    this.fillSteppedTag(left + 2, top + 2, width - 4, height - 4, bg);
-    this.ctx.fillStyle = '#dbeafe';
-    this.ctx.fillRect(left + 4, top + 2, width - 8, 2);
-    this.ctx.fillStyle = color;
-    this.ctx.textAlign = 'center';
-    this.ctx.textBaseline = 'middle';
-    this.ctx.fillText(text, left + width / 2, top + height / 2);
+    this.ctx.save();
+    this.ctx.imageSmoothingEnabled = false;
+    this.ctx.fillStyle = '#181824';
+    this.ctx.fillRect(left + 4, top, 16, 2);
+    this.ctx.fillRect(left + 2, top + 2, 20, 2);
+    this.ctx.fillRect(left, top + 4, 24, 10);
+    this.ctx.fillRect(left + 2, top + 14, 20, 2);
+    this.ctx.fillRect(left + 4, top + 16, 16, 2);
+    this.ctx.fillRect(left + 8, top + 16, 8, 2);
+    this.ctx.fillRect(left + 10, top + 18, 4, 2);
+
+    this.ctx.fillStyle = '#d8d8c8';
+    this.ctx.fillRect(left + 6, top + 2, 12, 2);
+    this.ctx.fillRect(left + 4, top + 4, 16, 2);
+    this.ctx.fillStyle = '#f8f8f0';
+    this.ctx.fillRect(left + 4, top + 6, 16, 8);
+    this.ctx.fillRect(left + 6, top + 14, 12, 2);
+    this.ctx.fillRect(left + 10, top + 16, 4, 2);
+    this.ctx.fillRect(left + 12, top + 18, 2, 2);
+    this.ctx.fillStyle = '#181824';
+    this.ctx.fillRect(left + 10, top + 6, 4, 6);
+    this.ctx.fillRect(left + 10, top + 14, 4, 2);
     this.ctx.restore();
   }
-
-  private fillSteppedTag(x: number, y: number, width: number, height: number, color: string): void {
-    this.ctx.fillStyle = color;
-    this.ctx.fillRect(x + 2, y, width - 4, 2);
-    this.ctx.fillRect(x, y + 2, width, height - 4);
-    this.ctx.fillRect(x + 2, y + height - 2, width - 4, 2);
-  }
-
 }
