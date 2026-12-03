@@ -108,54 +108,76 @@ export class ExplorationSystem {
     const { state, maps } = this.dependencies;
     const map = maps[state.currentMap];
     if (!map) return true;
-    const points = [
-      { x: px + 2, y: py + 6 },
-      { x: px + state.player.w - 2, y: py + 6 },
-      { x: px + 2, y: py + state.player.h },
-      { x: px + state.player.w - 2, y: py + state.player.h }
-    ];
+    const playerBox = {
+      left: px + 2,
+      right: px + state.player.w - 2,
+      top: py + 6,
+      bottom: py + state.player.h
+    };
+    const overlaps = (box: { left: number; right: number; top: number; bottom: number }): boolean =>
+      playerBox.left < box.right
+      && playerBox.right > box.left
+      && playerBox.top < box.bottom
+      && playerBox.bottom > box.top;
+
+    if (
+      playerBox.left < 0
+      || playerBox.top < 0
+      || playerBox.right > COLS * TILE
+      || playerBox.bottom > ROWS * TILE
+    ) return true;
+
     const entities = this.getEntities(state.currentMap, map);
+    const firstColumn = Math.floor(playerBox.left / TILE);
+    const lastColumn = Math.ceil(playerBox.right / TILE) - 1;
+    const firstRow = Math.floor(playerBox.top / TILE);
+    const lastRow = Math.ceil(playerBox.bottom / TILE) - 1;
 
-    for (const point of points) {
-      const column = Math.floor(point.x / TILE);
-      const row = Math.floor(point.y / TILE);
-      if (column < 0 || column >= COLS || row < 0 || row >= ROWS) return true;
-      const tile = map.grid[row][column];
-      if (tile === 1 || tile === 3 || tile === 5 || tile === 7 || tile === 8 || tile === 10 || tile === 11) return true;
-
-      if (map.theme === 'street') {
-        const restaurantFence = [
-          { x: 132, y: 128, w: 3, h: 50 },
-          { x: 289, y: 128, w: 3, h: 50 },
-          { x: 132, y: 174, w: 58, h: 4 },
-          { x: 240, y: 174, w: 52, h: 4 }
-        ];
-        for (const box of restaurantFence) {
-          if (point.x >= box.x && point.x <= box.x + box.w && point.y >= box.y && point.y <= box.y + box.h) {
-            return true;
-          }
-        }
-      }
-
-      for (const entity of entities) {
-        if (entity.type === 'sign' || entity.type === 'poster' || entity.type === 'shower' || entity.type === 'doom_pc') continue;
-        if (entity.type === 'sofa') {
-          const sx = entity.x * TILE;
-          const sy = entity.y * TILE;
-          const sw = (entity.w || 2) * TILE;
-          const sh = (entity.h || 1) * TILE;
-          if (point.x >= sx && point.x <= sx + sw && point.y >= sy + 6 && point.y <= sy + sh + 2) {
-            return true;
-          }
-          continue;
-        }
-        const ex = entity.x * TILE;
-        const ey = entity.y * TILE;
-        if (point.x > ex + 3 && point.x < ex + TILE - 3 && point.y > ey + 4 && point.y < ey + TILE - 2) {
-          return true;
-        }
+    for (let row = firstRow; row <= lastRow; row++) {
+      for (let column = firstColumn; column <= lastColumn; column++) {
+        const tile = map.grid[row][column];
+        if (
+          tile === 1 || tile === 3 || tile === 5 || tile === 7
+          || tile === 8 || tile === 10 || tile === 11
+          || (map.theme === 'corridor2f' && tile === 6)
+        ) return true;
       }
     }
+
+    if (map.theme === 'street') {
+      const restaurantFence = [
+        { x: 132, y: 128, w: 3, h: 50 },
+        { x: 289, y: 128, w: 3, h: 50 },
+        { x: 132, y: 174, w: 58, h: 4 },
+        { x: 240, y: 174, w: 52, h: 4 }
+      ];
+      for (const box of restaurantFence) {
+        if (overlaps({
+          left: box.x,
+          right: box.x + box.w,
+          top: box.y,
+          bottom: box.y + box.h
+        })) return true;
+      }
+    }
+
+    for (const entity of entities) {
+      const ex = entity.x * TILE;
+      const ey = entity.y * TILE;
+      const width = (entity.w || (entity.type === 'sofa' ? 2 : 1)) * TILE;
+      const height = (entity.h || 1) * TILE;
+      const insetX = entity.type === 'sofa' ? 0 : 4;
+      const insetBottom = entity.type === 'sofa' ? -2 : 2;
+      if (overlaps({
+        left: ex + insetX,
+        right: ex + width - insetX,
+        top: ey + 6,
+        bottom: ey + height - insetBottom
+      })) {
+        return true;
+      }
+    }
+
     return false;
   }
 
