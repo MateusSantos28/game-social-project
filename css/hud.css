@@ -101,6 +101,12 @@
   white-space: nowrap;
 }
 
+#btnSaveGame,
+#btnAudio {
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
 .hud-btn:hover { background: #475569; }
 .hud-btn:active { transform: translateY(2px); }
 
