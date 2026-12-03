@@ -200,18 +200,8 @@ export const MAP_DECORATIONS: MapDecorationItem[] = [
   { id: 'corridor1f-stair', mapId: 'corridor_1f', kind: 'scenery', layer: 'wall', x: 0, y: 0, sceneId: 'corridor' },
   { id: 'c1_lockers', mapId: 'corridor_1f', kind: 'interaction', layer: 'wall', x: 2, y: 1, interactionType: 'sign', title: 'ARMÁRIOS & EXTINTOR', text: 'Fileira de armários escolares (lockers) cinzas e extintor de incêndio na parede branca com faixa vermelha.' },
 
-  { id: 'corridor2f-lockers-west', mapId: 'corridor_2f', kind: 'tile', layer: 'floor', x: 1, y: 1, w: 3, tileCode: 3, solid: true },
-  { id: 'corridor2f-poster-left', mapId: 'corridor_2f', kind: 'tile', layer: 'floor', x: 6, y: 1, tileCode: 5, solid: true },
-  { id: 'corridor2f-poster-right', mapId: 'corridor_2f', kind: 'tile', layer: 'floor', x: 8, y: 1, tileCode: 5, solid: true },
   { id: 'corridor2f-lockers-east', mapId: 'corridor_2f', kind: 'tile', layer: 'floor', x: 11, y: 1, w: 3, tileCode: 3, solid: true },
-  { id: 'corridor2f-rail-collider-2', mapId: 'corridor_2f', kind: 'tile', layer: 'floor', x: 5, y: 5, tileCode: 7, solid: true },
-  { id: 'corridor2f-rail-collider-3', mapId: 'corridor_2f', kind: 'tile', layer: 'floor', x: 9, y: 5, tileCode: 7, solid: true },
-  { id: 'corridor2f-rail-collider-4', mapId: 'corridor_2f', kind: 'tile', layer: 'floor', x: 13, y: 5, tileCode: 7, solid: true },
-  { id: 'corridor2f-left-railing', mapId: 'corridor_2f', kind: 'tile', layer: 'floor', x: 1, y: 6, w: 4, tileCode: 6, solid: true },
-  { id: 'corridor2f-right-railing', mapId: 'corridor_2f', kind: 'tile', layer: 'floor', x: 10, y: 6, w: 4, tileCode: 6, solid: true },
-  { id: 'corridor2f-scenery', mapId: 'corridor_2f', kind: 'scenery', layer: 'wall', x: 0, y: 0, sceneId: 'corridor2f' },
   { id: 'c2_mural1', mapId: 'corridor_2f', kind: 'interaction', layer: 'wall', x: 6, y: 1, interactionType: 'sign', title: 'MURAL DE PROJETOS DS', text: 'Exposição dos projetos integradores em React, TypeScript, Banco de Dados e Redes criados pelos alunos do 3º ano.' },
-  { id: 'c2_mural2', mapId: 'corridor_2f', kind: 'interaction', layer: 'wall', x: 8, y: 1, interactionType: 'sign', title: 'PASSARELA SUPERIOR', text: 'Corrimão tubular pintado de vermelho intenso com vista panorâmica para as palmeiras do pátio central.' },
 
   { id: 'library-rules-board-dialogue', mapId: 'library', kind: 'interaction', layer: 'wall', x: 6, y: 0, interactionType: 'sign', title: 'REGRAS DA BIBLIOTECA', text: 'Silêncio, cuidado com os livros e bons estudos!' },
   { id: 'book_clean_code', mapId: 'library', kind: 'interaction', layer: 'floor', x: 5, y: 3, interactionType: 'sign', title: 'ESTANTE DE COMPUTAÇÃO', text: 'Livros em destaque: "Código Limpo", "Redes de Computadores" e "Sistemas Operacionais Modernos".' }
