@@ -955,32 +955,6 @@ export class SceneryRenderer {
       this.ctx.fillRect(9 * TILE - 3, 0, 3, TILE);
       this.ctx.fillRect(7 * TILE + 14, 0, 3, TILE);
     } else if (theme === 'corridor2f') {
-      // ===== 2º ANDAR — Passarela superior estilizada e decorada =====
-      // Guarda-corpos tubulares vermelhos com reflexo e postes
-      this.ctx.fillStyle = '#991b1b';
-      this.ctx.fillRect(1 * TILE, 6 * TILE + 6, 4 * TILE, 6);
-      this.ctx.fillRect(10 * TILE, 6 * TILE + 6, 4 * TILE, 6);
-      this.ctx.fillStyle = '#ef4444';
-      this.ctx.fillRect(1 * TILE, 6 * TILE + 6, 4 * TILE, 2);
-      this.ctx.fillRect(10 * TILE, 6 * TILE + 6, 4 * TILE, 2);
-      // Postes do corrimão
-      this.ctx.fillStyle = '#7f1d1d';
-      for (let px = 1 * TILE; px <= 5 * TILE; px += TILE) {
-        this.ctx.fillRect(px, 6 * TILE + 4, 3, 12);
-        this.ctx.fillRect(10 * TILE + (px - 1 * TILE), 6 * TILE + 4, 3, 12);
-      }
-      // Vão aberto mostrando o pátio central lá embaixo (parapeito branco)
-      this.ctx.fillStyle = '#e2e8f0';
-      this.ctx.fillRect(1 * TILE, 7 * TILE, 4 * TILE, 2 * TILE);
-      this.ctx.fillRect(10 * TILE, 7 * TILE, 4 * TILE, 2 * TILE);
-      this.ctx.fillStyle = '#f8fafc';
-      this.ctx.fillRect(1 * TILE, 7 * TILE, 4 * TILE, 4);
-      this.ctx.fillRect(10 * TILE, 7 * TILE, 4 * TILE, 4);
-      // Palmeiras do pátio vistas lá embaixo
-      drawPixelEllipse(this.ctx, 3 * TILE, 8 * TILE, 14, 14, '#22c55e', '#14532d');
-      drawPixelEllipse(this.ctx, 12 * TILE, 8 * TILE, 14, 14, '#22c55e', '#14532d');
-      drawPixelEllipse(this.ctx, 3 * TILE, 8 * TILE - 2, 9, 9, '#4ade80', '#166534');
-      drawPixelEllipse(this.ctx, 12 * TILE, 8 * TILE - 2, 9, 9, '#4ade80', '#166534');
       // Mural de projetos integradores DS (parede superior central)
       drawPixelBox(this.ctx, 6 * TILE, 4, 3 * TILE, 22, '#78350f', '#181824');
       this.ctx.fillStyle = '#fef3c7';
@@ -993,25 +967,6 @@ export class SceneryRenderer {
         this.ctx.fillRect(6 * TILE + 8 + p * 22, 11, 12, 2);
         this.ctx.fillRect(6 * TILE + 8 + p * 22, 15, 9, 2);
       }
-      // Vasos de plantas decorativos nos cantos da passarela
-      const vases2f = [{ x: 1 * TILE + 4, y: 5 * TILE }, { x: 13 * TILE + 4, y: 5 * TILE }];
-      vases2f.forEach(v => {
-        drawPixelBox(this.ctx, v.x, v.y + 6, 14, 12, '#b45309', '#78350f');
-        drawPixelEllipse(this.ctx, v.x + 7, v.y + 2, 9, 9, '#16a34a', '#14532d');
-        drawPixelEllipse(this.ctx, v.x + 5, v.y, 5, 5, '#4ade80', '#166534');
-      });
-      // Lixeiras de coleta seletiva na passarela
-      const bins = [{ x: 5 * TILE, color: '#2563eb' }, { x: 9 * TILE, color: '#dc2626' }];
-      bins.forEach(b => {
-        this.ctx.fillStyle = '#1e293b';
-        this.ctx.fillRect(b.x, 5 * TILE + 4, 12, 14);
-        this.ctx.fillStyle = b.color;
-        this.ctx.fillRect(b.x + 1, 5 * TILE + 5, 10, 11);
-        this.ctx.fillStyle = '#0f172a';
-        this.ctx.fillRect(b.x + 2, 5 * TILE + 3, 8, 2);
-        this.ctx.fillStyle = '#ffffff';
-        this.ctx.fillRect(b.x + 3, 5 * TILE + 8, 6, 2);
-      });
     } else if (theme === 'cafeteria') {
       // Estrutura metálica verde-escura no teto + cobogós brancos ao fundo
       this.ctx.fillStyle = '#1E7E34';
