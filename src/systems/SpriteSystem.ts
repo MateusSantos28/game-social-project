@@ -12,10 +12,10 @@ type SpriteEntry =
     }
   | { status: 'missing' };
 
-const PLAYER_SPRITES = new Set(['bryan', 'helena']);
-const PLAYER_FRAME_COLUMNS = 4;
-const PLAYER_FRAME_ROWS = 4;
-const PLAYER_ROWS: Record<Direction, number> = {
+const SHEET_SPRITES = new Set(['bryan', 'helena', 'npc1', 'npc2', 'npc3', 'npc4']);
+const FRAME_COLUMNS = 4;
+const FRAME_ROWS = 4;
+const SPRITE_ROWS: Record<Direction, number> = {
   down: 0,
   left: 1,
   right: 2,
@@ -42,7 +42,7 @@ export class SpriteSystem {
     const entry = this.getOrLoad(spriteKey);
     if (entry.status !== 'loaded') return false;
 
-    const isPlayer = PLAYER_SPRITES.has(spriteKey);
+    const isSheetSprite = SHEET_SPRITES.has(spriteKey);
     const { image } = entry;
     const scale = this.getMapScale(entry.sourceWidth, entry.sourceHeight);
     const destinationWidth = entry.sourceWidth * scale;
@@ -56,11 +56,10 @@ export class SpriteSystem {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.imageSmoothingEnabled = false;
 
-      if (isPlayer) {
+    if (isSheetSprite) {
       const sourceColumn =
-        ((Math.trunc(frame) % PLAYER_FRAME_COLUMNS) + PLAYER_FRAME_COLUMNS) %
-        PLAYER_FRAME_COLUMNS;
-      const sourceRow = PLAYER_ROWS[dir];
+        ((Math.trunc(frame) % FRAME_COLUMNS) + FRAME_COLUMNS) % FRAME_COLUMNS;
+      const sourceRow = SPRITE_ROWS[dir];
       ctx.drawImage(
         image,
         sourceColumn * entry.sourceWidth,
@@ -90,7 +89,7 @@ export class SpriteSystem {
     const entry = this.getOrLoad(spriteKey);
     if (entry.status !== 'loaded') return false;
 
-    const isPlayer = PLAYER_SPRITES.has(spriteKey);
+    const isSheetSprite = SHEET_SPRITES.has(spriteKey);
     const sourceWidth = entry.sourceWidth;
     const sourceHeight = entry.sourceHeight;
     const scale = Math.min(3, Math.floor(maxWidth / sourceWidth), Math.floor(maxHeight / sourceHeight));
@@ -103,7 +102,7 @@ export class SpriteSystem {
 
     ctx.save();
     ctx.imageSmoothingEnabled = false;
-    if (isPlayer) {
+    if (isSheetSprite) {
       ctx.drawImage(
         entry.image,
         0,
@@ -141,9 +140,9 @@ export class SpriteSystem {
     const entry: SpriteEntry = { status: 'loading', image };
     this.cache.set(spriteKey, entry);
     image.onload = () => {
-      const isPlayer = PLAYER_SPRITES.has(spriteKey);
-      const sourceWidth = isPlayer ? image.naturalWidth / PLAYER_FRAME_COLUMNS : image.naturalWidth;
-      const sourceHeight = isPlayer ? image.naturalHeight / PLAYER_FRAME_ROWS : image.naturalHeight;
+      const isSheetSprite = SHEET_SPRITES.has(spriteKey);
+      const sourceWidth = isSheetSprite ? image.naturalWidth / FRAME_COLUMNS : image.naturalWidth;
+      const sourceHeight = isSheetSprite ? image.naturalHeight / FRAME_ROWS : image.naturalHeight;
       const bottomOpaqueRow = this.findBottomOpaqueRow(
         image,
         0,

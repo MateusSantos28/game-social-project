@@ -1,5 +1,5 @@
 import { CANVAS_HEIGHT, CANVAS_RENDER_SCALE, CANVAS_WIDTH, COLS, ROWS, TILE } from '../constants/game';
-import type { Direction, ProgressState } from '../types/game';
+import type { Direction, ProgressState, RenderedCharacter } from '../types/game';
 import { getCharactersForMap } from '../data/characters';
 import { drawMapCharacter } from './CharacterRenderer';
 import { SceneryRenderer } from './SceneryRenderer';
@@ -96,6 +96,7 @@ interface MapRenderInput {
   hasBurrito: boolean;
   animTick: number;
   countBadges: () => number;
+  renderedCharacters: RenderedCharacter[];
 }
 
 function getCourseAreaProgress(progress: ProgressState, area?: string): MapRenderProgress | undefined {
@@ -117,7 +118,18 @@ export class MapRenderer {
   }
 
   renderGame(input: MapRenderInput): void {
-    const { mapId, map, player, cast, progress, contractSigned, hasBurrito, animTick, countBadges } = input;
+    const {
+      mapId,
+      map,
+      player,
+      cast,
+      progress,
+      contractSigned,
+      hasBurrito,
+      animTick,
+      countBadges,
+      renderedCharacters
+    } = input;
     this.ctx.setTransform(CANVAS_RENDER_SCALE, 0, 0, CANVAS_RENDER_SCALE, 0, 0);
     this.ctx.imageSmoothingEnabled = false;
     this.ctx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
@@ -150,6 +162,9 @@ export class MapRenderer {
     }
 
     const renderList: Array<{ y: number; draw: () => void }> = [];
+    const renderedCharactersById = new Map(
+      renderedCharacters.map(character => [character.id, character])
+    );
 
     map.entities.forEach(ent => {
       if (ent.type === 'sign' || ent.type === 'poster' || ent.type === 'shower') return;
@@ -174,12 +189,15 @@ export class MapRenderer {
     });
 
     getCharactersForMap(mapId).forEach(character => {
+      const rendered = renderedCharactersById.get(character.id);
+      const px = rendered?.px ?? character.x * TILE;
+      const py = rendered?.py ?? character.y * TILE;
       const ex = character.x * TILE;
       const ey = character.y * TILE;
       const interaction = character.interaction;
       if (interaction?.type === 'boss') {
         renderList.push({
-          y: ey + TILE,
+          y: py + TILE,
           draw: () => {
             drawMapCharacter(this.ctx, ex - 16, ey + TILE, character.spriteKey, 'down', 0);
             drawMapCharacter(this.ctx, ex + 48, ey + TILE, character.spriteKey2 ?? 'npc', 'down', 0);
@@ -194,27 +212,34 @@ export class MapRenderer {
 
       const spriteKey = interaction?.type === 'contract' ? cast.guideKey : character.spriteKey;
       renderList.push({
-        y: ey + TILE,
+        y: py + TILE,
         draw: () => {
-          drawMapCharacter(this.ctx, ex + TILE / 2, ey + TILE, spriteKey, 'down', 0);
+          drawMapCharacter(
+            this.ctx,
+            px + TILE / 2,
+            py + TILE,
+            spriteKey,
+            rendered?.dir ?? character.initialDir ?? 'down',
+            rendered?.frame ?? 0
+          );
           if (interaction?.type === 'contract') {
             const allDone = countBadges() === 4 && !contractSigned;
-            this.drawFloatingTag(ex + 16, ey - 30, allDone ? '★ CONTRATO!' : cast.guideUpper, allDone ? '#ca8a04' : '#2563eb');
+            this.drawFloatingTag(px + 16, py - 30, allDone ? '★ CONTRATO!' : cast.guideUpper, allDone ? '#ca8a04' : '#2563eb');
           } else if (interaction?.type === 'minigame') {
             const areaProgress = getCourseAreaProgress(progress, interaction.area);
             const done = interaction.missionNumber === 1
               ? areaProgress?.m1 ?? false
               : areaProgress?.m2 ?? false;
             this.drawFloatingTag(
-              ex + 16,
-              ey - 30,
+              px + 16,
+              py - 30,
               done ? `✓ M${interaction.missionNumber}` : `! MISSÃO ${interaction.missionNumber}`,
               done ? '#15803d' : '#2563eb'
             );
           } else if (interaction?.type === 'burrito') {
-            this.drawFloatingTag(ex + 16, ey - 30, hasBurrito ? '🌯 DAVID' : '🌯 BURRITO GRÁTIS!', '#ea580c');
+            this.drawFloatingTag(px + 16, py - 30, hasBurrito ? '🌯 DAVID' : '🌯 BURRITO GRÁTIS!', '#ea580c');
           } else if (interaction?.type === 'healing') {
-            this.drawFloatingTag(ex + 16, ey - 30, '🍲 MERENDA', '#16a34a');
+            this.drawFloatingTag(px + 16, py - 30, '🍲 MERENDA', '#16a34a');
           }
         }
       });

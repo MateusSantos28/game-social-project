@@ -492,7 +492,8 @@ export function initializeGame(): void {
       contractSigned: state.contractSigned,
       hasBurrito: state.hasBurrito,
       animTick,
-      countBadges
+      countBadges,
+      renderedCharacters: exploration.getRenderedCharacters(state.currentMap)
     });
   }
 
@@ -537,6 +538,7 @@ export function initializeGame(): void {
     state.currentMap = 'house';
     state.player.x = 3 * TILE + 5;
     state.player.y = 3 * TILE + 5;
+    exploration.resetCharacterRuntime(state.currentMap);
     state.player.dir = 'down';
     state.player.hp = 100;
     state.contractSigned = false;
