@@ -104,8 +104,8 @@ export const MAPS = {
       [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
       [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
       [1,1,4,1,1,1,4,1,1,1,4,4,1,1,1],
-      [0,0,0,0,7,7,0,7,7,7,7,0,7,7,0],
-      [0,0,0,0,7,7,0,7,7,0,0,0,0,0,0],
+      [0,0,0,0,0,0,0,0,7,7,7,0,7,7,0],
+      [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
       [9,9,9,9,9,9,9,9,9,9,9,9,9,9,9],
       [9,9,9,9,9,9,9,9,9,9,9,9,9,9,9],
       [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
@@ -117,7 +117,7 @@ export const MAPS = {
     portals: [
       { x: 2, y: 3, to: 'house', tx: 3, ty: 8, dir: 'up' },
       { x: 6, y: 3, to: 'restaurant', tx: 7, ty: 8, dir: 'up' },
-      { x: 11, y: 3, to: 'courtyard', tx: 7, ty: 8, dir: 'up' }
+      { x: 11, y: 4, to: 'courtyard', tx: 7, ty: 8, dir: 'up' }
     ],
     entities: [
       {
@@ -194,7 +194,7 @@ export const MAPS = {
       { x: 0, y: 5, to: 'cafeteria', tx: 13, ty: 5, dir: 'left' },
       { x: 14, y: 4, to: 'library', tx: 1, ty: 4, dir: 'right' },
       { x: 14, y: 5, to: 'library', tx: 1, ty: 5, dir: 'right' },
-      { x: 7, y: 9, to: 'street', tx: 11, ty: 4, dir: 'down' }
+      { x: 7, y: 9, to: 'street', tx: 11, ty: 5, dir: 'down' }
     ],
     entities: [
       {

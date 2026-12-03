@@ -172,23 +172,6 @@ export class ExplorationSystem {
 
     if (this.isLabDecorationBlocking(state.currentMap, playerBox)) return true;
 
-    if (map.theme === 'street') {
-      const restaurantFence = [
-        { x: 132, y: 128, w: 3, h: 50 },
-        { x: 289, y: 128, w: 3, h: 50 },
-        { x: 132, y: 174, w: 58, h: 4 },
-        { x: 240, y: 174, w: 52, h: 4 }
-      ];
-      for (const box of restaurantFence) {
-        if (overlaps({
-          left: box.x,
-          right: box.x + box.w,
-          top: box.y,
-          bottom: box.y + box.h
-        })) return true;
-      }
-    }
-
     for (const entity of entities) {
       if (entity.type === 'character' || entity.labKind) continue;
       if (entity.type === 'prop' && !entity.solid) continue;
@@ -559,16 +542,6 @@ export class ExplorationSystem {
     }
 
     if (this.isLabDecorationBlocking(state.currentMap, candidate)) return true;
-
-    if (map.theme === 'street') {
-      const fenceBoxes = [
-        { left: 132, right: 135, top: 128, bottom: 178 },
-        { left: 289, right: 292, top: 128, bottom: 178 },
-        { left: 132, right: 190, top: 174, bottom: 178 },
-        { left: 240, right: 292, top: 174, bottom: 178 }
-      ];
-      if (fenceBoxes.some(box => this.boxesOverlap(candidate, box))) return true;
-    }
 
     const entities = this.getEntities(state.currentMap, map);
     for (const entity of entities) {
