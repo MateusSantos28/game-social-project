@@ -689,4 +689,5 @@ export function getDialogueById(
       return getGuideStatusDialogue(cast, context.earned, context.names);
   }
 
+  throw new Error(`Unknown dialogue ID: ${dialogueId}`);
 }

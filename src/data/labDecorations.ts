@@ -140,7 +140,6 @@ export const MAP_DECORATIONS: MapDecorationItem[] = [
   { id: 'courtyard-tree-north-east', mapId: 'courtyard', kind: 'tile', layer: 'floor', x: 10, y: 3, tileCode: 8, solid: true },
   { id: 'courtyard-garden-east-edge', mapId: 'courtyard', kind: 'tile', layer: 'floor', x: 11, y: 3, tileCode: 2 },
   { id: 'courtyard-garden-south-west', mapId: 'courtyard', kind: 'tile', layer: 'floor', x: 3, y: 4, w: 3, h: 2, tileCode: 2 },
-  { id: 'courtyard-central-colliders', mapId: 'courtyard', kind: 'tile', layer: 'floor', x: 6, y: 4, w: 3, h: 2, tileCode: 7, solid: true },
   { id: 'courtyard-garden-south-east', mapId: 'courtyard', kind: 'tile', layer: 'floor', x: 9, y: 4, w: 3, h: 2, tileCode: 2 },
   { id: 'courtyard-garden-west-lower-row', mapId: 'courtyard', kind: 'tile', layer: 'floor', x: 3, y: 6, tileCode: 2 },
   { id: 'courtyard-tree-south-west', mapId: 'courtyard', kind: 'tile', layer: 'floor', x: 4, y: 6, tileCode: 8, solid: true },
@@ -158,7 +157,9 @@ export const MAP_DECORATIONS: MapDecorationItem[] = [
   { id: 'patio_extinguisher', mapId: 'courtyard', kind: 'interaction', layer: 'wall', x: 11, y: 0, interactionType: 'sign', title: 'MAPA DO CAMPUS EEEP', text: 'TÉRREO: Refeitório (Oeste), Biblioteca (Leste), Manutenção e Administração (Corredor Norte). 2º ANDAR (Escada): Lab. Desenvolvimento e Central de Redes.' },
 
   { id: 'corridor1f-lockers-west', mapId: 'corridor_1f', kind: 'tile', layer: 'floor', x: 1, y: 1, w: 2, tileCode: 3, solid: true },
+
   { id: 'corridor1f-stair-stripe', mapId: 'corridor_1f', kind: 'tile', layer: 'floor', x: 6, y: 1, w: 3, tileCode: 6 },
+
   { id: 'corridor1f-lockers-east', mapId: 'corridor_1f', kind: 'tile', layer: 'floor', x: 12, y: 1, w: 2, tileCode: 3, solid: true },
   { id: 'corridor1f-lockers-lower-west', mapId: 'corridor_1f', kind: 'tile', layer: 'floor', x: 1, y: 6, w: 2, tileCode: 3, solid: true },
   { id: 'corridor1f-lockers-lower-east', mapId: 'corridor_1f', kind: 'tile', layer: 'floor', x: 12, y: 6, w: 2, tileCode: 3, solid: true },
@@ -169,7 +170,6 @@ export const MAP_DECORATIONS: MapDecorationItem[] = [
   { id: 'corridor2f-poster-left', mapId: 'corridor_2f', kind: 'tile', layer: 'floor', x: 6, y: 1, tileCode: 5, solid: true },
   { id: 'corridor2f-poster-right', mapId: 'corridor_2f', kind: 'tile', layer: 'floor', x: 8, y: 1, tileCode: 5, solid: true },
   { id: 'corridor2f-lockers-east', mapId: 'corridor_2f', kind: 'tile', layer: 'floor', x: 11, y: 1, w: 3, tileCode: 3, solid: true },
-  { id: 'corridor2f-rail-collider-1', mapId: 'corridor_2f', kind: 'tile', layer: 'floor', x: 1, y: 5, tileCode: 7, solid: true },
   { id: 'corridor2f-rail-collider-2', mapId: 'corridor_2f', kind: 'tile', layer: 'floor', x: 5, y: 5, tileCode: 7, solid: true },
   { id: 'corridor2f-rail-collider-3', mapId: 'corridor_2f', kind: 'tile', layer: 'floor', x: 9, y: 5, tileCode: 7, solid: true },
   { id: 'corridor2f-rail-collider-4', mapId: 'corridor_2f', kind: 'tile', layer: 'floor', x: 13, y: 5, tileCode: 7, solid: true },

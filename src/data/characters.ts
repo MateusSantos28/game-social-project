@@ -70,7 +70,7 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     mapId: 'restaurant',
     x: 7,
     y: 2,
-    spriteKey: 'npc1',
+    spriteKey: 'david',
     dialogueId: 'david',
     interaction: { type: 'burrito' },
     wanders: false
