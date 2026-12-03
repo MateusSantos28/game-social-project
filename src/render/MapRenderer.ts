@@ -1,11 +1,15 @@
 import { CANVAS_HEIGHT, CANVAS_RENDER_SCALE, CANVAS_WIDTH, COLS, ROWS, TILE } from '../constants/game';
 import type { Direction, ProgressState, RenderedCharacter } from '../types/game';
 import { getCharactersForMap } from '../data/characters';
+import { getLabDecorationsForMap } from '../data/labDecorations';
+import type { WorkplacePropId } from '../types/game';
 import { drawMapCharacter } from './CharacterRenderer';
 import { SceneryRenderer } from './SceneryRenderer';
 import { TileRenderer } from './TileRenderer';
+import { WorkplaceRenderer } from './WorkplaceRenderer';
 
 interface MapRenderEntity {
+  id?: string;
   type: string;
   x: number;
   y: number;
@@ -13,6 +17,9 @@ interface MapRenderEntity {
   char?: string;
   char2?: string;
   mNum?: number;
+  propId?: WorkplacePropId;
+  w?: number;
+  h?: number;
 }
 
 interface MapRenderLabel {
@@ -110,11 +117,13 @@ export class MapRenderer {
   private readonly ctx: CanvasRenderingContext2D;
   private readonly tileRenderer: TileRenderer;
   private readonly sceneryRenderer: SceneryRenderer;
+  private readonly workplaceRenderer: WorkplaceRenderer;
 
   constructor(ctx: CanvasRenderingContext2D) {
     this.ctx = ctx;
     this.tileRenderer = new TileRenderer(ctx);
     this.sceneryRenderer = new SceneryRenderer(ctx);
+    this.workplaceRenderer = new WorkplaceRenderer(ctx);
   }
 
   renderGame(input: MapRenderInput): void {
@@ -157,24 +166,52 @@ export class MapRenderer {
     } else if (['courtyard', 'corridor', 'corridor2f', 'cafeteria'].includes(map.theme)) {
       this.sceneryRenderer.drawSchoolInteriorProps(map.theme);
     } else if (['dev', 'manut', 'adm', 'redes'].includes(map.theme)) {
-      this.sceneryRenderer.drawRoomDecorations(map.theme, animTick);
-      this.sceneryRenderer.drawCourseRoomFurniture(map.theme, animTick);
+      this.workplaceRenderer.drawWallDecorations(mapId, animTick);
     }
 
-    const renderList: Array<{ y: number; draw: () => void }> = [];
+    const renderList: Array<{ y: number; draw: () => void }> =
+      this.workplaceRenderer.getDepthItems(mapId, animTick);
+    getLabDecorationsForMap(mapId)
+      .filter(item => item.kind === 'doom-pc')
+      .forEach(item => renderList.push({
+        y: (item.y + 1) * TILE,
+        draw: () => this.drawFloatingTag(
+          item.x * TILE + 16,
+          item.y * TILE - 4,
+          '🖥️ DOOM.EXE',
+          '#991b1b',
+          '#fde047'
+        )
+      }));
     const renderedCharactersById = new Map(
       renderedCharacters.map(character => [character.id, character])
     );
 
     map.entities.forEach(ent => {
       if (ent.type === 'sign' || ent.type === 'poster' || ent.type === 'shower') return;
+      if (ent.type === 'prop') {
+        const propId = ent.propId;
+        if (!propId) throw new Error(`Map prop "${ent.id ?? 'unknown'}" is missing its prop ID.`);
+        const width = (ent.w ?? 1) * TILE;
+        const height = (ent.h ?? 1) * TILE;
+        renderList.push({
+          y: (ent.y + (ent.h ?? 1)) * TILE,
+          draw: () => this.workplaceRenderer.drawProp(
+            propId,
+            ent.x * TILE,
+            ent.y * TILE,
+            width,
+            height,
+            animTick
+          )
+        });
+        return;
+      }
       if (ent.type === 'doom_pc') {
         renderList.push({
-          y: ent.y * TILE + 26,
+          y: ent.y * TILE + TILE,
           draw: () => {
-            // Tela verde/vermelha piscando no monitor do PC
-            this.ctx.fillStyle = animTick % 20 < 10 ? '#dc2626' : '#f97316';
-            this.ctx.fillRect(ent.x * TILE + 7, ent.y * TILE + 8, TILE - 14, 9);
+            this.workplaceRenderer.drawDoomComputer(ent.x * TILE, ent.y * TILE, animTick);
             this.drawFloatingTag(ent.x * TILE + 16, ent.y * TILE - 4, '🖥️ DOOM.EXE', '#991b1b', '#fde047');
           }
         });

@@ -8,6 +8,7 @@ import {
 } from '../data/dialogues';
 import { getBossData } from '../data/bosses';
 import { getCharactersForMap, type CharacterDefinition } from '../data/characters';
+import { getLabDecorationsForMap } from '../data/labDecorations';
 import type {
   CastInfo,
   CourseAreaKey,
@@ -15,7 +16,10 @@ import type {
   Direction,
   GameState,
   KeysState,
-  RenderedCharacter
+  LabDecorationKind,
+  RenderedCharacter,
+  WorkplacePropId,
+  CharacterDialogueId
 } from '../types/game';
 import type { DialogueOptions } from './DialogueSystem';
 
@@ -31,8 +35,12 @@ interface ExplorationEntity {
   title?: string;
   text?: string;
   name?: string;
+  propId?: WorkplacePropId;
+  dialogueId?: CharacterDialogueId;
+  solid?: boolean;
   char?: string;
   requiresShower?: boolean;
+  labKind?: LabDecorationKind;
   character?: CharacterDefinition;
 }
 
@@ -162,6 +170,8 @@ export class ExplorationSystem {
       }
     }
 
+    if (this.isLabDecorationBlocking(state.currentMap, playerBox)) return true;
+
     if (map.theme === 'street') {
       const restaurantFence = [
         { x: 132, y: 128, w: 3, h: 50 },
@@ -180,7 +190,8 @@ export class ExplorationSystem {
     }
 
     for (const entity of entities) {
-      if (entity.type === 'character') continue;
+      if (entity.type === 'character' || entity.labKind) continue;
+      if (entity.type === 'prop' && !entity.solid) continue;
       const ex = entity.x * TILE;
       const ey = entity.y * TILE;
       const width = (entity.w || (entity.type === 'sofa' ? 2 : 1)) * TILE;
@@ -355,6 +366,11 @@ export class ExplorationSystem {
             { x: entity.x * TILE + TILE / 2, y: entity.y * TILE + TILE / 2 },
             { x: (entity.x + 1) * TILE + TILE / 2, y: entity.y * TILE + TILE / 2 }
           ]
+        : entity.type === 'prop'
+          ? [{
+              x: (entity.x + (entity.w ?? 1) / 2) * TILE,
+              y: (entity.y + (entity.h ?? 1) / 2) * TILE
+            }]
         : [{
             x: (character?.px ?? entity.x * TILE) + TILE / 2,
             y: (character?.py ?? entity.y * TILE) + TILE / 2
@@ -371,6 +387,13 @@ export class ExplorationSystem {
     if (target.character) {
       this.turnCharacterToPlayer(target.character);
       this.interactWithCharacter(target.character, cast);
+    } else if (target.labKind === 'doom-pc') {
+      this.dependencies.startDialogue(getDoomPcDialogue(cast), () => this.dependencies.startDoom());
+    } else if (target.type === 'prop') {
+      if (!target.dialogueId) {
+        throw new Error(`Workplace prop "${target.id}" is missing its dialogue ID.`);
+      }
+      this.dependencies.startDialogue(getDialogueById(target.dialogueId, cast));
     } else if (target.type === 'shower') {
       this.dependencies.sound.shower();
       state.showered = true;
@@ -412,7 +435,46 @@ export class ExplorationSystem {
       char: character.spriteKey,
       character
     }));
-    return [...characters, ...map.entities];
+    const labInteractives = getLabDecorationsForMap(mapId)
+      .filter(item => item.dialogueId || item.kind === 'doom-pc')
+      .map(item => ({
+        id: item.id,
+        type: item.kind === 'doom-pc' ? 'doom_pc' : 'prop',
+        x: item.x,
+        y: item.y,
+        w: item.w,
+        h: item.h,
+        dialogueId: item.dialogueId,
+        solid: false,
+        labKind: item.kind
+      }));
+    return [...characters, ...map.entities, ...labInteractives];
+  }
+
+  private isLabDecorationBlocking(
+    mapId: string,
+    box: { left: number; right: number; top: number; bottom: number }
+  ): boolean {
+    return getLabDecorationsForMap(mapId).some(item => {
+      if (!item.solid) return false;
+      const bounds = {
+        left: item.x * TILE,
+        right: (item.x + (item.w ?? 1)) * TILE,
+        top: item.y * TILE,
+        bottom: (item.y + (item.h ?? 1)) * TILE
+      };
+      return this.boxesOverlap(box, bounds);
+    });
+  }
+
+  private isLabDecorationTileBlocked(mapId: string, x: number, y: number): boolean {
+    return getLabDecorationsForMap(mapId).some(item =>
+      item.solid === true
+      && x >= item.x
+      && x < item.x + (item.w ?? 1)
+      && y >= item.y
+      && y < item.y + (item.h ?? 1)
+    );
   }
 
   private getRuntimeCharacters(mapId: string): RuntimeCharacter[] {
@@ -496,6 +558,8 @@ export class ExplorationSystem {
       }
     }
 
+    if (this.isLabDecorationBlocking(state.currentMap, candidate)) return true;
+
     if (map.theme === 'street') {
       const fenceBoxes = [
         { left: 132, right: 135, top: 128, bottom: 178 },
@@ -508,7 +572,8 @@ export class ExplorationSystem {
 
     const entities = this.getEntities(state.currentMap, map);
     for (const entity of entities) {
-      if (entity.type === 'character') continue;
+      if (entity.type === 'character' || entity.labKind) continue;
+      if (entity.type === 'prop' && !entity.solid) continue;
       const ex = entity.x * TILE;
       const ey = entity.y * TILE;
       const width = (entity.w || (entity.type === 'sofa' ? 2 : 1)) * TILE;
@@ -584,6 +649,7 @@ export class ExplorationSystem {
       && tile !== 1 && tile !== 3 && tile !== 4 && tile !== 5 && tile !== 7
       && tile !== 8 && tile !== 10 && tile !== 11
       && !(map.theme === 'corridor2f' && tile === 6)
+      && !this.isLabDecorationTileBlocked(map.theme, x, y)
       && !map.portals.some(portal => portal.x === x && portal.y === y);
   }
 

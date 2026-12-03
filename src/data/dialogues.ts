@@ -1,4 +1,10 @@
-import type { CastInfo, CharacterDialogueId, CourseAreaKey, DialogueLine } from '../types/game';
+import type {
+  CastInfo,
+  CharacterDialogueId,
+  CourseAreaKey,
+  DialogueLine,
+  WorkplacePropDialogueId
+} from '../types/game';
 
 /* ==========================================================================
    1. DIÁLOGOS DE INTRODUÇÃO, CASA E TRANSIÇÕES
@@ -208,6 +214,66 @@ export function getDoomPcDialogue(cast: CastInfo): DialogueLine[] {
       text: 'Alguém deixou um terminal MS-DOS aberto rodando DOOM.EXE (1993) nesse computador!'
     }
   ];
+}
+
+const WORKPLACE_PROP_DIALOGUES: Record<
+  WorkplacePropDialogueId,
+  Omit<DialogueLine, 'char'>
+> = {
+  'workplace-adm-coffee': {
+    speaker: 'MÁQUINA DE CAFÉ',
+    text: 'Café forte, planilha leve. Uma pausa curta renova o foco da equipe.'
+  },
+  'workplace-adm-spreadsheet': {
+    speaker: 'PLANILHA MESTRE',
+    text: 'Receitas, custos e saldo: fórmulas claras evitam sustos no fechamento.'
+  },
+  'workplace-adm-archive': {
+    speaker: 'ARQUIVO DE CONTRATOS',
+    text: 'Contratos guardam prazos, valores e assinaturas. Organização também é gestão.'
+  },
+  'workplace-dev-scrum': {
+    speaker: 'QUADRO SCRUM',
+    text: 'A fazer, em andamento, concluído: visualize o fluxo e resolva bloqueios.'
+  },
+  'workplace-dev-debug-duck': {
+    speaker: 'PATO DE DEBUG',
+    text: 'Quá! Reproduza o erro e reduza o caso antes de mudar o código.'
+  },
+  'workplace-dev-deploy': {
+    speaker: 'ESTAÇÃO DE DEPLOY',
+    text: 'Build aprovado? Publique em etapas e monitore o serviço após o deploy.'
+  },
+  'workplace-manut-test-bench': {
+    speaker: 'BANCADA DE TESTES',
+    text: 'Teste fonte, RAM e temperaturas antes de fechar o gabinete. Diagnóstico primeiro!'
+  },
+  'workplace-manut-tools': {
+    speaker: 'PAINEL DE FERRAMENTAS',
+    text: 'O multímetro mede tensão; use a ferramenta certa antes de trocar peças.'
+  },
+  'workplace-manut-components': {
+    speaker: 'ESTANTE DE COMPONENTES',
+    text: 'Separe as peças por tipo e use proteção antiestática. Chips não gostam de choques.'
+  },
+  'workplace-redes-main-rack': {
+    speaker: 'RACK PRINCIPAL',
+    text: 'Racks organizam servidores e fluxo de ar. Etiquete cabos para achar falhas.'
+  },
+  'workplace-redes-firewall': {
+    speaker: 'CONSOLE DO NOC',
+    text: 'Monitore alertas, tráfego e latência. Uma métrica sozinha não conta tudo.'
+  },
+  'workplace-redes-patch-panel': {
+    speaker: 'PATCH PANEL',
+    text: 'O patch panel organiza enlaces. Registre cada porta antes de mudar conexões.'
+  }
+};
+
+function isWorkplacePropDialogueId(
+  dialogueId: CharacterDialogueId
+): dialogueId is WorkplacePropDialogueId {
+  return Object.prototype.hasOwnProperty.call(WORKPLACE_PROP_DIALOGUES, dialogueId);
 }
 
 /* ==========================================================================
@@ -568,6 +634,10 @@ export function getDialogueById(
   cast: CastInfo,
   context: CharacterDialogueContext = {}
 ): DialogueLine[] {
+  if (isWorkplacePropDialogueId(dialogueId)) {
+    return [{ ...WORKPLACE_PROP_DIALOGUES[dialogueId], char: cast.heroKey }];
+  }
+
   switch (dialogueId) {
     case 'gta':
       return GTA_DIALOGUE;

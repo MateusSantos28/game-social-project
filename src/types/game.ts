@@ -33,6 +33,54 @@ export type MapId =
   | 'library'
   | CourseAreaKey;
 
+export type WorkplacePropId =
+  | 'adm-coffee'
+  | 'adm-spreadsheet'
+  | 'adm-archive'
+  | 'dev-scrum'
+  | 'dev-debug-duck'
+  | 'dev-deploy'
+  | 'manut-test-bench'
+  | 'manut-tools'
+  | 'manut-components'
+  | 'redes-main-rack'
+  | 'redes-firewall'
+  | 'redes-patch-panel';
+
+export type WorkplacePropDialogueId = `workplace-${WorkplacePropId}`;
+
+export type LabDecorationLayer = 'wall' | 'floor';
+
+export type LabDecorationKind =
+  | 'wall-board'
+  | 'wall-panel'
+  | 'workstation'
+  | 'teacher-desk'
+  | 'workshop-island'
+  | 'workbench'
+  | 'shelf'
+  | 'meeting-table'
+  | 'meeting-chair'
+  | 'printer'
+  | 'network-bench'
+  | 'interactive-prop'
+  | 'doom-pc';
+
+export interface LabDecorationItem {
+  id: string;
+  mapId: CourseAreaKey;
+  kind: LabDecorationKind;
+  layer: LabDecorationLayer;
+  x: number;
+  y: number;
+  w?: number;
+  h?: number;
+  solid?: boolean;
+  variant?: string;
+  propId?: WorkplacePropId;
+  dialogueId?: WorkplacePropDialogueId;
+}
+
 export type CharacterDialogueId =
   | 'gta'
   | 'micael'
@@ -46,7 +94,8 @@ export type CharacterDialogueId =
   | 'guide'
   | 'mission-intro'
   | 'boss-pre-mission'
-  | 'boss-defeated';
+  | 'boss-defeated'
+  | WorkplacePropDialogueId;
 
 export interface AreaProgress {
   m1: boolean;
@@ -110,7 +159,7 @@ export interface MapLabel {
   color: string;
 }
 
-export type EntityType = 'guide' | 'sign' | 'swing' | 'mission' | 'boss' | 'sofa';
+export type EntityType = 'guide' | 'sign' | 'swing' | 'mission' | 'boss' | 'sofa' | 'prop';
 
 export interface BaseEntity {
   id: string;
@@ -152,7 +201,20 @@ export interface SofaEntity extends BaseEntity {
   h: number;
 }
 
-export type GameEntity = GuideEntity | SignEntity | MissionEntity | BossEntity | SofaEntity;
+export interface WorkplacePropEntity extends BaseEntity {
+  type: 'prop';
+  propId: WorkplacePropId;
+  solid: true;
+  dialogueId?: WorkplacePropDialogueId;
+}
+
+export type GameEntity =
+  | GuideEntity
+  | SignEntity
+  | MissionEntity
+  | BossEntity
+  | SofaEntity
+  | WorkplacePropEntity;
 
 export interface MapData {
   theme: AreaKey;
