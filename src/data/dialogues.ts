@@ -664,6 +664,42 @@ export function getDialogueById(
         char: 'npc',
         text: 'A Biblioteca tem livros de Algoritmos, Computadores, Administração e Redes.'
       }];
+    case 'arriba-menu':
+      return [{
+        speaker: 'CARDÁPIO ARRIBA',
+        char: cast.heroKey,
+        text: 'Tacos, burritos e pratos da casa: sabores mexicanos para recarregar a aventura!'
+      }];
+    case 'arriba-counter':
+      return [{
+        speaker: 'BALCÃO ARRIBA',
+        char: cast.heroKey,
+        text: 'Pedido preparado na hora. O aroma de tortilla toma conta do salão!'
+      }];
+    case 'library-bookshelf':
+      return [{
+        speaker: 'ESTANTE DE TI',
+        char: cast.heroKey,
+        text: 'Livros de programação, redes e sistemas estão organizados por assunto.'
+      }];
+    case 'library-catalog':
+      return [{
+        speaker: 'CATÁLOGO DA BIBLIOTECA',
+        char: cast.heroKey,
+        text: 'Consulta disponível: encontre títulos e devolva cada livro à sua estante.'
+      }];
+    case 'cafeteria-snacks':
+      return [{
+        speaker: 'LANCHES DA CANTINA',
+        char: cast.heroKey,
+        text: 'Salgados, sucos e lanches fresquinhos para o intervalo!'
+      }];
+    case 'cafeteria-counter':
+      return [{
+        speaker: 'BALCÃO DA CANTINA',
+        char: cast.heroKey,
+        text: 'Os salgados estão quentinhos. Peça seu lanche para o intervalo!'
+      }];
     case 'mission-intro':
       if (!context.area || !context.missionNumber) {
         throw new Error('Mission dialogue requires an area and mission number.');

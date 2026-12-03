@@ -135,7 +135,7 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     name: 'ALUNO RAFAEL',
     mapId: 'cafeteria',
     x: 8,
-    y: 5,
+    y: 3,
     spriteKey: 'npc1',
     dialogueId: 'student-rafael',
     wanders: true,
@@ -145,12 +145,11 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     id: 'librarian_npc',
     name: 'BIBLIOTECÁRIA CLARA',
     mapId: 'library',
-    x: 11,
-    y: 5,
+    x: 10,
+    y: 3,
     spriteKey: 'npc1',
     dialogueId: 'student-clara',
-    wanders: true,
-    wanderRadius: 2
+    wanders: false
   },
   dev_m1: {
     id: 'dev_m1',

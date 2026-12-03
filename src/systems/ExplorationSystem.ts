@@ -377,9 +377,13 @@ export class ExplorationSystem {
         this.dependencies.startDialogue(getSofaDialogue(false, cast));
       }
     } else if (target.type === 'sign' || target.type === 'swing') {
-      this.dependencies.startDialogue([
-        { speaker: target.title || 'PLACA DA ESCOLA', char: cast.heroKey, text: target.text ?? '' }
-      ]);
+      if (target.dialogueId) {
+        this.dependencies.startDialogue(getDialogueById(target.dialogueId, cast));
+      } else {
+        this.dependencies.startDialogue([
+          { speaker: target.title || 'PLACA DA ESCOLA', char: cast.heroKey, text: target.text ?? '' }
+        ]);
+      }
     } else if (target.type === 'doom_pc') {
       this.dependencies.startDialogue(getDoomPcDialogue(cast), () => this.dependencies.startDoom());
     }
