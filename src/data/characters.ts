@@ -121,7 +121,7 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
   },
   merendeira_npc: {
     id: 'merendeira_npc',
-    name: 'TIA DA MERENDA',
+    name: 'ALUNA RAYSSA',
     mapId: 'cafeteria',
     x: 4,
     y: 2,

@@ -656,7 +656,7 @@ export function getDialogueById(
       return [{
         speaker: 'ALUNO PEDRO',
         char: 'npc',
-        text: 'Nessas salas temos Manutenção à esquerda e Administração à direita. Suba para Desenvolvimento e Redes de computadores.'
+        text: 'Nessas salas temos: Manutenção à esquerda e Administração à direita. Suba para Desenvolvimento e Redes de computadores.'
       }];
     case 'student-camila':
       return [{
