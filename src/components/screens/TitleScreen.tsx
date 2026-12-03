@@ -2,15 +2,15 @@ export function TitleScreen() {
   return (
     <div className="overlay-screen active" id="titleScreen">
       <div className="title-badge">
-        EDIÇÃO FIRERED • DESENVOLVIMENTO DE SISTEMAS
+        DESENVOLVIMENTO DE SISTEMAS
       </div>
       <div className="title-logo">
         <h1>
-          JORNADA DS:
+          DS JOURNEY:
           <br />
           JAIME ALENCAR
         </h1>
-        <p>De casa até a EEEP Jaime Alencar de Oliveira!</p>
+        <p>EEEP Jaime Alencar de Oliveira!</p>
       </div>
       <div
         style={{
