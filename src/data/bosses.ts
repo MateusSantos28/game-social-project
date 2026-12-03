@@ -1,3 +1,5 @@
+import type { BossData } from '../types/game';
+
 type BossArea = 'dev' | 'manut' | 'adm' | 'redes';
 
 interface BossCast {
@@ -10,11 +12,13 @@ interface BossCast {
 
 export function getBossData(area: BossArea, cast: BossCast) {
   const isHelena = cast.heroKey === 'helena';
-  const table = {
+  const table: Record<BossArea, BossData> = {
     dev: {
       name: 'FALCÃO & ALYSSON',
       char1: 'falcao',
       char2: 'alysson',
+      creatureKey: 'bug_dev',
+      creatureName: 'BUG CRÍTICO 500',
       theme: 'theme-dev',
       maxHp: 145,
       intro: [
@@ -47,6 +51,8 @@ export function getBossData(area: BossArea, cast: BossCast) {
       name: 'IGOR & LEÔNCIO',
       char1: 'igor',
       char2: 'leoncio',
+      creatureKey: 'bsod_manut',
+      creatureName: 'TITÃ DA TELA AZUL',
       theme: 'theme-manut',
       maxHp: 150,
       intro: [
@@ -79,6 +85,8 @@ export function getBossData(area: BossArea, cast: BossCast) {
       name: 'MARYANNE & WENDILA',
       char1: 'maryanne',
       char2: 'wendila',
+      creatureKey: 'ref_adm',
+      creatureName: 'CAOS DO #REF!',
       theme: 'theme-adm',
       maxHp: 145,
       intro: [
@@ -111,6 +119,8 @@ export function getBossData(area: BossArea, cast: BossCast) {
       name: 'DUDU & ALISSON',
       char1: 'dudu',
       char2: 'alisson',
+      creatureKey: 'ddos_redes',
+      creatureName: 'ENXAME DDoS',
       theme: 'theme-redes',
       maxHp: 155,
       intro: [

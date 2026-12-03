@@ -1,6 +1,7 @@
 import { Sound } from './systems/Sound';
 import { renderPortrait } from './render/CharacterRenderer';
 import { MapRenderer } from './render/MapRenderer';
+import { BattleCreatureRenderer } from './render/BattleCreatureRenderer';
 import { DialogueSystem } from './systems/DialogueSystem';
 import { SaveSystem } from './systems/SaveSystem';
 import { InputSystem } from './systems/InputSystem';
@@ -16,7 +17,8 @@ import type {
   CourseAreaKey,
   AreaInfo,
   Direction,
-  GbaCommand
+  GbaCommand,
+  BossData
 } from './types/game';
 
 import {
@@ -429,12 +431,31 @@ export function initializeGame(): void {
     }
   }
 
+  const battleCreatureRenderer = new BattleCreatureRenderer();
+  const renderBattleScene = (boss: BossData, area: CourseAreaKey, animFrame: 0 | 1): void => {
+    const enemyCanvas = document.getElementById('bossSpriteCanvas');
+    const playerCanvas = document.getElementById('playerSpriteCanvas');
+    if (!(enemyCanvas instanceof HTMLCanvasElement)) {
+      throw new Error('Required canvas not found: #bossSpriteCanvas');
+    }
+    if (!(playerCanvas instanceof HTMLCanvasElement)) {
+      throw new Error('Required canvas not found: #playerSpriteCanvas');
+    }
+    const enemyContext = enemyCanvas.getContext('2d');
+    const playerContext = playerCanvas.getContext('2d');
+    if (!enemyContext || !playerContext) {
+      throw new Error('Battle canvas 2D context is unavailable');
+    }
+    battleCreatureRenderer.drawEnemy(enemyContext, boss.creatureKey, area, animFrame);
+    battleCreatureRenderer.drawPlayerBattleRig(playerContext, area, animFrame);
+  };
+
   const Battle = new BattleSystem({
     state,
     sound: Sound,
     getCast,
     getBossData,
-    renderPortrait,
+    renderBattleScene,
     syncCharacterUI,
     save: () => Storage.save(),
     updateHUD,

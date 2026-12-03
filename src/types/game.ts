@@ -258,11 +258,15 @@ export interface BossData {
   name: string;
   char1: string;
   char2: string;
+  creatureKey: BattleCreatureKey;
+  creatureName: string;
   theme: string;
   maxHp: number;
   intro: DialogueLine[];
   winText: string;
 }
+
+export type BattleCreatureKey = 'bug_dev' | 'bsod_manut' | 'ref_adm' | 'ddos_redes';
 
 export interface BattleMove {
   name: string;

@@ -14,7 +14,7 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 8px 10px;
+  padding: 4px 10px;
 }
 
 .battle-arena.theme-dev { background: linear-gradient(180deg, #0f172a 0 48%, #1e3a8a 48% 54%, #1e293b 54% 100%); }
@@ -61,6 +61,11 @@
   align-items: flex-end;
   gap: 8px;
   z-index: 4;
+}
+
+.battle-row-top,
+.battle-row-bottom {
+  flex: 0 0 auto;
 }
 
 .hp-card {
@@ -117,22 +122,24 @@
   width: 44%;
 }
 
-.sprite-platform {
-  width: 120px;
-  height: 22px;
-  background: linear-gradient(180deg, #cbd5e1 0 40%, #64748b 40% 100%);
-  border: 2px solid var(--pixel-outline);
-  border-radius: 0;
-  margin-top: -10px;
-}
-
 .battle-sprite-canvas {
+  display: block;
+  width: 112px;
+  max-width: 100%;
+  height: auto;
+  flex: none;
   image-rendering: pixelated;
-  transition: transform 0.15s ease;
+  image-rendering: crisp-edges;
+  pointer-events: none;
 }
 
 .shake-hit {
-  animation: shakeAnim 0.35s ease;
+  animation: shakeAnim 0.35s ease, pixelFlash 0.35s steps(2, end);
+}
+
+@keyframes pixelFlash {
+  0%, 100% { filter: none; }
+  25%, 75% { filter: brightness(0) invert(1); }
 }
 
 /* QTE de Compilação (Desenvolvimento) */

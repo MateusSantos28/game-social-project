@@ -21,14 +21,12 @@ export function BattleOverlay() {
             hpText="140 / 140"
           />
           <div className="sprite-stage">
-            <SpriteCanvas id="bossSpriteCanvas" width={112} height={72} />
-            <div className="sprite-platform" />
+            <SpriteCanvas id="bossSpriteCanvas" width={112} height={96} />
           </div>
         </div>
         <div className="battle-row-bottom">
           <div className="sprite-stage">
-            <SpriteCanvas id="playerSpriteCanvas" width={84} height={72} />
-            <div className="sprite-platform" />
+            <SpriteCanvas id="playerSpriteCanvas" width={112} height={80} />
           </div>
           <HpCard
             nameId="playerNameLabel"

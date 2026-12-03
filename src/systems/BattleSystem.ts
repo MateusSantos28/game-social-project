@@ -29,7 +29,7 @@ interface BattleSystemDependencies {
   sound: BattleSound;
   getCast: () => CastInfo;
   getBossData: (area: BattleArea, cast: CastInfo) => BossData;
-  renderPortrait: (canvasId: string, charKey: string, secondKey?: string | null) => void;
+  renderBattleScene: (boss: BossData, area: BattleArea, animFrame: 0 | 1) => void;
   syncCharacterUI: () => void;
   save: () => boolean;
   updateHUD: () => void;
@@ -61,10 +61,13 @@ export class BattleSystem {
   public qteResolve: (() => void) | null = null;
   private readonly timeouts = new Set<ReturnType<typeof setTimeout>>();
   private readonly intervals = new Set<ReturnType<typeof setInterval>>();
+  private idleAnimationTimer: ReturnType<typeof setInterval> | null = null;
+  private animFrame: 0 | 1 = 0;
 
   constructor(private readonly dependencies: BattleSystemDependencies) {}
 
   public cleanup(): void {
+    this.stopIdleAnimation();
     this.timeouts.forEach(timer => clearTimeout(timer));
     this.intervals.forEach(timer => clearInterval(timer));
     this.timeouts.clear();
@@ -101,6 +104,25 @@ export class BattleSystem {
     }
   }
 
+  private stopIdleAnimation(): void {
+    if (!this.idleAnimationTimer) return;
+    clearInterval(this.idleAnimationTimer);
+    this.intervals.delete(this.idleAnimationTimer);
+    this.idleAnimationTimer = null;
+  }
+
+  private startIdleAnimation(boss: BossData, area: BattleArea): void {
+    this.stopIdleAnimation();
+    this.idleAnimationTimer = this.scheduleInterval(() => {
+      if (this.dependencies.state.mode !== 'battle') {
+        this.stopIdleAnimation();
+        return;
+      }
+      this.animFrame = this.animFrame === 0 ? 1 : 0;
+      this.dependencies.renderBattleScene(boss, area, this.animFrame);
+    }, 420);
+  }
+
   start(area: BattleArea): void {
     this.cleanup();
     const cast = this.dependencies.getCast();
@@ -128,15 +150,17 @@ export class BattleSystem {
     const arena = document.getElementById('battleArena');
     if (arena) arena.className = 'battle-arena ' + data.theme;
     const bossNameLabel = document.getElementById('bossNameLabel');
-    if (bossNameLabel) bossNameLabel.textContent = data.name;
+    if (bossNameLabel) bossNameLabel.textContent = data.creatureName;
     this.dependencies.syncCharacterUI();
 
-    this.dependencies.renderPortrait('bossSpriteCanvas', data.char1, data.char2);
-    this.dependencies.renderPortrait('playerSpriteCanvas', cast.heroKey);
+    this.animFrame = 0;
+    this.dependencies.renderBattleScene(data, area, this.animFrame);
+    this.startIdleAnimation(data, area);
 
     overlay?.classList.add('active');
     this.updateUI();
-    this.setLog(`${data.name} desafiaram ${cast.heroName}!`);
+    const challenge = data.intro[data.intro.length - 1]?.text;
+    this.setLog(`${data.name} lançou ${data.creatureName}!${challenge ? ` ${challenge}` : ''}`);
     this.renderMoves();
   }
   setLog(msg: string): void {
