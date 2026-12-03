@@ -38,7 +38,7 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     mapId: 'street',
     x: 1,
     y: 8,
-    spriteKey: 'npc1',
+    spriteKey: 'michael',
     dialogueId: 'gta',
     wanders: false
   },
@@ -48,7 +48,7 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     mapId: 'street',
     x: 2,
     y: 8,
-    spriteKey: 'npc2',
+    spriteKey: 'fraklin',
     dialogueId: 'gta',
     wanders: false
   },
@@ -58,21 +58,12 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     mapId: 'street',
     x: 3,
     y: 8,
-    spriteKey: 'npc3',
+    spriteKey: 'trevor',
     dialogueId: 'gta',
     wanders: false
   },
-  micael_jaquison: {
-    id: 'micael_jaquison',
-    name: 'MICAEL JAQUISON',
-    mapId: 'street',
-    x: 8,
-    y: 8,
-    spriteKey: 'npc4',
-    dialogueId: 'micael',
-    interaction: { type: 'select' },
-    wanders: false
-  },
+  
+  
   david_npc: {
     id: 'david_npc',
     name: 'David',
