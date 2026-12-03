@@ -80,7 +80,7 @@
   border: 2px solid #111827;
   border-radius: 14px;
   padding: clamp(4px, 1vw, 6px) clamp(6px, 1.5vw, 10px);
-  font-family: var(--font-pixel);
+  font-family: var(--font-pixel-title);
   font-size: clamp(6px, 1.6vw, 8px);
   cursor: pointer;
   box-shadow: 0 3px 0 #030712;
@@ -105,7 +105,7 @@
   min-height: 44px;
   border-radius: 50%;
   border: 3px solid #111827;
-  font-family: var(--font-pixel);
+  font-family: var(--font-pixel-title);
   font-size: clamp(12px, 3vw, 14px);
   color: #fff;
   cursor: pointer;
@@ -128,7 +128,7 @@
 
 .controls-hint {
   text-align: center;
-  font-family: var(--font-retro);
+  font-family: var(--font-pixel-body);
   font-size: 16px;
   color: #fecaca;
   margin-top: 6px;

@@ -38,7 +38,7 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     mapId: 'street',
     x: 1,
     y: 8,
-    spriteKey: 'michael',
+    spriteKey: 'npc1',
     dialogueId: 'gta',
     wanders: false
   },
@@ -48,7 +48,7 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     mapId: 'street',
     x: 2,
     y: 8,
-    spriteKey: 'franklin',
+    spriteKey: 'npc2',
     dialogueId: 'gta',
     wanders: false
   },
@@ -58,7 +58,7 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     mapId: 'street',
     x: 3,
     y: 8,
-    spriteKey: 'trevor',
+    spriteKey: 'npc3',
     dialogueId: 'gta',
     wanders: false
   },
@@ -68,7 +68,7 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     mapId: 'street',
     x: 8,
     y: 8,
-    spriteKey: 'micael',
+    spriteKey: 'npc4',
     dialogueId: 'micael',
     interaction: { type: 'select' },
     wanders: false
@@ -79,7 +79,7 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     mapId: 'restaurant',
     x: 7,
     y: 2,
-    spriteKey: 'david',
+    spriteKey: 'npc1',
     dialogueId: 'david',
     interaction: { type: 'burrito' },
     wanders: false
@@ -145,7 +145,7 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     mapId: 'cafeteria',
     x: 8,
     y: 5,
-    spriteKey: 'npc2',
+    spriteKey: 'npc1',
     dialogueId: 'student-rafael',
     wanders: true,
     wanderRadius: 2
@@ -167,7 +167,7 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     mapId: 'dev',
     x: 3,
     y: 5,
-    spriteKey: 'npc2',
+    spriteKey: 'npc1',
     dialogueId: 'mission-intro',
     wanders: false,
     interaction: { type: 'minigame', area: 'dev', missionNumber: 1 }
@@ -178,7 +178,7 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     mapId: 'dev',
     x: 11,
     y: 5,
-    spriteKey: 'npc4',
+    spriteKey: 'npc2',
     dialogueId: 'mission-intro',
     wanders: false,
     interaction: { type: 'minigame', area: 'dev', missionNumber: 2 }
@@ -201,7 +201,7 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     mapId: 'manut',
     x: 3,
     y: 5,
-    spriteKey: 'npc2',
+    spriteKey: 'npc3',
     dialogueId: 'mission-intro',
     wanders: false,
     interaction: { type: 'minigame', area: 'manut', missionNumber: 1 }
@@ -235,7 +235,7 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     mapId: 'adm',
     x: 4,
     y: 5,
-    spriteKey: 'npc2',
+    spriteKey: 'npc1',
     dialogueId: 'mission-intro',
     wanders: false,
     interaction: { type: 'minigame', area: 'adm', missionNumber: 1 }
@@ -246,7 +246,7 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     mapId: 'adm',
     x: 10,
     y: 5,
-    spriteKey: 'npc4',
+    spriteKey: 'npc2',
     dialogueId: 'mission-intro',
     wanders: false,
     interaction: { type: 'minigame', area: 'adm', missionNumber: 2 }
@@ -269,7 +269,7 @@ export const CHARACTERS: Record<string, CharacterDefinition> = {
     mapId: 'redes',
     x: 4,
     y: 5,
-    spriteKey: 'npc2',
+    spriteKey: 'npc3',
     dialogueId: 'mission-intro',
     wanders: false,
     interaction: { type: 'minigame', area: 'redes', missionNumber: 1 }
