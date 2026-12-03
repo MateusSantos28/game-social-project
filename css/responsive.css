@@ -192,3 +192,384 @@
   .battle-bottom-panel { grid-template-columns: 1fr; }
   .hp-card { width: 55%; }
 }
+
+[data-mobile="true"].console-wrapper {
+  --gba-portrait-width-reserve: 40px;
+  --gba-portrait-height-reserve: 344px;
+  --gba-landscape-width-reserve: 288px;
+  --gba-landscape-height-reserve: 136px;
+  --gba-safe-top: env(safe-area-inset-top, 0px);
+  --gba-safe-right: env(safe-area-inset-right, 0px);
+  --gba-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --gba-safe-left: env(safe-area-inset-left, 0px);
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  margin: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  touch-action: none;
+}
+
+[data-mobile="true"][data-orientation="portrait"].console-wrapper {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 80px minmax(0, 1fr) 216px;
+  grid-template-areas:
+    "hud"
+    "screen"
+    "controls";
+  gap: 4px;
+  padding:
+    max(8px, var(--gba-safe-top))
+    max(8px, var(--gba-safe-right))
+    max(8px, var(--gba-safe-bottom))
+    max(8px, var(--gba-safe-left));
+}
+
+[data-mobile="true"][data-orientation="landscape"].console-wrapper {
+  --gba-landscape-width-reserve: 288px;
+  display: grid;
+  grid-template-columns: minmax(132px, 1fr) minmax(0, auto) minmax(112px, 1fr);
+  grid-template-rows: 56px minmax(0, 1fr) 36px;
+  grid-template-areas:
+    ". hud ."
+    "dpad screen actions"
+    ". guide .";
+  gap: 6px;
+  padding:
+    max(4px, var(--gba-safe-top))
+    max(4px, var(--gba-safe-right))
+    max(4px, var(--gba-safe-bottom))
+    max(4px, var(--gba-safe-left));
+}
+
+[data-mobile="true"] .hud-bar {
+  grid-area: hud;
+  min-width: 0;
+  margin: 0;
+  padding: 4px 6px;
+  gap: 4px;
+  border-radius: 0;
+}
+
+[data-mobile="true"][data-orientation="portrait"] .hud-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 18px 44px;
+  min-height: 80px;
+  max-height: 80px;
+}
+
+[data-mobile="true"][data-orientation="portrait"] .hud-location {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+
+[data-mobile="true"][data-orientation="portrait"] .hud-area-name {
+  flex: 0 1 42%;
+  min-width: 0;
+  font-size: 7px;
+}
+
+[data-mobile="true"][data-orientation="portrait"] .hud-objective {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-height: 28px;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.05;
+}
+
+[data-mobile="true"][data-orientation="portrait"] .hud-right {
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  min-width: 0;
+  gap: 4px;
+}
+
+[data-mobile="true"] .badges-tray {
+  gap: 2px;
+  padding: 2px 3px;
+}
+
+[data-mobile="true"] .badge-slot {
+  width: 20px;
+  height: 20px;
+  font-size: 10px;
+}
+
+[data-mobile="true"] #btnSaveGame,
+[data-mobile="true"] #btnAudio {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 4px 6px;
+  font-size: 7px;
+  pointer-events: auto;
+}
+
+[data-mobile="true"] .screen-bezel {
+  grid-area: screen;
+  justify-self: center;
+  align-self: center;
+  width: calc(480px * var(--gba-scale) + 18px);
+  height: calc(320px * var(--gba-scale) + 18px);
+  padding: 6px;
+  border-width: 3px;
+  border-radius: 10px;
+}
+
+[data-mobile="true"] .screen-stage {
+  position: relative;
+  width: calc(480px * var(--gba-scale));
+  height: calc(320px * var(--gba-scale));
+  overflow: hidden;
+}
+
+[data-mobile="true"] .screen-viewport {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 480px;
+  height: 320px;
+  aspect-ratio: auto;
+  transform: scale(var(--gba-scale));
+  transform-origin: top left;
+}
+
+[data-mobile="true"] .screen-viewport > .overlay-screen {
+  inset: 0;
+  width: 480px;
+  height: 320px;
+  max-width: none;
+  max-height: none;
+}
+
+[data-mobile="true"] #minigameOverlay {
+  width: 480px;
+  height: 320px;
+  min-width: 480px;
+  min-height: 320px;
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+}
+
+[data-mobile="true"] #minigameOverlay .mg-body {
+  min-width: 0;
+  justify-content: flex-start;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+[data-mobile="true"] #minigameOverlay .mg-body > * {
+  flex-shrink: 0;
+}
+
+[data-mobile="true"] #minigameOverlay .mg-title {
+  min-width: 0;
+  font-size: 8px;
+  overflow-wrap: anywhere;
+}
+
+[data-mobile="true"] #minigameOverlay .mg-instruction,
+[data-mobile="true"] #minigameOverlay .mg-option-btn,
+[data-mobile="true"] #minigameOverlay .mg-formula-choice,
+[data-mobile="true"] #minigameOverlay .mg-sheet-heading,
+[data-mobile="true"] #minigameOverlay .mg-firewall-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-mobile="true"] #minigameOverlay .mg-code-box {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+[data-mobile="true"] #minigameOverlay .mg-spreadsheet {
+  max-width: 100%;
+  min-width: 0;
+  overflow: auto;
+}
+
+[data-mobile="true"] #minigameOverlay .mg-formula-bar > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+[data-mobile="true"] .battle-bottom-panel {
+  grid-template-columns: 1fr 1.25fr;
+}
+
+[data-mobile="true"] .hp-card {
+  width: 52%;
+}
+
+[data-mobile="true"] .gba-controls {
+  grid-area: controls;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 6px;
+  gap: 6px;
+  grid-template-columns: minmax(140px, 1fr) minmax(122px, 1fr);
+  grid-template-rows: minmax(0, 1fr) 44px;
+  grid-template-areas:
+    "dpad actions"
+    "guide guide";
+  align-items: center;
+  justify-items: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+[data-mobile="true"] .gba-mid-buttons {
+  display: contents;
+}
+
+[data-mobile="true"] .gba-brand {
+  display: none;
+}
+
+[data-mobile="true"] .dpad {
+  grid-area: dpad;
+  grid-template-columns: repeat(3, clamp(44px, 12vw, 50px));
+  grid-template-rows: repeat(3, clamp(44px, 12vw, 50px));
+  gap: 2px;
+}
+
+[data-mobile="true"] .ab-buttons {
+  grid-area: actions;
+  justify-content: center;
+  gap: 10px;
+  transform: rotate(-16deg);
+}
+
+[data-mobile="true"] .round-btn {
+  width: clamp(52px, 15vw, 62px);
+  height: clamp(52px, 15vw, 62px);
+  min-width: 52px;
+  min-height: 52px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[data-mobile="true"] .btn-b {
+  margin-top: 12px;
+}
+
+[data-mobile="true"] .btn-a {
+  margin-bottom: 12px;
+}
+
+[data-mobile="true"] .pill-controls {
+  grid-area: guide;
+  justify-content: center;
+  align-self: center;
+}
+
+[data-mobile="true"] .pill-btn {
+  min-width: 150px;
+  min-height: 44px;
+  padding: 6px 12px;
+  font-size: 8px;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[data-mobile="true"] .dpad-btn {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[data-mobile="true"][data-orientation="landscape"] .hud-bar {
+  min-height: 56px;
+  max-height: 56px;
+  display: flex;
+  flex-wrap: nowrap;
+}
+
+[data-mobile="true"][data-orientation="landscape"] .hud-location {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+[data-mobile="true"][data-orientation="landscape"] .hud-objective {
+  display: none;
+}
+
+[data-mobile="true"][data-orientation="landscape"] .hud-area-name {
+  font-size: 7px;
+}
+
+[data-mobile="true"][data-orientation="landscape"] .hud-right {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+[data-mobile="true"][data-orientation="landscape"] .gba-controls {
+  display: contents;
+}
+
+[data-mobile="true"][data-orientation="landscape"] .dpad {
+  grid-area: dpad;
+  align-self: center;
+  justify-self: center;
+  grid-template-columns: repeat(3, clamp(34px, 11vh, 42px));
+  grid-template-rows: repeat(3, clamp(34px, 11vh, 42px));
+}
+
+[data-mobile="true"][data-orientation="landscape"] .ab-buttons {
+  grid-area: actions;
+  align-self: center;
+  justify-self: center;
+  flex-direction: column;
+  gap: 8px;
+  transform: none;
+}
+
+[data-mobile="true"][data-orientation="landscape"] .round-btn {
+  width: clamp(44px, 12vh, 48px);
+  height: clamp(44px, 12vh, 48px);
+  min-width: 44px;
+  min-height: 44px;
+}
+
+[data-mobile="true"][data-orientation="landscape"] .btn-b,
+[data-mobile="true"][data-orientation="landscape"] .btn-a {
+  margin: 0;
+}
+
+[data-mobile="true"][data-orientation="landscape"] .pill-controls {
+  grid-area: guide;
+  justify-self: center;
+}
+
+[data-mobile="true"] .dpad-btn,
+[data-mobile="true"] .round-btn,
+[data-mobile="true"] .pill-btn,
+[data-mobile="true"] #btnSaveGame,
+[data-mobile="true"] #btnAudio {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}

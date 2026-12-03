@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, type CSSProperties } from 'react';
 import { GameCanvas } from './components/canvas/GameCanvas';
 import { Hud } from './components/hud/Hud';
 import { DialogueOverlay } from './components/dialogue/DialogueOverlay';
@@ -10,6 +10,9 @@ import { CharSelectOverlay } from './components/screens/CharSelectOverlay';
 import { HallOfFameOverlay } from './components/hall/HallOfFameOverlay';
 import { GameControls } from './components/controls/GameControls';
 import { AreaBanner } from './components/hud/AreaBanner';
+import { useMobileLayout } from './hooks/useMobileLayout';
+
+type MobileRootStyle = CSSProperties & { '--gba-scale'?: number };
 
 function DoomOverlay() {
   return (
@@ -76,6 +79,11 @@ function DoomOverlay() {
 }
 
 export default function App() {
+  const { isMobile, orientation, screenScale } = useMobileLayout();
+  const mobileStyle: MobileRootStyle | undefined = isMobile
+    ? { '--gba-scale': screenScale }
+    : undefined;
+
   useEffect(() => {
     let cancelled = false;
     let cleanup = (): void => {};
@@ -89,21 +97,28 @@ export default function App() {
   }, []);
 
   return (
-    <main className="console-wrapper">
+    <main
+      className="console-wrapper"
+      data-mobile={isMobile ? 'true' : undefined}
+      data-orientation={isMobile ? orientation : undefined}
+      style={mobileStyle}
+    >
       <Hud />
       <div className="screen-bezel">
-        <div className="screen-viewport">
-          <GameCanvas />
-          <AreaBanner />
-          <div className="fade-overlay" id="fadeOverlay" />
-          <TitleScreen />
-          <CharSelectOverlay />
-          <DialogueOverlay />
-          <MinigameOverlay />
-          <BattleOverlay />
-          <ContractOverlay />
-          <DoomOverlay />
-          <HallOfFameOverlay />
+        <div className="screen-stage">
+          <div className="screen-viewport">
+            <GameCanvas />
+            <AreaBanner />
+            <div className="fade-overlay" id="fadeOverlay" />
+            <TitleScreen />
+            <CharSelectOverlay />
+            <DialogueOverlay />
+            <MinigameOverlay />
+            <BattleOverlay />
+            <ContractOverlay />
+            <DoomOverlay />
+            <HallOfFameOverlay />
+          </div>
         </div>
       </div>
       <GameControls />
