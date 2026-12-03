@@ -392,4 +392,35 @@ export class TileRenderer {
     }
     this.ctx.restore();
   }
+
+  drawWideDoor(x: number, y: number, width: number, height: number): void {
+    this.ctx.save();
+    this.ctx.imageSmoothingEnabled = false;
+
+    this.ctx.fillStyle = '#2b1a14';
+    this.ctx.fillRect(x, y, width, height);
+    this.ctx.fillStyle = '#5b2b18';
+    this.ctx.fillRect(x + 2, y + 2, width - 4, height - 2);
+    this.ctx.fillStyle = '#78350f';
+    this.ctx.fillRect(x + 6, y + 4, width - 12, height - 8);
+    this.ctx.fillStyle = '#92400e';
+    this.ctx.fillRect(x + 8, y + 6, width - 16, height - 12);
+
+    this.ctx.fillStyle = 'rgba(255, 237, 213, 0.3)';
+    this.ctx.fillRect(x + 8, y + 6, width - 16, 2);
+    this.ctx.fillStyle = 'rgba(41, 24, 16, 0.4)';
+    this.ctx.fillRect(x + 8, y + height - 6, width - 16, 2);
+
+    drawPixelBox(
+      this.ctx,
+      x + width - 14,
+      y + Math.floor(height / 2) - 2,
+      4,
+      4,
+      '#fbbf24',
+      '#854d0e'
+    );
+
+    this.ctx.restore();
+  }
 }
