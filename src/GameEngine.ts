@@ -181,6 +181,33 @@ export function initializeGame(): void {
     showSaveNotice
   );
 
+  const requireButton = (id: string): HTMLButtonElement => {
+    const element = document.getElementById(id);
+    if (!(element instanceof HTMLButtonElement)) {
+      throw new Error(`Required button not found: #${id}`);
+    }
+    return element;
+  };
+  const saveGameButton = requireButton('btnSaveGame');
+  const audioButton = requireButton('btnAudio');
+  const handleSaveGame = (): void => {
+    Storage.save();
+  };
+  const updateAudioButton = (): void => {
+    audioButton.textContent = Sound.enabled ? '🔊 SOM' : '🔇 MUDO';
+    audioButton.title = Sound.enabled ? 'Mutar som do jogo' : 'Ativar som do jogo';
+    audioButton.setAttribute('aria-label', audioButton.title);
+    audioButton.setAttribute('aria-pressed', String(Sound.enabled));
+  };
+  const handleAudioToggle = (): void => {
+    Sound.enabled = !Sound.enabled;
+    if (Sound.enabled) Sound.init();
+    updateAudioButton();
+  };
+  saveGameButton.addEventListener('click', handleSaveGame);
+  audioButton.addEventListener('click', handleAudioToggle);
+  updateAudioButton();
+
   function getCast(): CastInfo {
     if (state.playerChar === 'bryan') {
       return {
@@ -644,8 +671,7 @@ export function initializeGame(): void {
     }
 
     if (state.mode === 'dialogue') {
-      if (command === 'a') Dialogue.nextLine();
-      else if (command === 'b') Dialogue.skipTyping();
+      if (command === 'a' && !Dialogue.skipTyping()) Dialogue.nextLine();
       return;
     }
 
@@ -708,6 +734,8 @@ export function initializeGame(): void {
       clearTimeout(saveNoticeTimer);
       saveNoticeTimer = null;
     }
+    saveGameButton.removeEventListener('click', handleSaveGame);
+    audioButton.removeEventListener('click', handleAudioToggle);
     Input.destroy();
     Dialogue.destroy();
     Battle.destroy();
