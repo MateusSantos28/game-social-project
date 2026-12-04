@@ -1,6 +1,6 @@
-# Análise Técnica: Game Social Project (TECH QUEST)
+# Análise Técnica: Game Social Project
 
-Este documento detalha as ferramentas, a arquitetura de execução e as dependências necessárias para rodar o projeto `mateussantos28/game-social-project` localmente na sua máquina.
+Este documento detalha as ferramentas, a arquitetura de execução e as dependências necessárias para rodar o projeto localmente na sua máquina.
 
 ---
 
