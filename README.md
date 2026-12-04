@@ -4,7 +4,7 @@ Este documento detalha as ferramentas, a arquitetura de execução e as dependê
 
 ---
 
-## 🛠️ 1. Ferramentas, Linguagens e Tecnologias
+## 1. Ferramentas, Linguagens e Tecnologias
 
 O projeto é um jogo web 2D no estilo RPG/Exploração construído com uma arquitetura híbrida: utiliza **React** para a interface de usuário (HUD, menus, diálogos e telas sobrepostas) e uma **Engine própria em TypeScript puro** que manipula elementos nativos do navegador para gráficos e áudio, sem depender de bibliotecas externas de jogos (como Phaser ou PixiJS).
 
@@ -32,7 +32,7 @@ O projeto é um jogo web 2D no estilo RPG/Exploração construído com uma arqui
 
 ---
 
-## ⚙️ 2. Como o Código é Executado (Fluxo de Execução)
+## 2. Como o Código é Executado (Fluxo de Execução)
 
 A execução acontece inteiramente no lado do cliente (*Client-Side* / navegador), orquestrada pelo Vite:
 
@@ -61,7 +61,7 @@ A execução acontece inteiramente no lado do cliente (*Client-Side* / navegador
 
 ---
 
-## 📦 3. Dependências e Requisitos para Rodar na Sua Máquina
+## 3. Dependências e Requisitos para Rodar na Sua Máquina
 
 Como o projeto não possui banco de dados externo nem servidor backend dedicado, é muito simples executá-lo localmente.
 
@@ -93,7 +93,7 @@ Necessárias para compilar o TypeScript, rodar o servidor local e validar o cód
 
 ---
 
-## 🚀 4. Passo a Passo para Executar Localmente
+## 4. Passo a Passo para Executar Localmente
 
 Abra o terminal na pasta raiz do projeto (onde está localizado o arquivo `package.json`) e siga os comandos abaixo:
 
